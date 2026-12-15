@@ -25,10 +25,10 @@
     scene.fog = new THREE.Fog(0xf4efe6, 52, 124);
 
     const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 210);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+    renderer.setPixelRatio(1);
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = false; // 채팅/입력 렉 방지를 위해 실시간 섀도우맵 비활성화
+    renderer.shadowMap.enabled = false;
     renderer.outputEncoding = THREE.sRGBEncoding;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
@@ -650,8 +650,9 @@
       if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
       prevX = e.clientX;
       prevY = e.clientY;
-      camYaw -= dx * 0.006;
-      camPitch = Math.max(0.22, Math.min(1.28, camPitch + dy * 0.005));
+      camYaw -= dx * 0.0085;
+      camPitch = Math.max(0.22, Math.min(1.28, camPitch + dy * 0.007));
+      needsInstantRender = true;
     }
 
     function onPointerUp(e) {
@@ -686,7 +687,8 @@
 
     function onWheel(e) {
       e.preventDefault();
-      camDist = Math.max(12, Math.min(54, camDist + e.deltaY * 0.02));
+      camDist = Math.max(12, Math.min(54, camDist + e.deltaY * 0.03));
+      needsInstantRender = true;
     }
 
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
@@ -755,10 +757,11 @@
       renderer.setSize(container.clientWidth, container.clientHeight);
     });
 
-    // ===== 9. 채팅/입력 렉 제로(0) 절전 렌더 루프 (30fps + 모달 열림 시 자동 일시정지) =====
+    // ===== 9. 온디맨드 초고속 반응 + 절전 렌더 루프 (마우스 드래그 시 즉각 60fps, 평상시 15fps 절전) =====
     let firstFrameFired = false;
     let lastRenderTs = 0;
-    const FRAME_INTERVAL = 1000 / 30; // 30fps 제한으로 CPU/GPU 점유율 대폭 절감
+    let needsInstantRender = true;
+    const IDLE_INTERVAL = 1000 / 15;
 
     function isModalOrChatOpen() {
       const modals = document.querySelectorAll(".modal-backdrop:not(.hidden)");
@@ -768,10 +771,12 @@
     function animate(now) {
       requestAnimationFrame(animate);
       if (document.hidden) return;
-      if (firstFrameFired && isModalOrChatOpen()) return; // 모달/채팅창 열리면 3D 렌더링 일시정지 → 입력 렉 0!
-      if (now - lastRenderTs < FRAME_INTERVAL) return;
-      const dt = Math.min(0.05, (now - lastRenderTs) / 1000 || 0.033);
+      if (firstFrameFired && isModalOrChatOpen()) return;
+      const isActive = dragging || playerTarget || needsInstantRender || currentFocus.distanceToSquared(targetFocus) > 0.02;
+      if (!isActive && now - lastRenderTs < IDLE_INTERVAL) return;
+      const dt = Math.min(0.05, (now - lastRenderTs) / 1000 || 0.016);
       lastRenderTs = now;
+      needsInstantRender = false;
       const t = now * 0.001;
 
       waterMeshes.forEach((w, idx) => {
@@ -790,12 +795,12 @@
           playerTarget = null;
         } else {
           diff.normalize();
-          player.position.addScaledVector(diff, 7.5 * dt);
+          player.position.addScaledVector(diff, 9.5 * dt);
           if (!isOverview) targetFocus.set(player.position.x, 1.2, player.position.z);
         }
       }
 
-      currentFocus.lerp(targetFocus, 0.1);
+      currentFocus.lerp(targetFocus, 0.28);
       const cx = currentFocus.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
       const cy = Math.max(2.2, currentFocus.y + Math.sin(camPitch) * camDist);
       const cz = currentFocus.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
