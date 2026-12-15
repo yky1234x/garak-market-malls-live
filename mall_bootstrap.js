@@ -1,0 +1,103 @@
+// 멀티몰 공통 부트스트랩: window.MALL_CONFIG를 읽어 브랜드·테마·매대·필수 고지·3가지 수령 방식 자동 적용
+(function () {
+  const cfg = window.MALL_CONFIG;
+  if (!cfg) return;
+
+  // 1. 문서 타이틀 및 테마 CSS 변수 적용
+  document.title = `${cfg.brandName} · ${cfg.tagline}`;
+  const root = document.documentElement;
+  if (cfg.theme) {
+    if (cfg.theme.primary) root.style.setProperty("--mall-primary", cfg.theme.primary);
+    if (cfg.theme.primaryStrong) root.style.setProperty("--mall-primary-strong", cfg.theme.primaryStrong);
+    if (cfg.theme.bgAccent) root.style.setProperty("--mall-bg-accent", cfg.theme.bgAccent);
+    if (cfg.theme.borderAccent) root.style.setProperty("--mall-border-accent", cfg.theme.borderAccent);
+  }
+  document.body.dataset.mall = cfg.id;
+
+  // 2. 데이터 매대(zones) 구성 교체 (해당 몰 전용 카테고리만 표시)
+  if (window.GARAK_MARKET_DATA && Array.isArray(cfg.zones) && cfg.zones.length) {
+    const existingById = new Map((window.GARAK_MARKET_DATA.zones || []).map((z) => [z.id, z]));
+    window.GARAK_MARKET_DATA.zones = cfg.zones.map((z) => {
+      const base = existingById.get(z.id) || {};
+      return Object.assign({}, base, z);
+    });
+  }
+
+  // 3. DOM 로드 후 브랜드 텍스트·입장 문구·도메인 필수 고지·3가지 수령 방식 UI 반영
+  window.addEventListener("DOMContentLoaded", () => {
+    const brandTitle = document.querySelector(".brand-text strong");
+    if (brandTitle) brandTitle.textContent = cfg.brandName;
+
+    const mobLogo = document.getElementById("btnMobOverview");
+    if (mobLogo) mobLogo.textContent = cfg.shortName;
+
+    const entH1 = document.querySelector("#entranceOverlay h1");
+    if (entH1) entH1.textContent = cfg.brandName;
+
+    const entSub = document.querySelector("#entranceOverlay .entrance-sub");
+    if (entSub) entSub.textContent = cfg.entranceSub;
+
+    // 매대 드로어 상단 검색창 아래에 수산/축산 전용 필수 고지 배너 삽입
+    const searchWrap = document.querySelector("#stallDrawer .drawer-search");
+    if (searchWrap && cfg.domainNoticeTitle && !document.getElementById("mallDomainNotice")) {
+      const box = document.createElement("div");
+      box.id = "mallDomainNotice";
+      box.style.cssText =
+        "margin:0 16px 10px;padding:10px 12px;border-radius:12px;" +
+        `background:${cfg.theme?.bgAccent || "rgba(255,255,255,0.06)"};` +
+        `border:1px solid ${cfg.theme?.borderAccent || "rgba(255,255,255,0.16)"};` +
+        "font-size:12px;line-height:1.5;color:#f3f4f6;";
+      box.innerHTML =
+        `<strong style="display:block;color:${cfg.theme?.primary || "#fde68a"};margin-bottom:3px;">${cfg.domainNoticeTitle}</strong>` +
+        `<span>${cfg.domainNoticeBody || ""}</span>`;
+      searchWrap.insertAdjacentElement("afterend", box);
+    }
+
+    // 4. 장바구니(주문서) 모달에 3가지 수령 방식 선택 UI 자동 삽입 (배달 / 점포 방문 픽업 / 3층 차림식당 연계)
+    const cartModalBody = document.querySelector("#cartModal .modal-body") || document.getElementById("cartList");
+    if (cfg.enableFulfillmentSelector && cartModalBody && !document.getElementById("fulfillmentBox")) {
+      const modes = [
+        { id: "delivery", label: "🚚 배달 / 택배", desc: "집 앞까지 빙장·진공 포장 배송" },
+        { id: "pickup", label: "🛍️ 점포 방문 픽업", desc: "주문 후 1층 해당 호수 점포에서 바로 수령" },
+        { id: "charim", label: "🍽️ 3층 차림식당 식사", desc: "1층 수령 후 3층 차림식당(양념집)에서 바로 식사" },
+      ];
+      window.GARAK_FULFILLMENT_MODE = "delivery";
+
+      const fBox = document.createElement("div");
+      fBox.id = "fulfillmentBox";
+      fBox.style.cssText =
+        "margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(245,185,91,0.35);";
+      fBox.innerHTML =
+        `<div style="font-size:12.5px;font-weight:800;color:#fde68a;margin-bottom:8px;">📍 수령 · 이용 방식 선택 (수산+축산 동시 주문)</div>` +
+        `<div id="fulfillmentBtns" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">` +
+        modes
+          .map(
+            (m, idx) =>
+              `<button type="button" data-fmode="${m.id}" style="padding:8px 6px;border-radius:10px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid ${
+                idx === 0 ? "#f5b95b" : "rgba(255,255,255,0.2)"
+              };background:${idx === 0 ? "#f5b95b" : "rgba(255,255,255,0.06)"};color:${
+                idx === 0 ? "#191600" : "#f3f4f6"
+              };">${m.label}</button>`
+          )
+          .join("") +
+        `</div>` +
+        `<div id="fulfillmentDesc" style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">${modes[0].desc}</div>`;
+
+      cartModalBody.insertAdjacentElement("beforebegin", fBox);
+      fBox.querySelectorAll("[data-fmode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = modes.find((x) => x.id === btn.dataset.fmode) || modes[0];
+          window.GARAK_FULFILLMENT_MODE = picked.id;
+          fBox.querySelectorAll("[data-fmode]").forEach((b) => {
+            const active = b.dataset.fmode === picked.id;
+            b.style.background = active ? "#f5b95b" : "rgba(255,255,255,0.06)";
+            b.style.color = active ? "#191600" : "#f3f4f6";
+            b.style.borderColor = active ? "#f5b95b" : "rgba(255,255,255,0.2)";
+          });
+          const descEl = document.getElementById("fulfillmentDesc");
+          if (descEl) descEl.textContent = picked.desc;
+        });
+      });
+    }
+  });
+})();
