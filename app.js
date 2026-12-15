@@ -2125,7 +2125,7 @@
     const usePts = Math.max(0, Math.min(myPts, rawTotal, Number($("cartUsePointInput")?.value || 0) || 0));
     const finalPay = Math.max(0, rawTotal - usePts);
     const lines = [
-      `[가락시장 유박사 주문서 · ${DATA.dataDate}]`,
+      `[${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"} 주문서 · ${DATA.dataDate}]`,
       `• 고객명: ${who}`,
       `• 휴대폰: ${tel}`,
       `• 주소: ${addr}${addr2 ? " " + addr2 : ""}`,
@@ -2252,7 +2252,7 @@
 
   function startSocialFeed() {
     if (IS_REAL_LIVE_MODE) return;
-    pushLiveFeed("👋 <strong>전국 각지 고객님</strong>이 가락시장 유박사 마켓을 함께 둘러보고 있습니다.");
+    pushLiveFeed(`👋 <strong>전국 각지 고객님</strong>이 ${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"}을 함께 둘러보고 있습니다.`);
   }
 
   // 알림·띵동은 매대 앞에 선 캐릭터의 행동에서만 발생 (가상 손님이므로 '예시' 표시, 실운영 모드에서는 끔)
@@ -2411,7 +2411,7 @@
     if (log && !log.children.length) {
       appendChat(
         "bot",
-        `안녕하세요, <strong>가락시장 유박사</strong>입니다! 🧑‍🌾<br />오늘 들어온 ${DATA.products.length}종 상품 중 찾으시는 품목이나 당도·보관법·위례·하남 반반 공구까지 무엇이든 편하게 물어보세요.`
+        `안녕하세요, <strong>${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"}</strong> 안내입니다! 🐟🥩<br />1층 수산동·축산동 실제 입점 상점 안내와 배달·점포 픽업·3층 차림식당 연계까지 무엇이든 편하게 물어보세요.`
       );
     }
     $("yoobaksaChatModal").classList.remove("hidden");
