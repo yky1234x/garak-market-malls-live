@@ -27,7 +27,7 @@
     const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 210);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = false;
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -284,6 +284,19 @@
     const zoneRingMap = {};
     const zonePosMap = {};
     const waterMeshes = [];
+    // 캐릭터(방문객·NPC)가 벽/점포/벤치를 통과하지 못하도록 충돌 영역 등록
+    const obstacleBoxes = [
+      { minX: -1.6, maxX: 1.6, minZ: -6.7, maxZ: -4.3 }, // 중앙 플랜터 벤치 1
+      { minX: -1.6, maxX: 1.6, minZ: 3.3, maxZ: 5.7 },   // 중앙 플랜터 벤치 2
+    ];
+    function isBlockedPoint(x, z) {
+      if (x < -31.5 || x > 31.5 || z < -20.0 || z > 17.5) return true;
+      for (let i = 0; i < obstacleBoxes.length; i++) {
+        const b = obstacleBoxes[i];
+        if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) return true;
+      }
+      return false;
+    }
 
     const allZones = data.zones || [];
     const susanZones = allZones.filter(
@@ -511,22 +524,26 @@
         zoneRingMap[zoneObj.id] = ring;
         zonePosMap[zoneObj.id] = { x: slot.x, z: slot.z };
         clickableZones.push(g);
-      } else {
-        const emptyDesk = new THREE.Mesh(
-          new THREE.BoxGeometry(W - 0.8, 0.88, 0.88),
-          new THREE.MeshStandardMaterial({ color: 0xa8a29e, transparent: true, opacity: 0.32 })
-        );
-        emptyDesk.position.set(0, 0.54, D / 2 - 0.7);
-        g.add(emptyDesk);
+        obstacleBoxes.push({
+          minX: slot.x - W / 2 - 0.55,
+          maxX: slot.x + W / 2 + 0.55,
+          minZ: slot.z - D / 2 - 0.55,
+          maxZ: slot.z + D / 2 + 0.55,
+        });
       }
 
       scene.add(g);
     }
 
-    susanSlots.forEach((slot, i) => buildBoutiqueShop(slot, susanZones[i] || null));
-    chuksanSlots.forEach((slot, i) => buildBoutiqueShop(slot, chuksanZones[i] || null));
+    // 실제 등록된 입점 상점만 배치 (미입점 빈 칸/임시 상호 생성 안 함)
+    susanZones.forEach((z, i) => {
+      if (susanSlots[i]) buildBoutiqueShop(susanSlots[i], z);
+    });
+    chuksanZones.forEach((z, i) => {
+      if (chuksanSlots[i]) buildBoutiqueShop(chuksanSlots[i], z);
+    });
 
-    // ===== 6. 후방 중앙 3층 차림식당가 라운지 + 양쪽 에스컬레이터 =====
+    // ===== 6. 후방 중앙 3층 차림식당가 라운지 (에스컬레이터 오브젝트 제거) =====
     if (charimZone) {
       const cg = new THREE.Group();
       cg.position.set(0, 0, -17.5);
@@ -544,7 +561,7 @@
         "#f5b95b",
         "🍽️ 3층 차림식당가 (상차림·양념집)",
         "1층 수산·축산 점포에서 구매 후 바로 올라가서 식사!",
-        "에스컬레이터 직결"
+        "3층 식사 안내"
       );
       const board = new THREE.Mesh(new THREE.BoxGeometry(8.4, 2.0, 0.3), new THREE.MeshBasicMaterial({ map: tex }));
       board.position.set(0, 3.65, 0);
@@ -554,39 +571,9 @@
       });
       zonePosMap[charimZone.id] = { x: 0, z: -17.5 };
       clickableZones.push(cg);
+      obstacleBoxes.push({ minX: -4.5, maxX: 4.5, minZ: -19.2, maxZ: -15.8 });
       scene.add(cg);
     }
-
-    function buildEscalator(x, z, rotY, label) {
-      const eg = new THREE.Group();
-      eg.position.set(x, 0, z);
-      eg.rotation.y = rotY;
-      const baseMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.45 });
-      const stepMat = new THREE.MeshStandardMaterial({ color: 0xa8a29e, roughness: 0.4 });
-      const railMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 });
-      for (let i = 0; i < 6; i++) {
-        const step = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.26, 0.52), stepMat);
-        step.position.set(0, 0.13 + i * 0.25, -1.25 + i * 0.5);
-        eg.add(step);
-      }
-      [-0.95, 0.95].forEach((rx) => {
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 3.3), baseMat);
-        wall.position.set(rx, 0.9, 0);
-        eg.add(wall);
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 3.4), railMat);
-        rail.position.set(rx, 1.86, 0);
-        eg.add(rail);
-      });
-      const tex = makeBannerTexture(512, 110, "#1c1917", "#292524", "#f5b95b", label, "", "");
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-      sp.scale.set(4.8, 1.05, 1);
-      sp.position.set(0, 3.1, 0);
-      eg.add(sp);
-      scene.add(eg);
-    }
-
-    buildEscalator(-3.2, 11.2, 0, "↗ 수산 에스컬레이터 (3층)");
-    buildEscalator(3.2, -12.5, Math.PI, "↗ 축산 에스컬레이터 (3층)");
 
     // ===== 7. 방문객 아바타 =====
     function makeVisitorAvatar(shirtHex, label) {
@@ -617,13 +604,22 @@
     player.position.set(0, 0, 14.5);
     scene.add(player);
 
-    const npcColors = [0x0ea5e9, 0xe11d48, 0x10b981, 0xf59e0b];
-    const npcs = npcColors.map((col, i) => {
-      const m = makeVisitorAvatar(col, "");
-      const laneX = i % 2 === 0 ? -12 + i * 2 : 12 - i * 2;
-      m.position.set(laneX, 0, -8 + i * 5.2);
+    // NPC는 벽·점포를 절대 통과하지 않도록 중앙 복도 및 점포 앞 가로 복도 레인으로만 이동
+    const npcRoutes = [
+      { col: 0x0ea5e9, axis: "z", fixed: -2.4, min: -12.5, max: 13.5, pos: -4.0, dir: 1, speed: 0.9 },
+      { col: 0xe11d48, axis: "z", fixed: 2.4, min: -12.5, max: 13.5, pos: 6.0, dir: -1, speed: 0.85 },
+      { col: 0x10b981, axis: "x", fixed: 12.4, min: -25.0, max: -4.5, pos: -16.0, dir: 1, speed: 0.95 },
+      { col: 0xf59e0b, axis: "x", fixed: 12.4, min: 4.5, max: 25.0, pos: 16.0, dir: -1, speed: 0.95 },
+    ];
+    const npcs = npcRoutes.map((r) => {
+      const m = makeVisitorAvatar(r.col, "");
+      if (r.axis === "z") {
+        m.position.set(r.fixed, 0, r.pos);
+      } else {
+        m.position.set(r.pos, 0, r.fixed);
+      }
       scene.add(m);
-      return { mesh: m, dir: i % 2 === 0 ? 1 : -1, speed: 0.85 };
+      return { mesh: m, ...r };
     });
 
     // ===== 8. 카메라 컨트롤 =====
@@ -683,11 +679,12 @@
       const fHits = raycaster.intersectObject(floorMesh);
       if (fHits.length) {
         const pt = fHits[0].point;
-        playerTarget = new THREE.Vector3(
-          Math.max(-30, Math.min(30, pt.x)),
-          0,
-          Math.max(-18, Math.min(18, pt.z))
-        );
+        const tx = Math.max(-30, Math.min(30, pt.x));
+        const tz = Math.max(-18, Math.min(16.5, pt.z));
+        if (!isBlockedPoint(tx, tz)) {
+          playerTarget = new THREE.Vector3(tx, 0, tz);
+          requestWake();
+        }
       }
     }
 
@@ -767,31 +764,33 @@
       if (!container.clientWidth || !container.clientHeight) return;
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(container.clientWidth, container.clientHeight);
       requestWake();
     });
 
-    // ===== 9. 온디맨드 초고속 반응 + 모달/타이핑 시 rAF 완전 정지(0ms 지연) =====
+    // ===== 9. 온디맨드 초고속 반응 + 모달/타이핑/비활성 창 시 rAF 완전 정지(0ms 지연) =====
     let firstFrameFired = false;
     let lastRenderTs = 0;
     let needsInstantRender = true;
     let isPaused = false;
+    let isWindowBlurred = typeof document.hasFocus === "function" ? !document.hasFocus() : false;
     let rafId = 0;
-    const IDLE_INTERVAL = 1000 / 12;
+    const IDLE_INTERVAL = 1000 / 8;
+
+    function shouldPauseLoop() {
+      return document.hidden || isPaused || isWindowBlurred;
+    }
 
     function requestWake() {
       needsInstantRender = true;
-      if (!isPaused && !rafId) {
+      if (!shouldPauseLoop() && !rafId) {
         rafId = requestAnimationFrame(animate);
       }
     }
 
-    function setPaused(paused) {
-      const next = !!paused;
-      if (isPaused === next) return;
-      isPaused = next;
-      if (isPaused) {
+    function syncLoopState() {
+      if (shouldPauseLoop()) {
         if (rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
@@ -802,21 +801,26 @@
       }
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-      } else if (!isPaused) {
-        lastRenderTs = performance.now();
-        requestWake();
-      }
+    function setPaused(paused) {
+      const next = !!paused;
+      if (isPaused === next) return;
+      isPaused = next;
+      syncLoopState();
+    }
+
+    document.addEventListener("visibilitychange", syncLoopState);
+    window.addEventListener("blur", () => {
+      isWindowBlurred = true;
+      syncLoopState();
+    });
+    window.addEventListener("focus", () => {
+      isWindowBlurred = false;
+      syncLoopState();
     });
 
     function animate(now) {
       rafId = 0;
-      if (document.hidden || (firstFrameFired && isPaused)) return;
+      if (firstFrameFired && shouldPauseLoop()) return;
       rafId = requestAnimationFrame(animate);
 
       const isActive = dragging || playerTarget || needsInstantRender || currentFocus.distanceToSquared(targetFocus) > 0.02;
@@ -831,9 +835,25 @@
       });
 
       npcs.forEach((n) => {
-        n.mesh.position.z += n.dir * n.speed * dt;
-        if (n.mesh.position.z > 13.0) n.dir = -1;
-        if (n.mesh.position.z < -13.0) n.dir = 1;
+        if (n.axis === "z") {
+          n.mesh.position.z += n.dir * n.speed * dt;
+          if (n.mesh.position.z > n.max) {
+            n.mesh.position.z = n.max;
+            n.dir = -1;
+          } else if (n.mesh.position.z < n.min) {
+            n.mesh.position.z = n.min;
+            n.dir = 1;
+          }
+        } else {
+          n.mesh.position.x += n.dir * n.speed * dt;
+          if (n.mesh.position.x > n.max) {
+            n.mesh.position.x = n.max;
+            n.dir = -1;
+          } else if (n.mesh.position.x < n.min) {
+            n.mesh.position.x = n.min;
+            n.dir = 1;
+          }
+        }
       });
 
       if (playerTarget) {
@@ -842,8 +862,19 @@
           playerTarget = null;
         } else {
           diff.normalize();
-          player.position.addScaledVector(diff, 9.5 * dt);
-          if (!isOverview) targetFocus.set(player.position.x, 1.2, player.position.z);
+          const step = 9.5 * dt;
+          const nx = player.position.x + diff.x * step;
+          const nz = player.position.z + diff.z * step;
+          if (!isBlockedPoint(nx, nz)) {
+            player.position.set(nx, 0, nz);
+            if (!isOverview) targetFocus.set(player.position.x, 1.2, player.position.z);
+          } else if (!isBlockedPoint(nx, player.position.z)) {
+            player.position.x = nx;
+          } else if (!isBlockedPoint(player.position.x, nz)) {
+            player.position.z = nz;
+          } else {
+            playerTarget = null;
+          }
         }
       }
 
@@ -858,7 +889,7 @@
       if (!firstFrameFired) {
         firstFrameFired = true;
         if (typeof onFirstFrame === "function") onFirstFrame();
-        if (isPaused && rafId) {
+        if (shouldPauseLoop() && rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }

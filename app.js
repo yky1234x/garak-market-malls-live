@@ -2278,7 +2278,7 @@
   // 알림·띵동은 매대 앞에 선 캐릭터의 행동에서만 발생 (가상 손님이므로 '예시' 표시, 실운영 모드에서는 끔)
   let lastShopperFeedAt = 0;
   function handleShopperEvent({ region, zone, action }) {
-    if (IS_REAL_LIVE_MODE || document.body.classList.contains("modal-open")) return null;
+    if (IS_REAL_LIVE_MODE || document.body.classList.contains("modal-open") || document.body.classList.contains("typing-active") || (typeof document.hasFocus === "function" && !document.hasFocus())) return null;
     if (Date.now() - lastShopperFeedAt < (action === "cart" ? 2500 : 6000)) return null;
     const pool = DATA.products.filter((p) => p.zone === zone);
     if (!pool.length) return null;
