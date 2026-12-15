@@ -25,8 +25,9 @@
     scene.fog = new THREE.Fog(0xf4efe6, 52, 124);
 
     const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 210);
-    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(1);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.shadowMap.enabled = false;
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -75,6 +76,9 @@
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(12, 9);
+      tex.anisotropy = maxAniso;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
       tex.encoding = THREE.sRGBEncoding;
       return tex;
     }
@@ -162,14 +166,10 @@
       scene.add(sideWall);
     });
 
-    [-16, -8, 0, 8, 16].forEach((bz) => {
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(66, 0.42, 0.55), woodArchMat);
-      rib.position.set(0, 10.1, bz);
-      scene.add(rib);
-      const skylight = new THREE.Mesh(new THREE.BoxGeometry(58, 0.1, 0.24), glassBeamMat);
-      skylight.position.set(0, 9.85, bz);
-      scene.add(skylight);
-    });
+    // 시야를 가리고 계단 깨짐을 유발하던 상부 천장 가로 빔 제거 → 뒷벽 상단 우드 몰딩으로 깔끔하게 마감
+    const backCrown = new THREE.Mesh(new THREE.BoxGeometry(68, 0.55, 0.9), woodArchMat);
+    backCrown.position.set(0, 10.2, -22.2);
+    scene.add(backCrown);
 
     // ===== 3. 프리미엄 간판 캔버스 헬퍼 =====
     function makeBannerTexture(w, h, bgTop, bgBot, borderHex, title, subtitle, badge) {
@@ -213,6 +213,9 @@
       }
 
       const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = maxAniso;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
       tex.encoding = THREE.sRGBEncoding;
       return tex;
     }
@@ -358,6 +361,9 @@
         ctx.fillText(sub, 256, 104);
       }
       const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = maxAniso;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
       tex.encoding = THREE.sRGBEncoding;
       return tex;
     }
@@ -705,6 +711,7 @@
       Object.entries(zoneRingMap).forEach(([id, ring]) => {
         ring.material.opacity = id === zoneId ? 0.85 : 0.22;
       });
+      requestWake();
     }
 
     function enterOverview() {
@@ -713,6 +720,7 @@
       camDist = 35;
       camPitch = 0.62;
       camYaw = 0;
+      requestWake();
     }
 
     function focusWing(wing) {
@@ -729,17 +737,21 @@
         camYaw = -0.08;
       } else {
         enterOverview();
+        return;
       }
+      requestWake();
     }
 
     function enterWalkView() {
       isOverview = false;
       camDist = 13;
       camPitch = 0.34;
+      requestWake();
     }
 
     function zoomBy(delta) {
       camDist = Math.max(12, Math.min(54, camDist + delta));
+      requestWake();
     }
 
     function setMood(isNight) {
@@ -748,30 +760,65 @@
       scene.fog.color.setHex(bg);
       hemiLight.intensity = isNight ? 0.55 : 1.05;
       mainLight.intensity = isNight ? 0.48 : 0.78;
+      requestWake();
     }
 
     window.addEventListener("resize", () => {
       if (!container.clientWidth || !container.clientHeight) return;
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(container.clientWidth, container.clientHeight);
+      requestWake();
     });
 
-    // ===== 9. 온디맨드 초고속 반응 + 절전 렌더 루프 (마우스 드래그 시 즉각 60fps, 평상시 15fps 절전) =====
+    // ===== 9. 온디맨드 초고속 반응 + 모달/타이핑 시 rAF 완전 정지(0ms 지연) =====
     let firstFrameFired = false;
     let lastRenderTs = 0;
     let needsInstantRender = true;
-    const IDLE_INTERVAL = 1000 / 15;
+    let isPaused = false;
+    let rafId = 0;
+    const IDLE_INTERVAL = 1000 / 12;
 
-    function isModalOrChatOpen() {
-      const modals = document.querySelectorAll(".modal-backdrop:not(.hidden)");
-      return modals.length > 0;
+    function requestWake() {
+      needsInstantRender = true;
+      if (!isPaused && !rafId) {
+        rafId = requestAnimationFrame(animate);
+      }
     }
 
+    function setPaused(paused) {
+      const next = !!paused;
+      if (isPaused === next) return;
+      isPaused = next;
+      if (isPaused) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        lastRenderTs = performance.now();
+        requestWake();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!isPaused) {
+        lastRenderTs = performance.now();
+        requestWake();
+      }
+    });
+
     function animate(now) {
-      requestAnimationFrame(animate);
-      if (document.hidden) return;
-      if (firstFrameFired && isModalOrChatOpen()) return;
+      rafId = 0;
+      if (document.hidden || (firstFrameFired && isPaused)) return;
+      rafId = requestAnimationFrame(animate);
+
       const isActive = dragging || playerTarget || needsInstantRender || currentFocus.distanceToSquared(targetFocus) > 0.02;
       if (!isActive && now - lastRenderTs < IDLE_INTERVAL) return;
       const dt = Math.min(0.05, (now - lastRenderTs) / 1000 || 0.016);
@@ -811,9 +858,13 @@
       if (!firstFrameFired) {
         firstFrameFired = true;
         if (typeof onFirstFrame === "function") onFirstFrame();
+        if (isPaused && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       }
     }
-    requestAnimationFrame(animate);
+    rafId = requestAnimationFrame(animate);
 
     const api = {
       focusZone,
@@ -822,6 +873,7 @@
       enterWalkView,
       zoomBy,
       setMood,
+      setPaused,
       setPlayerLabel: () => {},
       triggerGreeting: () => {},
     };

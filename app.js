@@ -1991,9 +1991,25 @@
     });
   }
 
-  $("searchInput").addEventListener("input", (e) => {
+  let searchDebounceTimer = null;
+  let searchComposing = false;
+  $("searchInput").addEventListener("compositionstart", () => {
+    searchComposing = true;
+  });
+  $("searchInput").addEventListener("compositionend", (e) => {
+    searchComposing = false;
+    clearTimeout(searchDebounceTimer);
     state.search = e.target.value.trim();
     renderProducts();
+  });
+  $("searchInput").addEventListener("input", (e) => {
+    if (searchComposing) return;
+    const val = e.target.value.trim();
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      state.search = val;
+      renderProducts();
+    }, 120);
   });
 
   $("btnOpenBrix").addEventListener("click", openBrixModal);
@@ -2066,7 +2082,11 @@
     $("cartModal").classList.remove("hidden");
   });
 
-  $("orderAddressInput").addEventListener("input", updateOrderAddressMatch);
+  let addrDebounceTimer = null;
+  $("orderAddressInput").addEventListener("input", () => {
+    clearTimeout(addrDebounceTimer);
+    addrDebounceTimer = setTimeout(updateOrderAddressMatch, 150);
+  });
 
   $("btnClearCart").addEventListener("click", () => {
     state.cart = [];
@@ -2651,16 +2671,37 @@
     });
   }
 
-  // ===== 모달 열림/닫힘 자동 감지 → 3D 루프 완전 정지 + blur 해제 (채팅 입력·스크롤 0ms 초고속 보장) =====
+  // ===== 모달 열림/닫힘 + 텍스트 입력 포커스 자동 감지 → 3D 루프 완전 정지 + blur 해제 (한글 타이핑 0ms 초고속 보장) =====
+  let isTypingFocused = false;
   function syncModalPerfState() {
     const anyOpen = !!document.querySelector(".modal-backdrop:not(.hidden)");
     document.body.classList.toggle("modal-open", anyOpen);
+    document.body.classList.toggle("typing-active", isTypingFocused);
     if (anyOpen) {
       const tip = $("shopperHoverTip");
       if (tip) tip.classList.add("hidden");
     }
-    if (world3D && world3D.setPaused) world3D.setPaused(anyOpen);
+    if (world3D && world3D.setPaused) world3D.setPaused(anyOpen || isTypingFocused);
   }
+  document.addEventListener("focusin", (e) => {
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) {
+      if (!isTypingFocused) {
+        isTypingFocused = true;
+        syncModalPerfState();
+      }
+    }
+  });
+  document.addEventListener("focusout", () => {
+    setTimeout(() => {
+      const ae = document.activeElement;
+      const next = !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"));
+      if (isTypingFocused !== next) {
+        isTypingFocused = next;
+        syncModalPerfState();
+      }
+    }, 30);
+  });
   const modalObserver = new MutationObserver(syncModalPerfState);
   document.querySelectorAll(".modal-backdrop").forEach((m) => {
     modalObserver.observe(m, { attributes: true, attributeFilter: ["class"] });
