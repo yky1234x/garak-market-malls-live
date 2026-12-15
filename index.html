@@ -22,69 +22,54 @@
   <!-- 100vw x 100vh 풀스크린 3D 산지 직송 마켓 캔버스 -->
   <div id="worldStage" class="world-stage" aria-label="가락시장 유박사 3D 산지 직송 마켓"></div>
 
-  <!-- 고요뜰교회 · 산사 감성 입장 화면 -->
+  <!-- 가락몰 1F 수산·축산 통합몰 입장 화면 -->
   <div id="entranceOverlay" class="entrance-overlay">
     <div class="entrance-card">
-      <div class="entrance-danbi-stage is-photo-duo" id="danbiWelcomeStage" title="눌러서 다음 단비 가족 인사 보기">
-        <div class="danbi-duo-grid">
-          <div class="danbi-photo-frame frame-left">
-            <img id="danbiSlideA" class="danbi-slide-img" src="images/danbi/danbi_01_trio_dino.jpg?v=2.1m" alt="단비와 강아지·고양이 환영 인사" />
-          </div>
-          <div class="danbi-photo-frame frame-right">
-            <img id="danbiSlideB" class="danbi-slide-img" src="images/danbi/danbi_02_trio_smile.jpg?v=2.1m" alt="단비 가족 다정한 인사" />
-          </div>
+      <div style="margin-bottom:14px;border-radius:16px;overflow:hidden;border:1px solid rgba(56,189,248,0.45);background:#0f172a;">
+        <img src="garak_1F_official_map.png" alt="가락몰 판매동 1F 수산·축산 공식 배치도" style="width:100%;max-height:210px;object-fit:contain;background:#ffffff;display:block;" />
+        <div style="padding:8px 12px;font-size:12px;font-weight:800;color:#bae6fd;background:rgba(15,23,42,0.92);">
+          🐟 좌측 수산동 (온달·청해·형제) · 🥩 우측 축산동 (남성·양지·경기) · ↗ 3층 차림식당
         </div>
-        <div class="danbi-greet-bubble">
-          <span class="danbi-wave-hand">👋</span>
-          <span id="danbiGreetText">방문해 주셔서 감사해요! 단비·멍이·냥이가 반겨드려요!</span>
-        </div>
-        <div class="danbi-slide-dots" id="danbiSlideDots" aria-hidden="true"></div>
-        <span class="danbi-sparkle sp-1" aria-hidden="true">✨</span>
-        <span class="danbi-sparkle sp-2" aria-hidden="true">🐾</span>
-        <span class="danbi-sparkle sp-3" aria-hidden="true">🍎</span>
       </div>
-      <div class="entrance-eyebrow">과일은 6년째 비파괴 당도 측정 선별</div>
-      <h1 class="entrance-title">가락시장 유박사 마켓</h1>
+      <div class="entrance-eyebrow">가락몰 판매동 1층 실제 입점 상점 안내</div>
+      <h1 class="entrance-title">가락시장 수산·축산몰</h1>
       <p class="entrance-copy">
-        과일부터 수산·축산까지, 산지 직송 마켓
+        수산물과 고기를 한 번에 주문 · 배달·점포픽업·3층 차림식당
       </p>
-      <div class="entrance-stats" id="entranceStats">오늘 선별 26종 · 실측 당도 12종 · 전국 택배 직송</div>
+      <div class="entrance-stats" id="entranceStats">실제 입점 상점 6곳 · 3층 차림식당가 연계 · 수산+축산 동시 주문</div>
       <div class="entrance-actions-2col">
-        <button id="btnEnterProductsNow" class="entrance-btn" type="button">🛒 오늘 상품 바로 보기 →</button>
-        <button id="btnEnterMarket" class="entrance-btn-sub" type="button">🏘️ 3D 마켓 구경하기</button>
+        <button id="btnEnterMarket" class="entrance-btn" type="button">🗺️ 3D 수산·축산 맵 구경하기 →</button>
+        <button id="btnEnterProductsNow" class="entrance-btn-sub" type="button">🛒 입점 상점 상품 바로 보기</button>
       </div>
-      <p class="entrance-sub">🔇 음악과 음성은 기본 꺼짐 상태입니다 (원할 때 언제든 켜실 수 있어요)</p>
+      <p class="entrance-sub">수산동(좌) · 축산동(우) · 양쪽 에스컬레이터를 3D로 둘러보고 바로 주문하세요</p>
     </div>
   </div>
 
   <!-- 모바일 전용 슬림 4버튼 상단 바 (44px 터치 보장, 760px 이하에서만 표시) -->
   <div class="hud-mobile-bar" id="hudMobileBar" aria-label="모바일 빠른 메뉴">
-    <button class="hm-btn hm-brand" id="btnMobOverview" type="button">🍎 유박사</button>
-    <button class="hm-btn" id="btnMobAllDrawer" type="button">전체 매대</button>
+    <button class="hm-btn hm-brand" id="btnMobOverview" type="button">🐟🥩 수산·축산</button>
+    <button class="hm-btn" id="btnMobAllDrawer" type="button">전체 상점</button>
     <button class="hm-btn hm-cart" id="btnMobCart" type="button">🧺 주문서 <span class="badge-num" id="mobCartCount">0</span></button>
     <button class="hm-btn" id="btnMobMore" type="button" aria-expanded="false">☰ 더보기</button>
   </div>
   <div class="hm-more-sheet hidden" id="mobileMoreMenu" role="menu">
-    <button type="button" data-proxy="btnOpenBrix">🍯 당도 기준표</button>
-    <button type="button" data-proxy="btnOpenPick">🌅 내일 예약·픽박스</button>
     <button type="button" data-proxy="btnOpenBulk">📦 단체·정기 주문</button>
-    <button type="button" data-proxy="btnOpenCS">🏛️ 고객센터 · 포인트</button>
+    <button type="button" data-proxy="btnOpenCS">🏛️ 고객센터 · 안내</button>
     <button type="button" data-proxy="btnViewMode">🚶 산책 / 쿼터뷰 전환</button>
     <button type="button" data-proxy="btnSound">🔊 매장 음악 켜기/끄기</button>
     <button type="button" data-proxy="btnMood">🏮 아침 / 저녁 전환</button>
-    <button type="button" data-proxy="btnOpenApt">🏢 아파트 공구 (준비중)</button>
   </div>
 
-  <!-- 상단 반투명 유리 캡슐 HUD (산사 · 고요뜰 문법) -->
+  <!-- 상단 반투명 유리 캡슐 HUD -->
   <header class="hud-top">
     <div class="hud-group">
       <button class="glass-pill brand-pill" id="btnOverview" type="button" title="전체 마켓 한눈에 보기">
         <span class="live-dot"></span>
-        <strong>가락시장 유박사</strong>
+        <strong>가락시장 수산·축산몰</strong>
         <span class="sep">|</span>
-        <span id="dataDateBadge" class="sub">오늘의 마켓</span>
+        <span id="dataDateBadge" class="sub">가락몰 1F</span>
       </button>
-      <button class="glass-pill" id="btnOpenAllDrawer" type="button">전체 매대</button>
+      <button class="glass-pill" id="btnOpenAllDrawer" type="button">전체 상점</button>
       <button class="glass-pill accent-pill" id="btnViewMode" type="button" title="중간 높이 쿼터뷰 / 3인칭 산책 시점 전환">🚶 산책 시점</button>
       <button class="glass-pill" id="btnZoomOut" type="button" title="마켓 전체 축소 보기">➖ 축소</button>
       <button class="glass-pill" id="btnZoomIn" type="button" title="마켓 확대 보기">➕ 확대</button>
@@ -97,36 +82,36 @@
 
     <div class="hud-group">
       <button class="glass-pill accent-pill" id="btnOpenBulk" type="button" title="단체·정기 주문 상담 접수">📦 단체 주문</button>
-      <button class="glass-pill accent-pill" id="btnOpenPick" type="button">🌅 내일 예약·픽박스</button>
-      <button class="glass-pill accent-pill" id="btnOpenBrix" type="button">🍯 당도 기준표</button>
+      <button class="glass-pill accent-pill" id="btnOpenPick" type="button" style="display:none;">예약</button>
+      <button class="glass-pill accent-pill" id="btnOpenBrix" type="button" style="display:none;">기준표</button>
       <button class="glass-pill" id="btnOpenCS" type="button">🏛️ 고객센터</button>
       <button class="glass-pill" id="btnMood" type="button" title="아침 / 저녁 마켓 분위기 전환">🏮 저녁 마켓</button>
       <button class="glass-pill" id="btnSound" type="button" title="매장 플레이리스트 켜기/끄기">🔇 소리 끄기</button>
-      <button class="glass-pill" id="btnNextTrack" type="button" title="다음 수노 매장 음악으로 넘기기">⏭️ 다음 곡</button>
-      <button class="glass-pill accent-pill" id="btnOpenApt" type="button">🏢 아파트 공구 (준비중)</button>
+      <button class="glass-pill" id="btnNextTrack" type="button" title="다음 매장 음악으로 넘기기">⏭️ 다음 곡</button>
+      <button class="glass-pill accent-pill" id="btnOpenApt" type="button" style="display:none;">공구</button>
       <button class="glass-pill cart-pill" id="btnOpenCart" type="button">
         🧺 내 주문서 <span class="badge-num" id="cartCount">0</span>
       </button>
     </div>
   </header>
 
-  <!-- 좌하단 실시간 쇼핑·구매 활동 피드 (소비 심리 자극 Social Proof) -->
+  <!-- 좌하단 실시간 쇼핑·구매 활동 피드 -->
   <div id="liveFeed" class="live-feed" aria-live="polite"></div>
 
-  <!-- 우하단 유박사 자동 상담 버튼 -->
-  <button id="btnYoobaksaChat" class="yoobaksa-fab" type="button">🧑‍🌾 유박사에게 물어보기</button>
+  <!-- 우하단 가락몰 안내·상담 버튼 -->
+  <button id="btnYoobaksaChat" class="yoobaksa-fab" type="button">💬 가락몰 안내·상담</button>
 
   <!-- 하단 반투명 유리 코너 독 (Dock) -->
-  <nav class="hud-bottom" aria-label="마켓 코너 이동">
+  <nav class="hud-bottom" aria-label="마켓 상점 이동">
     <div class="dock-wrap" id="zoneDock"></div>
   </nav>
 
-  <!-- 우측 슬라이드 반투명 글래스 매대 서랍 (코너 클릭 시 열림) -->
-  <aside class="stall-drawer closed" id="stallDrawer" aria-label="선택된 코너 상품 매대">
+  <!-- 우측 슬라이드 반투명 글래스 매대 서랍 (상점 클릭 시 열림) -->
+  <aside class="stall-drawer closed" id="stallDrawer" aria-label="선택된 상점 상품 매대">
     <div class="drawer-head">
       <div>
-        <h2 id="stallTitle" class="drawer-title">전체 실시간 매대</h2>
-        <p id="stallDesc" class="drawer-sub">사진을 누르면 상세 설명과 유박사 음성 안내를 보실 수 있습니다.</p>
+        <h2 id="stallTitle" class="drawer-title">전체 입점 상점</h2>
+        <p id="stallDesc" class="drawer-sub">상점 상품을 누르면 상세 설명과 주문 옵션을 보실 수 있습니다.</p>
       </div>
       <button class="icon-close" id="btnCloseDrawer" type="button" aria-label="서랍 닫기">✕</button>
     </div>
@@ -634,9 +619,9 @@
   <script src="data/product_notes.js?v=2.5o"></script>
   <script src="product_content.js?v=2.6l"></script>
   <script src="apartments.js?v=2.1"></script>
-  <script src="world3d.js?v=2.5q"></script>
-  <script src="mall_config.js?v=1.0"></script>
-  <script src="mall_bootstrap.js?v=1.0"></script>
-  <script src="app.js?v=2.7h"></script>
+  <script src="world3d.js?v=1.1_2.5q"></script>
+  <script src="mall_config.js?v=1.1"></script>
+  <script src="mall_bootstrap.js?v=1.1"></script>
+  <script src="app.js?v=1.1"></script>
 </body>
 </html>

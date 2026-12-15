@@ -1665,7 +1665,11 @@
     yoobaksaChar.add(yRing);
     const guide = { path: null, target: new THREE.Vector3(), dwell: 3, visits: 0, offerWait: 4, stuck: 0, lastDist: Infinity, face: null };
     let yoobaksaNearHandler = null;
-    const ySign = makeSignSprite("🧑‍🌾 유박사 안내", "클릭해서 물어보세요", "#f5b95b");
+    const ySign = makeSignSprite(
+      (window.MALL_CONFIG && window.MALL_CONFIG.guideLabel) || "🏢 가락몰 1F 안내",
+      (window.MALL_CONFIG && window.MALL_CONFIG.guideSub) || "상점·차림식당 안내",
+      "#f5b95b"
+    );
     ySign.scale.set(3.2, 0.9, 1);
     ySign.position.y = 2.85;
     yoobaksaChar.add(ySign);
@@ -1991,6 +1995,7 @@
     danbiMesh.traverse((o) => {
       o.userData.shopperProfile = danbiProfile;
     });
+    danbiMesh.visible = !window.MALL_CONFIG;
     scene.add(danbiMesh);
     const danbiWalker = {
       mesh: danbiMesh,
@@ -2017,6 +2022,7 @@
     danbiCat.traverse((o) => {
       o.userData.shopperProfile = catProfile;
     });
+    danbiCat.visible = !window.MALL_CONFIG;
     scene.add(danbiCat);
     shopperMeshes.push(danbiCat);
 
@@ -2032,6 +2038,7 @@
     danbiDog.traverse((o) => {
       o.userData.shopperProfile = dogProfile;
     });
+    danbiDog.visible = !window.MALL_CONFIG;
     scene.add(danbiDog);
     shopperMeshes.push(danbiDog);
 

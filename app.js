@@ -2438,7 +2438,9 @@
   // 초기 렌더링
   const s = DATA.summary;
   $("dataDateBadge").textContent = `${DATA.dataDate} · ${s.totalProducts}종`;
-  $("entranceStats").innerHTML = `오늘 선별 ${s.totalProducts}종 · 실측 당도 ${s.brixVerifiedProducts}종<br />전국 택배 &amp; 단지별 소분 공구`;
+  if ($("entranceStats") && !window.MALL_CONFIG) {
+    $("entranceStats").innerHTML = `오늘 선별 ${s.totalProducts}종 · 실측 당도 ${s.brixVerifiedProducts}종<br />전국 택배 &amp; 단지별 소분 공구`;
+  }
   if ($("visitorRegionInput") && state.myRegion && state.myRegion !== "전국 방문객") {
     $("visitorRegionInput").value = state.myRegion;
   }
