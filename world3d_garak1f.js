@@ -713,6 +713,23 @@
       camYaw = 0;
     }
 
+    function focusWing(wing) {
+      isOverview = false;
+      if (wing === "susan") {
+        targetFocus.set(-16.5, 1.0, 1.0);
+        camDist = 24;
+        camPitch = 0.56;
+        camYaw = 0.08;
+      } else if (wing === "chuksan") {
+        targetFocus.set(16.5, 1.0, 1.0);
+        camDist = 24;
+        camPitch = 0.56;
+        camYaw = -0.08;
+      } else {
+        enterOverview();
+      }
+    }
+
     function enterWalkView() {
       isOverview = false;
       camDist = 13;
@@ -793,8 +810,9 @@
     }
     requestAnimationFrame(animate);
 
-    return {
+    const api = {
       focusZone,
+      focusWing,
       enterOverview,
       enterWalkView,
       zoomBy,
@@ -802,5 +820,8 @@
       setPlayerLabel: () => {},
       triggerGreeting: () => {},
     };
+    window.__GARAK_WORLD3D = api;
+    if (window.__GARAK_START_WING) focusWing(window.__GARAK_START_WING);
+    return api;
   };
 })();

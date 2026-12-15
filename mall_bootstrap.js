@@ -23,8 +23,46 @@
     });
   }
 
-  // 3. DOM 로드 후 브랜드 텍스트·입장 문구·도메인 필수 고지·3가지 수령 방식 UI 반영
+  // 3. DOM 로드 후 브랜드 텍스트·입장 문구·수산/축산 분리 입장·도메인 필수 고지·3가지 수령 방식 UI 반영
   window.addEventListener("DOMContentLoaded", () => {
+    const enterBtn = document.getElementById("btnEnterMarket");
+    const btnSusan = document.getElementById("btnEnterSusan");
+    const btnChuksan = document.getElementById("btnEnterChuksan");
+    if (btnSusan && enterBtn) {
+      btnSusan.addEventListener("click", () => {
+        window.__GARAK_START_WING = "susan";
+        enterBtn.click();
+        setTimeout(() => window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.focusWing && window.__GARAK_WORLD3D.focusWing("susan"), 120);
+      });
+    }
+    if (btnChuksan && enterBtn) {
+      btnChuksan.addEventListener("click", () => {
+        window.__GARAK_START_WING = "chuksan";
+        enterBtn.click();
+        setTimeout(() => window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.focusWing && window.__GARAK_WORLD3D.focusWing("chuksan"), 120);
+      });
+    }
+
+    // 상단 HUD에도 원클릭 수산동/축산동 이동 버튼 추가
+    const allDrawerBtn = document.getElementById("btnOpenAllDrawer");
+    if (allDrawerBtn && !document.getElementById("btnHudSusan")) {
+      const bS = document.createElement("button");
+      bS.id = "btnHudSusan";
+      bS.type = "button";
+      bS.className = "glass-pill";
+      bS.textContent = "🐟 수산동";
+      bS.addEventListener("click", () => window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.focusWing && window.__GARAK_WORLD3D.focusWing("susan"));
+
+      const bC = document.createElement("button");
+      bC.id = "btnHudChuksan";
+      bC.type = "button";
+      bC.className = "glass-pill";
+      bC.textContent = "🥩 축산동";
+      bC.addEventListener("click", () => window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.focusWing && window.__GARAK_WORLD3D.focusWing("chuksan"));
+
+      allDrawerBtn.insertAdjacentElement("afterend", bC);
+      allDrawerBtn.insertAdjacentElement("afterend", bS);
+    }
     const brandTitle = document.querySelector(".brand-text strong");
     if (brandTitle) brandTitle.textContent = cfg.brandName;
 
