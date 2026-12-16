@@ -1362,23 +1362,6 @@
                   </div>`
                 : ""
             }
-            ${
-              gal.length
-                ? (() => {
-                    const initB =
-                      typeof CONTENT_API.getSlideBubble === "function"
-                        ? CONTENT_API.getSlideBubble(p, gal[slideIdx], slideIdx)
-                        : { role: `${shopLabel} 현장 해설`, text: (c.speechBubbles || [""])[0] };
-                    return `<div class="yoobaksa-speech-bubble">
-                    <div class="ysb-avatar">${ownerPhotoUrl ? `<img src="${ownerPhotoUrl}" alt="${shopLabel} 사장님" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #f5b95b;" />` : "🧑‍🌾"}</div>
-                    <div>
-                      <div class="ysb-role" id="yoobaksaSpeechRole">${initB.role}</div>
-                      <div id="yoobaksaSpeechText">${initB.text}</div>
-                    </div>
-                  </div>`;
-                  })()
-                : ""
-            }
           </div>`
         : `<div class="detail-info-box" style="margin:10px 0;text-align:center;"><strong>${p.name}</strong> — 사진 업데이트 예정</div>`;
 
@@ -1511,18 +1494,10 @@
 
         ${galHtml}
 
-        ${ownerMediaHtml}
-
-        <!-- 사진 바로 아래: 보관 방법 · 유박사 한마디를 작고 가벼운 2열 미니 팁으로 배치 -->
-        <div class="pd-mini-tips">
-          <div class="pd-mini-tip"><strong>🧊 보관</strong> ${c.storage}</div>
-          <div class="pd-mini-tip"><strong>🧑‍🌾 한마디</strong> ${c.tip}</div>
-        </div>
-
-        <!-- 상단 통합 주문 구역: 규격 선택(가로 칩형) + 무료배송 혜택 강조 + 주문서에 담기 1곳 통일 -->
-        <section class="pd-buy-zone">
+        <!-- 사진 바로 아래 최상단: 상품 가격·규격 선택표 + 주문서에 담기 -->
+        <section class="pd-buy-zone" style="margin-top:10px;">
           <div class="pd-buy-top">
-            <span class="pd-buy-label">규격 선택</span>
+            <span class="pd-buy-label">규격 · 가격 선택</span>
             <span class="pd-buy-price">${fmt(opt.totalPrice)} <small>(${opt.label})</small></span>
           </div>
           <div class="option-list pd-option-grid">${optionsHtml}</div>
@@ -1531,6 +1506,13 @@
           <button id="btnBuyNow" type="button" class="hidden" aria-hidden="true"></button>
           ${twoBoxSavingHtml}
         </section>
+
+        ${ownerMediaHtml}
+
+        <!-- 보관 방법 (하단 배치) -->
+        <div class="pd-mini-tips" style="grid-template-columns:1fr;margin-top:10px;">
+          <div class="pd-mini-tip"><strong>🧊 보관 방법</strong> ${c.storage}</div>
+        </div>
 
         <!-- 보조 상세 정보 (당도 · 발송 안내): 시선을 방해하지 않도록 하단에 정돈 -->
         ${brixBlockHtml}

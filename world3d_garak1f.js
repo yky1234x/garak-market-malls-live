@@ -621,20 +621,36 @@
           e.position.set(0.15, 0.05, ez);
           grp.add(e);
         });
-      } else if (kind === "flounder") {
-        // 3) 광어/도다리: 위아래로 넓적한 바닥 유영 어종
-        const body = new THREE.Mesh(seaGeo.sphere, seaMat.flounder);
-        body.scale.set(1.9, 0.25, 1.45);
+      } else if (kind === "flounder" || kind === "dodari") {
+        // 3) 광어(올리브갈색)·도다리(밝은 모래황토빛): 넓고 납작한 평평한 몸체 + 한쪽 면에 몰린 두 눈 + 정면에서 잘 보이도록 살짝 기울임!
+        const isDodari = kind === "dodari";
+        const bodyMat = isDodari
+          ? new THREE.MeshStandardMaterial({ color: 0xd6b588, roughness: 0.45 })
+          : seaMat.flounder;
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+        // 납작한 흰 테두리 지느러미(바깥) + 납작한 등판(안쪽)
+        const outerRim = new THREE.Mesh(seaGeo.sphere, rimMat);
+        outerRim.scale.set(isDodari ? 2.15 : 2.45, 0.14, isDodari ? 1.85 : 1.55);
+        grp.add(outerRim);
+        const body = new THREE.Mesh(seaGeo.sphere, bodyMat);
+        body.scale.set(isDodari ? 1.88 : 2.18, 0.22, isDodari ? 1.55 : 1.28);
+        body.position.y = 0.015;
         grp.add(body);
-        tail = new THREE.Mesh(seaGeo.fin, seaMat.flounder);
-        tail.position.set(-0.30, 0, 0);
+        // 넓적한 꼬리 지느러미
+        tail = new THREE.Mesh(seaGeo.tailTri, bodyMat);
+        tail.position.set(isDodari ? -0.34 : -0.40, 0.01, 0);
         tail.rotation.x = Math.PI / 2;
+        tail.scale.set(1.2, 1.2, 0.5);
         grp.add(tail);
-        [-0.05, 0.05].forEach((ez) => {
+        // 광어(좌광)·도다리(우도) 특유의 위쪽 한 면에 나란히 몰린 두 눈!
+        const eyeSide = isDodari ? 0.06 : -0.06;
+        [0.02, 0.11].forEach((oz) => {
           const e = new THREE.Mesh(seaGeo.eye, seaMat.eyeBlack);
-          e.position.set(0.18, 0.05, ez);
+          e.position.set(0.22, 0.075, eyeSide + (oz - 0.065));
           grp.add(e);
         });
+        // 정면에서도 납작한 넓은 몸통이 또렷이 보이도록 살짝 기울여 유영
+        grp.rotation.x = 0.42;
       } else if (kind === "crab") {
         // 4) 대게/꽃게: 둥근 등딱지 + 큰 집게발 2개 + 양옆 다리 6개 (바닥을 옆으로 걸음)
         const shell = new THREE.Mesh(seaGeo.sphere, seaMat.crab);
@@ -973,19 +989,20 @@
           tankBack.position.set(0, 1.30, D / 2 - 1.22);
           g.add(tankBack);
 
-          // 어항당 6대 어종 14마리(대방어3·참돔3·광어2·대게2·활문어2·복어2 = 총 140마리!)
+          // 어항당 7대 어종 16마리(대방어3·참돔3·광어2·도다리2·대게2·활문어2·복어2 = 총 160마리!)
           const tankZ = D / 2 - 0.72;
           const speciesPlan = [
             "bangeo", "dom", "bangeo", "dom", "puffer", "bangeo", "dom",
-            "flounder", "flounder", "crab", "crab", "octopus", "octopus", "puffer",
+            "flounder", "flounder", "dodari", "dodari", "crab", "crab", "octopus", "octopus", "puffer",
           ];
           speciesPlan.forEach((kind, fi) => {
             const { grp: fGrp, tail } = createSeaCreature(kind, fi + Math.abs(Math.round(slot.x)));
-            const isBottom = kind === "crab" || kind === "flounder";
-            const fSize = kind === "bangeo" ? 1.15 : kind === "crab" ? 1.05 : 0.92 + (fi % 3) * 0.14;
+            const isFlat = kind === "flounder" || kind === "dodari";
+            const isBottom = kind === "crab" || isFlat;
+            const fSize = kind === "bangeo" ? 1.15 : isFlat ? 1.12 : kind === "crab" ? 1.05 : 0.92 + (fi % 3) * 0.14;
             fGrp.scale.set(fSize, fSize, fSize);
-            const startX = -1.9 + (fi % 7) * 0.62;
-            const baseY = kind === "crab" ? 0.84 : kind === "flounder" ? 0.94 : 1.08 + (fi % 3) * 0.26;
+            const startX = -1.9 + (fi % 8) * 0.54;
+            const baseY = kind === "crab" ? 0.84 : isFlat ? 0.96 + (fi % 2) * 0.18 : 1.12 + (fi % 3) * 0.24;
             const laneZ = tankZ + (fi % 3 === 0 ? 0.28 : fi % 3 === 1 ? 0.02 : -0.22);
             const dir = fi % 2 === 0 ? 1 : -1;
             fGrp.position.set(startX, baseY, laneZ);
@@ -2527,9 +2544,9 @@
         } else if (f.kind === "octopus") {
           f.mesh.position.y = f.baseY + Math.sin(t * 1.0 + f.phase) * 0.14;
           if (f.tail) f.tail.rotation.y = t * 0.55 + f.phase;
-        } else if (f.kind === "flounder") {
-          f.mesh.position.y = f.baseY + Math.sin(t * 1.3 + f.phase) * 0.04;
-          f.mesh.rotation.z = Math.sin(t * 1.8 + f.phase) * 0.06;
+        } else if (f.kind === "flounder" || f.kind === "dodari") {
+          f.mesh.position.y = f.baseY + Math.sin(t * 1.2 + f.phase) * 0.05;
+          f.mesh.rotation.z = Math.sin(t * 1.6 + f.phase) * 0.07;
         } else {
           f.mesh.position.y = f.baseY + Math.sin(t * 1.15 + f.phase) * 0.08;
           if (f.tail) f.tail.rotation.y = Math.sin(t * 4.2 + f.phase) * 0.28;
