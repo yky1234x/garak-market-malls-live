@@ -1696,6 +1696,19 @@
       return true;
     }
 
+    function nearestSafeCorrNode(x, z) {
+      let bestXi = 0, bestZi = 0, bestD = Infinity;
+      for (let xi = 0; xi < CORR_XS.length; xi++) {
+        for (let zi = 0; zi < CORR_ZS.length; zi++) {
+          const cx = CORR_XS[xi], cz = CORR_ZS[zi];
+          if (isBlockedPoint(cx, cz)) continue;
+          const d = Math.hypot(cx - x, cz - z);
+          if (d < bestD) { bestD = d; bestXi = xi; bestZi = zi; }
+        }
+      }
+      return { xi: bestXi, zi: bestZi, tx: CORR_XS[bestXi], tz: CORR_ZS[bestZi] };
+    }
+
     function pickNaturalTarget(curX, curZ, xi, zi, prevXi, prevZi) {
       // 상하좌우 + 대각선 8방향 후보를 모두 열어 직각 바둑판(일렬) 패턴 제거!
       const dirs = [
@@ -1707,30 +1720,39 @@
         const nx = xi + dx;
         const nz = zi + dz;
         if (nx < 0 || nx >= CORR_XS.length || nz < 0 || nz >= CORR_ZS.length) return;
-        // 중앙 카페/트리 가로 횡단 시 트인 구간 우선
         const baseTx = CORR_XS[nx];
         const baseTz = CORR_ZS[nz];
-        // 매번 새로운 자연 오프셋(±1.45m) 부여 → 절대 일렬로 걷지 않음!
-        let tx = baseTx + (Math.random() - 0.5) * 2.9;
-        let tz = baseTz + (Math.random() - 0.5) * 2.9;
+        // 매번 새로운 자연 오프셋(±1.25m) 부여 → 일렬 탈피 + 모서리 끼임 최소화
+        let tx = baseTx + (Math.random() - 0.5) * 2.5;
+        let tz = baseTz + (Math.random() - 0.5) * 2.5;
         if (isBlockedPoint(tx, tz)) {
-          tx = baseTx + (Math.random() - 0.5) * 1.1;
-          tz = baseTz + (Math.random() - 0.5) * 1.1;
+          tx = baseTx;
+          tz = baseTz;
         }
         if (!canWalkStraight(curX, curZ, tx, tz)) {
-          // 오프셋 지점이 막히면 기본 교차점 기준 재시도
           if (!canWalkStraight(curX, curZ, baseTx, baseTz)) return;
           tx = baseTx;
           tz = baseTz;
         }
         cands.push({ xi: nx, zi: nz, tx, tz, isDiag: dx !== 0 && dz !== 0 });
       });
-      if (!cands.length) return { xi, zi, tx: CORR_XS[xi], tz: CORR_ZS[zi] };
+      if (!cands.length) {
+        // 부스 모서리 등에서 직선 후보가 막히면 가장 가까운 안전 복도 교차점으로 즉시 탈출!
+        const safe = nearestSafeCorrNode(curX, curZ);
+        if (Math.hypot(safe.tx - curX, safe.tz - curZ) > 0.35) return safe;
+        // 이미 교차점이면 인접 4방향 중 비충돌 교차점 아무거나 강제 선택
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = safe.xi + dx, nz = safe.zi + dz;
+          if (nx >= 0 && nx < CORR_XS.length && nz >= 0 && nz < CORR_ZS.length && !isBlockedPoint(CORR_XS[nx], CORR_ZS[nz])) {
+            return { xi: nx, zi: nz, tx: CORR_XS[nx], tz: CORR_ZS[nz] };
+          }
+        }
+        return safe;
+      }
       const nonBack = cands.filter((c) => !(c.xi === prevXi && c.zi === prevZi));
       const pool = nonBack.length ? nonBack : cands;
-      // 대각선·회전 후보에 가중치를 주어 더욱 자유로운 시장 산책 동선 연출
       const diagPool = pool.filter((c) => c.isDiag);
-      if (diagPool.length && Math.random() < 0.45) {
+      if (diagPool.length && Math.random() < 0.38) {
         return diagPool[Math.floor(Math.random() * diagPool.length)];
       }
       return pool[Math.floor(Math.random() * pool.length)];
@@ -2565,6 +2587,10 @@
               if (!isBlockedPoint(fx, fz)) {
                 n.mesh.position.x = fx;
                 n.mesh.position.z = fz;
+              } else if (dist > 3.2) {
+                // 모서리에 끼어 리더와 너무 멀어졌을 때 리더 쪽 안전 복도로 부드럽게 합류
+                n.mesh.position.x += (L.mesh.position.x - curX) * 0.25;
+                n.mesh.position.z += (L.mesh.position.z - curZ) * 0.25;
               }
             }
             const targetYaw = dist > 0.25 ? Math.atan2(ux, uz) : ly;
@@ -2648,22 +2674,40 @@
 
           const nxPos = curX + ux * step;
           const nzPos = curZ + uz * step;
+          let movedOk = false;
           if (!isBlockedPoint(nxPos, nzPos)) {
             n.mesh.position.x = nxPos;
             n.mesh.position.z = nzPos;
+            movedOk = true;
           } else {
             const rawX = curX + (dx / dist) * step;
             const rawZ = curZ + (dz / dist) * step;
             if (!isBlockedPoint(rawX, rawZ)) {
               n.mesh.position.x = rawX;
               n.mesh.position.z = rawZ;
-            } else {
-              const nxt = pickNaturalTarget(curX, curZ, n.curXi, n.curZi, n.prevXi, n.prevZi);
-              n.nextXi = nxt.xi;
-              n.nextZi = nxt.zi;
-              n.targetX = nxt.tx;
-              n.targetZ = nxt.tz;
+              movedOk = true;
             }
+          }
+          if (!movedOk) {
+            n.stuckCount = (n.stuckCount || 0) + 1;
+            const safe = nearestSafeCorrNode(curX, curZ);
+            if (n.stuckCount > 4) {
+              // 부스 모서리 끼임 즉시 해제: 가장 가까운 안전 복도 중심으로 1스텝 탈출
+              const sx = safe.tx - curX, sz = safe.tz - curZ;
+              const sd = Math.hypot(sx, sz) || 1;
+              n.mesh.position.x = curX + (sx / sd) * Math.min(sd, step * 1.6);
+              n.mesh.position.z = curZ + (sz / sd) * Math.min(sd, step * 1.6);
+              n.curXi = safe.xi;
+              n.curZi = safe.zi;
+              n.stuckCount = 0;
+            }
+            const nxt = pickNaturalTarget(n.mesh.position.x, n.mesh.position.z, safe.xi, safe.zi, -1, -1);
+            n.nextXi = nxt.xi;
+            n.nextZi = nxt.zi;
+            n.targetX = nxt.tx;
+            n.targetZ = nxt.tz;
+          } else {
+            n.stuckCount = 0;
           }
           n.desiredYaw = Math.atan2(ux, uz);
           let diffAng = n.desiredYaw - n.mesh.rotation.y;
