@@ -189,8 +189,8 @@
     addFloorSign(-38.0, 42.5, 16.0, 2.6, "rgba(8,47,73,0.9)", "#bae6fd", "🐟 수산동 아케이드 · A~E라인 (37칸)");
     addFloorSign(38.0, 42.5, 16.0, 2.6, "rgba(69,10,10,0.9)", "#fecdd3", "🥩 축산동 아케이드 · A~E라인 (37칸)");
 
-    // 중앙 아케이드 실내 플랜터 벤치 3개
-    [-22.0, 0.0, 22.0].forEach((bz) => {
+    // 중앙 아케이드 실내 플랜터 벤치 2개 (정중앙 z=0은 초대형 크리스마스 트리 랜드마크 자리로 비움)
+    [-22.0, 22.0].forEach((bz) => {
       const bg = new THREE.Group();
       bg.position.set(0, 0, bz);
       const bench = new THREE.Mesh(
@@ -401,62 +401,30 @@
       "우측 구역 · 축산동 37칸 대칭 배치"
     );
 
-    // ===== 4-2. 뒷벽 대형 "오늘의 실시간 시세·특가 전광판" + 좌·우 벽면 대형 브랜드 라이트박스 =====
+    // ===== 4-2. 뒷벽 중앙 초대형 LED 메인 보드 (좌·우·뒷벽 전체 3면 파노라마 롤링 LED 월은 5-3절에서 연결) =====
     function addWallLightbox(x, y, z, rotY, w, h, bgTop, bgBot, borderHex, title, sub, badge) {
       const grp = new THREE.Group();
       grp.position.set(x, y, z);
       grp.rotation.y = rotY;
       const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 0.6, h + 0.6, 0.25),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.5 })
+        new THREE.BoxGeometry(w + 0.8, h + 0.8, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.55 })
       );
       grp.add(frame);
-      const tex = makeBannerTexture(1024, 256, bgTop, bgBot, borderHex, title, sub, badge);
+      const tex = makeBannerTexture(1024, 280, bgTop, bgBot, borderHex, title, sub, badge);
       const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
-      face.position.z = 0.15;
+      face.position.z = 0.18;
       grp.add(face);
       scene.add(grp);
     }
 
-    // 뒷벽 중앙 안내 보드 (좌 수산동 / 우 축산동 대형 롤링 점포 홍보 전광판은 5절에서 동적 연결)
+    // 뒷벽 중앙 초대형 LED 메인 스크린 (폭 32m × 높이 8.2m)
     addWallLightbox(
-      0, 7.8, -53.9, 0, 26, 4.6,
+      0, 7.2, -53.8, 0, 32, 8.2,
       "#0b1120", "#1e293b", "#f5b95b",
-      "🔄 30분 공정 로테이션 마켓",
-      "매 30분마다 1열 명당 자동 순환 · 모든 점포 공정 노출!",
-      "GARAK MALL 1F · ONLINE FAIR ROTATION"
-    );
-
-    // 좌측 수산동 외벽 대형 라이트박스 3종
-    addWallLightbox(
-      -77.2, 7.2, 22, Math.PI / 2, 24, 4.8,
-      "#082f49", "#0284c7", "#38bdf8",
-      "🐟 제철 특대방어 · 모둠회 20% 특가",
-      "온달수산 · 청해수산 · 형제수산 · 용기수산 · 다해수산",
-      "가락몰 1F 수산동 · 당일 활어 손질"
-    );
-    addWallLightbox(
-      -77.2, 7.2, -10, Math.PI / 2, 24, 4.8,
-      "#0c4a6e", "#0369a1", "#7dd3fc",
-      "🦀 러시아 A급 대게 · 레드킹크랩",
-      "싱싱해수산 · 명가수산 · 바다나라 · 포장 시 무료 찜/손질",
-      "가락몰 1F 갑각류 전문관"
-    );
-
-    // 우측 축산동 외벽 대형 라이트박스 2종
-    addWallLightbox(
-      77.2, 7.2, 22, -Math.PI / 2, 24, 4.8,
-      "#450a0a", "#b91c1c", "#fda4af",
-      "🥩 1++ 투뿔 한우 · 암돼지 한돈",
-      "남성유통 · 양지축산 · 경기축산 · 올레마당 · 밀알유통",
-      "가락몰 1F 축산동 · 도매가 직거래"
-    );
-    addWallLightbox(
-      77.2, 7.2, -10, -Math.PI / 2, 24, 4.8,
-      "#3b0764", "#7e22ce", "#f5b95b",
-      "🍽️ 1층 구매 → 3층 차림식당 바로 식사",
-      "수산물과 한우를 한 번에 담아 가족·모임 상차림 완성!",
-      "배달 · 점포 픽업 · 3층 식사 3가지 방식"
+      "🎄 GARAK MALL 1F · 30분 공정 로테이션",
+      "수산 10곳·축산 5곳 총 418개 메뉴 실시간 연동 · 배달 · 픽업 · 3층 차림식당",
+      "GARAK MALL 1F · PANORAMA LED MEDIA WALL"
     );
 
     // ===== 5. 프리미엄 부티크형 상점 격자 배열 (수산 12칸 + 축산 12칸) =====
@@ -465,6 +433,7 @@
     const zonePosMap = {};
     const waterMeshes = [];
     const tankFishes = [];
+    const xmasLights = [];
     const texLoader = new THREE.TextureLoader();
     // 어항 속 6대 실제 어종(대방어·참돔·광어·대게·문어·복어) 공유 지오메트리·재질
     const seaGeo = {
@@ -1051,8 +1020,8 @@
       }
     }, 30000);
 
-    // ===== 5-3. 수산동 · 축산동 맨 뒤 벽면 대형 점포 홍보 롤링 전광판 (5초마다 자동 순환 + 클릭 시 해당 점포 이동) =====
-    function buildRollingPromoBoard(x, y, z, zonesList, isSusan) {
+    // ===== 5-3. 3면 모든 벽면(좌·우·뒷벽) 초대형 파노라마 LED 점포 홍보 전광판 월 (5초마다 롤링 + 클릭 시 점포 직행) =====
+    function buildRollingPromoBoard(x, y, z, rotY, width, height, zonesList, isSusan, startOffset) {
       const canvas = document.createElement("canvas");
       canvas.width = 1024;
       canvas.height = 300;
@@ -1063,18 +1032,19 @@
 
       const grp = new THREE.Group();
       grp.position.set(x, y, z);
+      grp.rotation.y = rotY;
       const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(44.8, 7.2, 0.35),
-        new THREE.MeshStandardMaterial({ color: isSusan ? 0x0c4a6e : 0x5c1420, roughness: 0.35, metalness: 0.5 })
+        new THREE.BoxGeometry(width + 0.8, height + 0.8, 0.35),
+        new THREE.MeshStandardMaterial({ color: isSusan ? 0x0c4a6e : 0x5c1420, roughness: 0.3, metalness: 0.55 })
       );
       grp.add(frame);
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(44.0, 6.4), new THREE.MeshBasicMaterial({ map: tex }));
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: tex }));
       face.position.z = 0.22;
       grp.add(face);
       scene.add(grp);
 
       const allProds = data.products || [];
-      let curIdx = 0;
+      let curIdx = startOffset || 0;
 
       function drawSlide() {
         const zObj = zonesList[curIdx % Math.max(1, zonesList.length)];
@@ -1085,11 +1055,11 @@
         if (isSusan) {
           bg.addColorStop(0, "#041c2c");
           bg.addColorStop(0.5, "#082f49");
-          bg.addColorStop(1, "#0369a1");
+          bg.addColorStop(1, "#0284c7");
         } else {
           bg.addColorStop(0, "#2a0710");
           bg.addColorStop(0.5, "#5c1122");
-          bg.addColorStop(1, "#991b1b");
+          bg.addColorStop(1, "#b91c1c");
         }
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, 1024, 300);
@@ -1097,40 +1067,36 @@
         ctx.lineWidth = 8;
         ctx.strokeRect(8, 8, 1008, 284);
 
-        // 상단 배지 + 롤링 페이지 표시
-        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
         ctx.beginPath();
-        ctx.roundRect(36, 26, 460, 42, 21);
+        ctx.roundRect(36, 24, 480, 42, 21);
         ctx.fill();
         ctx.fillStyle = "#fde68a";
         ctx.font = "800 22px 'Malgun Gothic', sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillText(
-          isSusan ? "📺 수산동 점포 홍보 전광판 · LIVE ROLLING" : "📺 축산동 점포 홍보 전광판 · LIVE ROLLING",
+          isSusan ? "📺 수산동 전면 LED 광고판 · LIVE ROLLING" : "📺 축산동 전면 LED 광고판 · LIVE ROLLING",
           56,
-          47
+          45
         );
 
         ctx.textAlign = "right";
         ctx.fillStyle = "#e2e8f0";
         ctx.font = "800 22px 'Malgun Gothic', sans-serif";
-        ctx.fillText(`점포 ${(curIdx % Math.max(1, zonesList.length)) + 1} / ${zonesList.length}  ·  클릭 시 바로 이동 →`, 986, 47);
+        ctx.fillText(`점포 ${(curIdx % Math.max(1, zonesList.length)) + 1} / ${zonesList.length}  ·  클릭 시 바로 이동 →`, 986, 45);
 
-        // 점포명 + 호수
         ctx.textAlign = "left";
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 54px 'Malgun Gothic', sans-serif";
+        ctx.font = "900 56px 'Malgun Gothic', sans-serif";
         const titleTxt = zObj ? `${zObj.icon || "🏪"} ${zObj.name}` : isSusan ? "🐟 가락몰 수산동" : "🥩 가락몰 축산동";
         ctx.fillText(titleTxt, 40, 128);
 
-        // 점포 설명
         ctx.fillStyle = "#bae6fd";
         ctx.font = "700 24px 'Malgun Gothic', sans-serif";
         ctx.fillText((zObj && zObj.desc ? zObj.desc : "").slice(0, 56), 40, 184);
 
-        // 대표 메뉴 및 가격 하이라이트 바
-        ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
         ctx.beginPath();
         ctx.roundRect(36, 214, 952, 62, 14);
         ctx.fill();
@@ -1161,8 +1127,19 @@
       }, 5000);
     }
 
-    buildRollingPromoBoard(-42.0, 7.6, -53.9, susanZones, true);
-    buildRollingPromoBoard(42.0, 7.6, -53.9, chuksanZones, false);
+    // 뒷벽 전면 파노라마 (좌 수산 56m + 중앙 32m + 우 축산 56m = 144m 전면 LED 월!)
+    buildRollingPromoBoard(-46.5, 7.2, -53.8, 0, 56.0, 8.2, susanZones, true, 0);
+    buildRollingPromoBoard(46.5, 7.2, -53.8, 0, 56.0, 8.2, chuksanZones, false, 0);
+
+    // 좌측 수산동 외벽 전면 파노라마 (3연속 32m × 8.2m = 102m 전면 LED 월!)
+    buildRollingPromoBoard(-77.2, 7.2, 34.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 1);
+    buildRollingPromoBoard(-77.2, 7.2, 0.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 4);
+    buildRollingPromoBoard(-77.2, 7.2, -34.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 7);
+
+    // 우측 축산동 외벽 전면 파노라마 (3연속 32m × 8.2m = 102m 전면 LED 월!)
+    buildRollingPromoBoard(77.2, 7.2, 34.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 1);
+    buildRollingPromoBoard(77.2, 7.2, 0.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 2);
+    buildRollingPromoBoard(77.2, 7.2, -34.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 3);
 
     // ===== 6. 후방 중앙 3층 차림식당가 라운지 (에스컬레이터 오브젝트 제거) =====
     if (charimZone) {
@@ -1195,6 +1172,92 @@
       obstacleBoxes.push({ minX: -4.8, maxX: 4.8, minZ: -49.2, maxZ: -45.8 });
       scene.add(cg);
     }
+
+    // ===== 6-2. 공용 홀 대형 크리스마스 트리 5그루 (중앙 초대형 9.5m + 입구·후방 공용 광장 4그루) =====
+    const xmasTrunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3419, roughness: 0.8 });
+    const xmasLeafMat1 = new THREE.MeshStandardMaterial({ color: 0x0f5132, roughness: 0.65 });
+    const xmasLeafMat2 = new THREE.MeshStandardMaterial({ color: 0x157347, roughness: 0.6 });
+    const xmasPotMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.4 });
+    const xmasGoldMat = new THREE.MeshStandardMaterial({ color: 0xffd000, emissive: 0xf59e0b, emissiveIntensity: 0.75, roughness: 0.2 });
+    const xmasBulbColors = [0xff2e55, 0xffd000, 0x38bdf8, 0xffffff, 0x4ade80];
+    const xmasBulbMats = xmasBulbColors.map(
+      (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85, roughness: 0.2 })
+    );
+    const xmasBulbGeo = new THREE.SphereGeometry(0.18, 7, 6);
+    const xmasGiftGeo = new THREE.BoxGeometry(0.75, 0.65, 0.75);
+    const xmasGiftMats = [0xdc2626, 0x2563eb, 0xf59e0b, 0x16a34a].map(
+      (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45 })
+    );
+
+    function buildChristmasTree(x, z, scale) {
+      const s = scale || 1.0;
+      const tg = new THREE.Group();
+      tg.position.set(x, 0, z);
+
+      // 화분 + 골드 링
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(1.15 * s, 0.95 * s, 0.85 * s, 12), xmasPotMat);
+      pot.position.y = 0.44 * s;
+      tg.add(pot);
+      const potRim = new THREE.Mesh(new THREE.CylinderGeometry(1.22 * s, 1.22 * s, 0.14 * s, 12), xmasGoldMat);
+      potRim.position.y = 0.86 * s;
+      tg.add(potRim);
+
+      // 나무 기둥
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * s, 0.42 * s, 1.6 * s, 8), xmasTrunkMat);
+      trunk.position.y = 1.45 * s;
+      tg.add(trunk);
+
+      // 4단 풍성한 전나무 잎
+      const tiers = [
+        { r: 2.45, h: 2.6, y: 2.8, mat: xmasLeafMat1 },
+        { r: 2.0, h: 2.4, y: 4.5, mat: xmasLeafMat2 },
+        { r: 1.5, h: 2.1, y: 6.0, mat: xmasLeafMat1 },
+        { r: 0.95, h: 1.8, y: 7.3, mat: xmasLeafMat2 },
+      ];
+      tiers.forEach((tr, ti) => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(tr.r * s, tr.h * s, 12), tr.mat);
+        cone.position.y = tr.y * s;
+        tg.add(cone);
+        // 각 단 둘레에 반짝이는 오너먼트 전구 8개
+        const bulbCount = 8 - ti;
+        for (let b = 0; b < bulbCount; b++) {
+          const ang = (b / bulbCount) * Math.PI * 2 + ti * 0.5;
+          const br = (tr.r * 0.82) * s;
+          const bulb = new THREE.Mesh(xmasBulbGeo, xmasBulbMats[(b + ti) % xmasBulbMats.length]);
+          bulb.scale.set(s, s, s);
+          bulb.position.set(Math.cos(ang) * br, (tr.y - tr.h * 0.32) * s, Math.sin(ang) * br);
+          tg.add(bulb);
+        }
+      });
+
+      // 꼭대기 황금 별
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.58 * s, 0), xmasGoldMat);
+      star.position.y = 8.55 * s;
+      tg.add(star);
+      xmasLights.push(star);
+
+      // 트리 아래 선물상자 4개
+      [
+        [-1.35, 0.95], [1.3, 0.85], [-1.1, -1.2], [1.25, -1.05],
+      ].forEach(([gx, gz], gi) => {
+        const gift = new THREE.Mesh(xmasGiftGeo, xmasGiftMats[gi % xmasGiftMats.length]);
+        gift.scale.set(s, s, s);
+        gift.position.set(gx * s, 0.36 * s, gz * s);
+        gift.rotation.y = gi * 0.6;
+        tg.add(gift);
+      });
+
+      scene.add(tg);
+      const rad = 2.0 * s;
+      obstacleBoxes.push({ minX: x - rad, maxX: x + rad, minZ: z - rad, maxZ: z + rad });
+    }
+
+    // 5그루 공용 홀 명당 배치
+    buildChristmasTree(0, 0, 1.12);         // 중앙 메인 공용 홀 초대형 트리 (높이 약 9.6m)
+    buildChristmasTree(-10.5, 46.2, 0.86);  // 좌측 입구 공용 광장 대형 트리
+    buildChristmasTree(10.5, 46.2, 0.86);   // 우측 입구 공용 광장 대형 트리
+    buildChristmasTree(-11.5, -46.5, 0.92); // 후방 3층 차림식당 좌측 대형 트리
+    buildChristmasTree(11.5, -46.5, 0.92);  // 후방 3층 차림식당 우측 대형 트리
 
     // ===== 7. 방문객 아바타 (30명 다양한 복장·체형·모자·장바구니·보행 애니메이션, 복도 전용 이동) =====
     const sharedGeo = {
@@ -1716,6 +1779,10 @@
 
       waterMeshes.forEach((w, idx) => {
         w.material.emissiveIntensity = 0.20 + Math.sin(t * 2.0 + idx) * 0.06;
+      });
+      // 크리스마스 트리 꼭대기 별 회전 및 반짝임
+      xmasLights.forEach((st, idx) => {
+        st.rotation.y = t * 1.2 + idx;
       });
 
       // 수산동 입점 어항 속 6대 어종 140마리(대방어·참돔·광어·대게·문어·복어) 종별 맞춤 유영
