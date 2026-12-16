@@ -270,11 +270,19 @@
           return;
         }
         card.style.display = "block";
+        let shopRevs = [];
+        try {
+          shopRevs = JSON.parse(localStorage.getItem("garak_reviews_v1") || "[]").filter((r) => r.zoneId === matched.id);
+        } catch {}
+        const shopAvg = shopRevs.length
+          ? (shopRevs.reduce((s, r) => s + Number(r.rating || 5), 0) / shopRevs.length).toFixed(1)
+          : "0.0";
         card.innerHTML =
           (matched.shopPhoto
             ? `<div style="position:relative;height:132px;overflow:hidden;background:#0f172a;">` +
               `<img src="${matched.shopPhoto}" alt="${matched.name} 실제 매장 전경" style="width:100%;height:100%;object-fit:cover;display:block;" />` +
               `<span style="position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(15,23,42,0.82);color:#bae6fd;border:1px solid rgba(56,189,248,0.5);">📸 실제 매장 전경</span>` +
+              `<span style="position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(15,23,42,0.86);color:#fbbf24;border:1px solid rgba(251,191,36,0.55);">⭐ ${shopAvg} (${shopRevs.length})</span>` +
               `</div>`
             : "") +
           `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;">` +
@@ -288,7 +296,29 @@
           `<div style="display:flex;gap:6px;padding:0 12px 10px;">` +
           `<button type="button" id="btnShopCardVoice" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">🎙️ 유박사 매장 홍보</button>` +
           `<button type="button" id="btnShopCardVoiceStop" title="음성 정지" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,23,42,0.7);color:#f8fafc;font-size:11.5px;font-weight:800;cursor:pointer;">⏹️</button>` +
+          `<button type="button" id="btnShopCardReviews" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(251,191,36,0.5);background:rgba(251,191,36,0.14);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">⭐ 상점 리뷰 (${shopRevs.length})</button>` +
+          `</div>` +
+          `<div id="shopCardRevList" style="display:none;padding:0 12px 10px;">` +
+          (shopRevs.length
+            ? shopRevs
+                .slice(0, 12)
+                .map(
+                  (r) =>
+                    `<div style="padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.2);margin-top:5px;font-size:11.5px;">` +
+                    `<div style="display:flex;justify-content:space-between;"><strong style="color:#fbbf24;">${"★".repeat(r.rating || 5)} ${r.author}</strong><span style="color:#94a3b8;font-size:10px;">${r.date || ""}</span></div>` +
+                    `<div style="color:#7dd3fc;font-size:10.5px;">[${r.productName || ""}]</div>` +
+                    `<div style="color:#e2e8f0;margin-top:2px;">${r.text}</div></div>`
+                )
+                .join("")
+            : `<div style="padding:8px;text-align:center;font-size:11.5px;color:#94a3b8;">아직 상점 리뷰가 없습니다. 상품을 눌러 첫 별점을 남겨주세요!</div>`) +
           `</div>`;
+        const rBtn = card.querySelector("#btnShopCardReviews");
+        const rList = card.querySelector("#shopCardRevList");
+        if (rBtn && rList) {
+          rBtn.addEventListener("click", () => {
+            rList.style.display = rList.style.display === "none" ? "block" : "none";
+          });
+        }
         const vBtn = card.querySelector("#btnShopCardVoice");
         const vStopBtn = card.querySelector("#btnShopCardVoiceStop");
         if (vStopBtn) {
@@ -312,6 +342,7 @@
         }
       };
       new MutationObserver(syncShopCard).observe(stallTitleEl, { childList: true, characterData: true, subtree: true });
+      window.addEventListener("garak-reviews-updated", syncShopCard);
       syncShopCard();
     }
 

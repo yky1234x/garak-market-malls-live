@@ -1514,6 +1514,9 @@
           <div class="pd-mini-tip"><strong>🧊 보관 방법</strong> ${c.storage}</div>
         </div>
 
+        <!-- 고객 별점 & 리뷰 (상품별 + 상점 전체 리뷰 전환) -->
+        <section id="pdReviewBox" style="margin-top:12px;padding:12px 13px;border-radius:14px;background:rgba(15,23,42,0.88);border:1px solid rgba(245,185,91,0.38);"></section>
+
         <!-- 보조 상세 정보 (당도 · 발송 안내): 시선을 방해하지 않도록 하단에 정돈 -->
         ${brixBlockHtml}
         ${
@@ -1674,6 +1677,131 @@
           stopAllVoice();
           paint();
         });
+      }
+
+      // ===== 상품별 & 상점 전체 고객 별점·리뷰 시스템 =====
+      const revBox = $("pdReviewBox");
+      if (revBox) {
+        const REV_KEY = "garak_reviews_v1";
+        const loadReviews = () => {
+          try {
+            const arr = JSON.parse(localStorage.getItem(REV_KEY) || "[]");
+            return Array.isArray(arr) ? arr : [];
+          } catch { return []; }
+        };
+        const saveReviews = (arr) => {
+          try { localStorage.setItem(REV_KEY, JSON.stringify(arr)); } catch {}
+          window.dispatchEvent(new CustomEvent("garak-reviews-updated"));
+        };
+
+        let revTab = "product"; // 'product' | 'shop'
+        let pickedStars = 5;
+
+        const renderReviewBox = () => {
+          const all = loadReviews();
+          const prodRevs = all.filter((r) => r.productId === p.id);
+          const shopRevs = all.filter((r) => r.zoneId === p.zone);
+          const avg = (list) => (list.length ? (list.reduce((s, x) => s + Number(x.rating || 5), 0) / list.length).toFixed(1) : "0.0");
+          const pAvg = avg(prodRevs);
+          const sAvg = avg(shopRevs);
+          const shown = revTab === "product" ? prodRevs : shopRevs;
+          const starsStr = (n) => "★".repeat(Math.max(1, Math.min(5, Math.round(n)))) + "☆".repeat(5 - Math.max(1, Math.min(5, Math.round(n))));
+
+          revBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <div style="font-size:13.5px;font-weight:900;color:#fde68a;">⭐ 고객 별점 · 리뷰</div>
+                <div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">
+                  이 상품 <strong style="color:#fbbf24;">★ ${pAvg}</strong> (${prodRevs.length}건) ·
+                  ${shopLabel} 전체 <strong style="color:#7dd3fc;">★ ${sAvg}</strong> (${shopRevs.length}건)
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" data-rtab="product" style="padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid ${revTab === "product" ? "#f5b95b" : "rgba(148,163,184,0.3)"};background:${revTab === "product" ? "#f5b95b" : "rgba(255,255,255,0.05)"};color:${revTab === "product" ? "#191600" : "#e2e8f0"};">이 상품 (${prodRevs.length})</button>
+                <button type="button" data-rtab="shop" style="padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid ${revTab === "shop" ? "#38bdf8" : "rgba(148,163,184,0.3)"};background:${revTab === "shop" ? "#0284c7" : "rgba(255,255,255,0.05)"};color:#fff;">상점 전체 (${shopRevs.length})</button>
+              </div>
+            </div>
+            <form id="pdRevForm" style="background:rgba(30,41,59,0.75);padding:9px 10px;border-radius:10px;margin-bottom:9px;border:1px solid rgba(148,163,184,0.2);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                <div id="pdStarPicker" style="display:flex;align-items:center;gap:3px;">
+                  ${[1, 2, 3, 4, 5]
+                    .map((n) => `<button type="button" data-star="${n}" style="background:transparent;border:none;font-size:20px;cursor:pointer;color:${n <= pickedStars ? "#fbbf24" : "#475569"};padding:0 2px;line-height:1;">★</button>`)
+                    .join("")}
+                  <span style="font-size:12px;font-weight:800;color:#fde68a;margin-left:4px;">${pickedStars}.0점</span>
+                </div>
+                <input id="pdRevAuthor" type="text" maxlength="12" placeholder="닉네임 (예: 송파구 단골)" style="width:138px;padding:5px 8px;border-radius:7px;border:1px solid rgba(148,163,184,0.3);background:#0f172a;color:#fff;font-size:11.5px;" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="pdRevText" type="text" maxlength="160" placeholder="신선도·양·맛에 대한 솔직한 리뷰를 남겨주세요" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:#0f172a;color:#fff;font-size:12px;" />
+                <button type="submit" style="padding:7px 12px;border-radius:8px;border:none;background:#f5b95b;color:#191600;font-size:12px;font-weight:900;cursor:pointer;flex-shrink:0;">등록</button>
+              </div>
+            </form>
+            <div style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;">
+              ${
+                shown.length
+                  ? shown
+                      .slice(0, 30)
+                      .map(
+                        (r) => `
+                    <div style="padding:8px 10px;border-radius:9px;background:rgba(30,41,59,0.65);border:1px solid rgba(148,163,184,0.18);">
+                      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:3px;">
+                        <span><strong style="color:#fbbf24;">${starsStr(r.rating)}</strong> <strong style="color:#f8fafc;">${r.author}</strong></span>
+                        <span style="color:#94a3b8;font-size:10.5px;">${r.date || ""}</span>
+                      </div>
+                      ${revTab === "shop" ? `<div style="font-size:10.5px;color:#7dd3fc;margin-bottom:2px;">[${r.productName || ""}]</div>` : ""}
+                      <div style="font-size:12px;color:#e2e8f0;line-height:1.4;">${r.text}</div>
+                    </div>`
+                      )
+                      .join("")
+                  : `<div style="padding:10px;text-align:center;font-size:12px;color:#94a3b8;">아직 등록된 리뷰가 없습니다. 첫 별점 리뷰를 남겨주세요! ⭐</div>`
+              }
+            </div>
+          `;
+
+          revBox.querySelectorAll("[data-rtab]").forEach((b) => {
+            b.addEventListener("click", () => {
+              revTab = b.dataset.rtab;
+              renderReviewBox();
+            });
+          });
+          revBox.querySelectorAll("[data-star]").forEach((sb) => {
+            sb.addEventListener("click", () => {
+              pickedStars = Number(sb.dataset.star);
+              renderReviewBox();
+            });
+          });
+          const f = revBox.querySelector("#pdRevForm");
+          if (f) {
+            f.addEventListener("submit", (ev) => {
+              ev.preventDefault();
+              const txtEl = revBox.querySelector("#pdRevText");
+              const authEl = revBox.querySelector("#pdRevAuthor");
+              const txt = (txtEl && txtEl.value || "").trim();
+              if (!txt) {
+                showToast("리뷰 내용을 한 줄 이상 입력해 주세요.");
+                return;
+              }
+              const author = (authEl && authEl.value || "").trim() || "가락몰 방문객";
+              const now = new Date();
+              const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+              const nextAll = loadReviews();
+              nextAll.unshift({
+                id: "rv_" + Date.now(),
+                productId: p.id,
+                zoneId: p.zone,
+                productName: p.name,
+                author: author.replace(/[<>]/g, ""),
+                rating: pickedStars,
+                text: txt.replace(/[<>]/g, ""),
+                date: dateStr,
+              });
+              saveReviews(nextAll);
+              showToast(`⭐ ${pickedStars}.0점 리뷰가 등록되었습니다!`);
+              renderReviewBox();
+            });
+          }
+        };
+        renderReviewBox();
       }
       if (gal.length > 1 && !is3DView && $("btnPrevSlide")) {
         $("btnPrevSlide").addEventListener("click", () => {
