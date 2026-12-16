@@ -504,7 +504,7 @@
       "#38bdf8",
       "🐟 수산동 아케이드 (37개 점포 구역)",
       "활어·모둠회·대게·패류 실제 입점 상점가",
-      "좌측 구역 · 인어교주해적단 가락 기준 37칸"
+      "좌측 구역 · 가락몰 1층 수산동 37칸"
     );
     buildOverheadGate(
       38.0,
@@ -714,7 +714,7 @@
     const chuksanZones = allZones.filter((z) => z.id.startsWith("shop_") && !susanZones.includes(z));
     const charimZone = allZones.find((z) => z.id === "charim_hall");
 
-    // 인어교주해적단 가락 수산 등록 수(37개) 기준으로 수산동 37칸 · 축산동 37칸 배치 (5열 × 8행 중 37칸)
+    // 가락몰 1층 판매동 기준으로 수산동 37칸 · 축산동 37칸 배치 (5열 × 8행 중 37칸)
     const TARGET_SLOTS_PER_WING = 37;
     function makeGridSlots(baseX, mallType, lineNames) {
       const slots = [];
@@ -1121,7 +1121,7 @@
       window.dispatchEvent(new CustomEvent("garak-rotation-changed", { detail: { step } }));
     }
 
-    // 인어교주해적단 가락 수산 등록 수(37개)만큼 수산동 37칸 + 축산동 37칸 동일 배치 (미등록 부스는 간판 없음)
+    // 수산동 37칸 + 축산동 37칸 동일 배치 (미등록 부스는 간판 없음)
     susanSlots.forEach((slot, i) => {
       const grp = buildBoutiqueShop(slot, susanZones[i] || null);
       susanShopGroups.push(grp);
