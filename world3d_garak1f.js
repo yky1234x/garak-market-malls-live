@@ -19,6 +19,15 @@
     const THREE = window.THREE;
     const MALL = window.MALL_CONFIG || {};
 
+    // 렌더 루프 상태 변수를 최상단에 선언 (초기 빌드 중 requestWake 호출 시 TDZ ReferenceError 원천 방지)
+    let firstFrameFired = false;
+    let lastRenderTs = 0;
+    let needsInstantRender = true;
+    let isPaused = false;
+    let isWindowBlurred = typeof document.hasFocus === "function" ? !document.hasFocus() : false;
+    let rafId = 0;
+    const IDLE_INTERVAL = 1000 / 12;
+
     // ===== 1. 씬 · 프리미엄 아트리움 조명 · 경량 렌더러 =====
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x1b222c);
@@ -1290,21 +1299,13 @@
     });
 
     // ===== 9. 온디맨드 초고속 반응 + 모달/타이핑/비활성 창 시 rAF 완전 정지(0ms 지연) =====
-    let firstFrameFired = false;
-    let lastRenderTs = 0;
-    let needsInstantRender = true;
-    let isPaused = false;
-    let isWindowBlurred = typeof document.hasFocus === "function" ? !document.hasFocus() : false;
-    let rafId = 0;
-    const IDLE_INTERVAL = 1000 / 12;
-
     function shouldPauseLoop() {
       return document.hidden || isPaused || isWindowBlurred;
     }
 
     function requestWake() {
       needsInstantRender = true;
-      if (!shouldPauseLoop() && !rafId) {
+      if (firstFrameFired && !shouldPauseLoop() && !rafId) {
         rafId = requestAnimationFrame(animate);
       }
     }
