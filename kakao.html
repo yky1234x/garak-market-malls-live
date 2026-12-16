@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>카톡 발송용 메시지 확인 · 가락몰 1F 3D 통합몰</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: #bacee0;
+    min-height: 100vh;
+    padding: 20px 14px 40px;
+    color: #191919;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .top-bar a {
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #fde68a;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .chat-header {
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    padding: 12px 16px;
+    border-radius: 14px 14px 0 0;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chat-body {
+    background: #b2c7d9;
+    padding: 16px 14px;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+  }
+  .bubble-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .time { font-size: 10.5px; color: #334155; flex-shrink: 0; }
+  .bubble {
+    background: #fee500;
+    color: #191919;
+    border-radius: 14px 4px 14px 14px;
+    padding: 13px 15px;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    max-width: 92%;
+  }
+  .actions {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .actions button {
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: none;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .btn-copy { background: #fee500; color: #191919; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .btn-share { background: #0f172a; color: #fde68a; }
+  .toast {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #065f46;
+    min-height: 20px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a href="proposal.html">← 1페이지 입점 제안서</a>
+      <a href="./">🏪 3D 가락몰 열기</a>
+    </div>
+    <div class="chat-header">
+      <span>💬 카카오톡 발송 메시지 미리보기</span>
+      <span style="font-size:11px;color:#fde68a;">가락시장 유박사</span>
+    </div>
+    <div class="chat-body">
+      <div class="bubble-row">
+        <span class="time">방금</span>
+        <div class="bubble" id="msgBox"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn-copy" onclick="copyMsg()">📋 카톡 문구 전체 복사</button>
+        <button type="button" class="btn-share" onclick="shareMsg()">📤 폰에서 바로 공유</button>
+      </div>
+      <div class="toast" id="toastMsg"></div>
+    </div>
+  </div>
+  <script>
+    const MSG = "🐟🥩 [가락몰 1F 3D 수산·축산 통합몰 — 무료 입점 안내]\n\n사장님 안녕하세요! 가락시장 유박사입니다.\n사장님 가게와 실제 메뉴를 3D 가락몰에 미리 만들어 두었습니다.\n아래 링크 눌러보시면 사장님 매장 모습과 메뉴를 바로 확인하실 수 있어요 👇\nhttps://yky1234x.github.io/garak-market-malls-live/\n\n🆓 모든 상점 기본 입점비 0원 (무료 기본 제공)\n1) 3D 매장 부스·호수 간판·실제 매장/사장님 사진 등록\n2) 전체 메뉴·가격·대중소 규격 무료 등록\n3) 가락시장 유박사 음성 기본 매장·상품 홍보\n4) 30분 공정 로테이션 (모든 상점 균등 노출)\n5) 배달 · 방문 픽업 · 3층 차림식당 주문 연계\n\n⭐ 선택 옵션: 프리미엄 홍보 (월 10만 원)\n• 사장님 AI 음성(5종) + 홍보영상 2편 무료 + 상품 3D 회전 + 3면 LED 전광판(2개월 무료)\n\n🔨 VIP 1열 정문 명당 고정석 (수산 5석 / 축산 5석 한정)\n• 매월 말 공정한 공개 경매로 다음 달 1열 고정석 주인공이 변경됩니다!\n\n📄 1페이지 상세 안내서(A4 인쇄/PDF):\nhttps://yky1234x.github.io/garak-market-malls-live/proposal.html\n\n부담 없이 무료로 시작해 보시고 궁금한 점 편하게 답장 주세요! 😊";
+    document.getElementById("msgBox").textContent = MSG;
+    function copyMsg() {
+      navigator.clipboard.writeText(MSG).then(() => {
+        document.getElementById("toastMsg").textContent = "✅ 복사 완료! 카카오톡 대화창에 바로 붙여넣기 하세요.";
+      }).catch(() => {
+        prompt("아래 문구를 복사해 주세요:", MSG);
+      });
+    }
+    function shareMsg() {
+      if (navigator.share) {
+        navigator.share({ title: "가락몰 1F 3D 통합몰 무료 입점 안내", text: MSG }).catch(() => {});
+      } else {
+        copyMsg();
+      }
+    }
+  </script>
+</body>
+</html>
