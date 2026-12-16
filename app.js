@@ -981,7 +981,47 @@
     let selectedIdx = 0;
     let slideIdx = 0;
     let autoPlay = true;
+    let is3DView = false;
+    let spinAuto = true;
+    let rotY = 0;
+    let rotX = -6;
+    let spinRafId = null;
+    let activePromoIdx = -1;
     let cueObserver = null;
+
+    function stop3DSpin() {
+      if (spinRafId) {
+        cancelAnimationFrame(spinRafId);
+        spinRafId = null;
+      }
+    }
+    const zoneObj = (DATA.zones || []).find((z) => z.id === p.zone) || {};
+    const isMeatZone = zoneObj.wing === "chuksan" || /축산|한우|한돈|삼겹|등심|갈비|정육/.test(`${zoneObj.name || ""} ${p.name || ""}`);
+    const shopLabel = zoneObj.shortName || zoneObj.name || "가락몰 1F 입점점포";
+    const ownerPhotoUrl = zoneObj.ownerPhoto || "";
+    const shopPhotoUrl = zoneObj.shopPhoto || (gal && gal[0]) || "";
+    const promoVideos = Array.isArray(zoneObj.promoVideos) && zoneObj.promoVideos.length
+      ? zoneObj.promoVideos
+      : [
+          {
+            id: "v1",
+            tag: "무료 제작 1편",
+            title: isMeatZone ? "🥩 1++ 한우 정형 · 마블링 현장" : "🔪 당일 활어 회 뜨는 현장",
+            thumb: (gal && gal[0]) || shopPhotoUrl,
+            videoUrl: "",
+            subtitle: isMeatZone
+              ? `"안녕하세요! ${shopLabel} 사장입니다. 주문 즉시 가장 좋은 마블링 부위로 신선하게 손질해 보내드립니다!"`
+              : `"안녕하세요! ${shopLabel} 사장입니다. 오늘 새벽 들어온 싱싱한 활어를 주문 즉시 회 떠서 보내드립니다!"`,
+          },
+          {
+            id: "v2",
+            tag: "무료 제작 2편",
+            title: `🏪 ${shopLabel} 사장님 인사 · 매장 투어`,
+            thumb: shopPhotoUrl || ownerPhotoUrl || (gal && gal[0]) || "",
+            videoUrl: "",
+            subtitle: `"가락몰 1층 ${zoneObj.name || shopLabel}에 직접 오셔도 좋고, 3층 차림식당·배달 주문도 언제든 환영합니다!"`,
+          },
+        ];
     let showBuyHint = false;
     try {
       const seenN = Number(localStorage.getItem("garak_hint_buy") || "0");
@@ -1128,7 +1168,46 @@
       }
     }
 
+    function speakOwnerIntro(customText) {
+      stopAllVoice();
+      if (!("speechSynthesis" in window)) {
+        showToast("🔇 이 브라우저는 음성 재생을 지원하지 않습니다.");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const optNow = p.options && p.options[selectedIdx] ? p.options[selectedIdx] : null;
+        const script =
+          customText ||
+          `안녕하세요, 가락몰 1층 ${shopLabel} 사장입니다. 오늘 자신 있게 추천드리는 ${p.name} 상품은 ${
+            optNow ? `${optNow.label} 기준 ${fmt(optNow.totalPrice)}에 ` : ""
+          }신선하게 준비했습니다. 방문 픽업, 배달, 3층 차림식당 모두 편하게 주문해 주세요!`;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const koVoice = voices.find((v) => /ko/i.test(v.lang));
+        duckBgmForVoice();
+        setCueActive(true);
+        const utter = new SpeechSynthesisUtterance(script);
+        utter.lang = "ko-KR";
+        utter.rate = 1.02;
+        utter.pitch = 0.96;
+        if (koVoice) utter.voice = koVoice;
+        utter.onend = () => {
+          setCueActive(false);
+          restoreBgmAfterVoice();
+        };
+        utter.onerror = () => {
+          setCueActive(false);
+          restoreBgmAfterVoice();
+        };
+        window.speechSynthesis.speak(utter);
+        showToast(`🎙️ ${shopLabel} 사장님 음성 안내 재생 중 (⏹️ 정지 가능)`);
+      } catch {
+        restoreBgmAfterVoice();
+      }
+    }
+
     function paint() {
+      stop3DSpin();
       const opt = p.options[selectedIdx];
       const halfPrice = Math.round(opt.totalPrice / 2);
       const stepUp = tastedThis ? stepUpOption(p, tasteIdx >= 0 ? tasteIdx : 0) : null;
@@ -1138,23 +1217,42 @@
           : stepUp
           ? `<div class="taste-note">👍 지난번 주문서에 담으셨던 상품이에요. 입에 맞으셨다면 이번엔 <strong>${p.options[stepUp.idx].label}</strong> 어떠세요? kg당 ${fmt(stepUp.diff)} 더 저렴해요.</div>`
           : "";
+      const curImgSrc = (gal && gal[slideIdx]) || shopPhotoUrl || "";
       const galHtml = gal.length
         ? `<div class="detail-gallery">
-            <div class="carousel-stage">
-              ${gal.length > 1 ? `<button class="carousel-btn carousel-prev" id="btnPrevSlide" type="button" aria-label="이전 사진">‹</button>` : ""}
-              <img id="carouselImg" src="${gal[slideIdx]}" alt="${p.name} 실사 전체 이미지" title="클릭하면 원본 풀사이즈로 열립니다" />
-              ${gal.length > 1 ? `<button class="carousel-btn carousel-next" id="btnNextSlide" type="button" aria-label="다음 사진">›</button>` : ""}
-              ${p.soldOut ? "" : `<button type="button" class="scroll-cue" id="btnScrollCue">🛒 주문은 눌러주세요</button>`}
-            </div>
+            ${
+              is3DView
+                ? `<div class="pd-3d-stage" id="pd3dStage">
+                    <button type="button" class="btn-3d-toggle is-active" id="btnToggle3D">📷 사진 보기</button>
+                    <div class="pd-3d-turntable" id="pd3dTurntable">
+                      <div class="pd-3d-card">
+                        <img src="${curImgSrc}" alt="${p.name} 3D 회전 미리보기" />
+                        <div class="pd-3d-glare"></div>
+                      </div>
+                    </div>
+                    <div class="pd-3d-pedestal"></div>
+                    <div class="pd-3d-hud">
+                      <span class="pd-3d-angle" id="pd3dAngle">🔄 360° 3D 쇼케이스 · 드래그 회전</span>
+                      <button type="button" class="pd-3d-spin-btn" id="btn3dSpin">${spinAuto ? "⏸️ 회전 멈춤" : "▶️ 자동 회전"}</button>
+                    </div>
+                  </div>`
+                : `<div class="carousel-stage">
+                    <button type="button" class="btn-3d-toggle" id="btnToggle3D" title="상품을 360° 입체 회전으로 살펴봅니다">🔄 3D 회전</button>
+                    ${gal.length > 1 ? `<button class="carousel-btn carousel-prev" id="btnPrevSlide" type="button" aria-label="이전 사진">‹</button>` : ""}
+                    <img id="carouselImg" src="${gal[slideIdx]}" alt="${p.name} 실사 전체 이미지" title="클릭하면 원본 풀사이즈로 열립니다" />
+                    ${gal.length > 1 ? `<button class="carousel-btn carousel-next" id="btnNextSlide" type="button" aria-label="다음 사진">›</button>` : ""}
+                    ${p.soldOut ? "" : `<button type="button" class="scroll-cue" id="btnScrollCue">🛒 주문은 눌러주세요</button>`}
+                  </div>`
+            }
             <div class="gal-voice-overlay">
               <div class="gal-voice-left">
-                <button class="gal-pill-btn is-voice" id="btnSpeakProduct" type="button">🎙️ 음성 듣기</button>
+                <button class="gal-pill-btn is-voice" id="btnSpeakProduct" type="button">🎙️ ${shopLabel} 사장님 음성</button>
                 <button class="gal-pill-btn is-stop" id="btnStopVoice" type="button" aria-label="음성 정지">⏹️</button>
               </div>
               <button class="gal-pill-btn is-auto" id="btnAutoVoice" type="button" title="상품 열 때 자동 재생 켜기/끄기">${voiceAutoOn() ? "🔊 자동" : "🔇 수동"}</button>
             </div>
             ${
-              gal.length > 1
+              gal.length > 1 && !is3DView
                 ? `<div class="carousel-bar">
                     <span id="carouselCounter">${slideIdx + 1} / ${gal.length}장 · 자동 슬라이드</span>
                     <div class="carousel-dots">${gal.map((_, i) => `<button class="carousel-dot ${i === slideIdx ? "active" : ""}" data-sidx="${i}" type="button"></button>`).join("")}</div>
@@ -1168,9 +1266,9 @@
                     const initB =
                       typeof CONTENT_API.getSlideBubble === "function"
                         ? CONTENT_API.getSlideBubble(p, gal[slideIdx], slideIdx)
-                        : { role: "유박사 현장 해설", text: (c.speechBubbles || [""])[0] };
+                        : { role: `${shopLabel} 현장 해설`, text: (c.speechBubbles || [""])[0] };
                     return `<div class="yoobaksa-speech-bubble">
-                    <div class="ysb-avatar">🧑‍🌾</div>
+                    <div class="ysb-avatar">${ownerPhotoUrl ? `<img src="${ownerPhotoUrl}" alt="${shopLabel} 사장님" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #f5b95b;" />` : "🧑‍🌾"}</div>
                     <div>
                       <div class="ysb-role" id="yoobaksaSpeechRole">${initB.role}</div>
                       <div id="yoobaksaSpeechText">${initB.text}</div>
@@ -1181,6 +1279,65 @@
             }
           </div>`
         : `<div class="detail-info-box" style="margin:10px 0;text-align:center;"><strong>${p.name}</strong> — 사진 업데이트 예정</div>`;
+
+      const ownerMediaHtml = `
+        <div class="pd-owner-media-box">
+          <div class="pd-owner-head">
+            ${
+              ownerPhotoUrl
+                ? `<img class="pd-owner-avatar" src="${ownerPhotoUrl}" alt="${shopLabel} 사장님" />`
+                : `<div class="pd-owner-avatar" style="display:flex;align-items:center;justify-content:center;font-size:20px;">👨‍🍳</div>`
+            }
+            <div class="pd-owner-meta">
+              <div class="pd-owner-title">
+                <span>${shopLabel} 사장님 AI 음성 · 홍보영상</span>
+                <span class="pd-owner-badge">입점 프리미엄</span>
+              </div>
+              <div class="pd-owner-sub">사장님 목소리 상품 설명 &amp; 현장 영상 2편</div>
+            </div>
+            <button type="button" class="pd-owner-voice-btn" id="btnOwnerDirectVoice">🎙️ 인사 듣기</button>
+          </div>
+          <div class="pd-promo-videos">
+            ${promoVideos
+              .map(
+                (v, vi) => `
+              <button type="button" class="pd-video-card" data-pvidx="${vi}">
+                <div class="pd-video-thumb">
+                  ${v.thumb ? `<img src="${v.thumb}" alt="${v.title}" />` : ""}
+                  <span class="pd-video-tag">${v.tag}</span>
+                  <span class="pd-video-play">▶</span>
+                </div>
+                <div class="pd-video-caption">${v.title}</div>
+              </button>`
+              )
+              .join("")}
+          </div>
+          ${
+            activePromoIdx >= 0 && promoVideos[activePromoIdx]
+              ? (() => {
+                  const pv = promoVideos[activePromoIdx];
+                  if (pv.videoUrl) {
+                    return `<div class="pd-video-player-wrap">
+                      <video src="${pv.videoUrl}" controls autoplay playsinline style="width:100%;max-height:220px;display:block;background:#000;"></video>
+                    </div>`;
+                  }
+                  return `<div class="pd-video-player-wrap">
+                    <div class="pd-video-sim-stage">
+                      ${pv.thumb ? `<img src="${pv.thumb}" alt="${pv.title}" />` : ""}
+                      <div class="pd-video-sim-overlay">
+                        <div class="pd-video-sim-top">
+                          <span>🎬 ${pv.title} (AI 영상 프리뷰)</span>
+                          <button type="button" id="btnClosePromoPlayer" style="background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;">닫기 ✕</button>
+                        </div>
+                        <div class="pd-video-sim-sub">${pv.subtitle}</div>
+                      </div>
+                    </div>
+                  </div>`;
+                })()
+              : ""
+          }
+        </div>
+      `;
 
       const extraNotesHtml = (((window.GARAK_NOTES || {})[p.id] || {}).ui || [])
         .map((t) => `<div class="pd-notice-row is-warn">${t}</div>`)
@@ -1252,6 +1409,8 @@
 
         ${galHtml}
 
+        ${ownerMediaHtml}
+
         <!-- 사진 바로 아래: 보관 방법 · 유박사 한마디를 작고 가벼운 2열 미니 팁으로 배치 -->
         <div class="pd-mini-tips">
           <div class="pd-mini-tip"><strong>🧊 보관</strong> ${c.storage}</div>
@@ -1296,7 +1455,7 @@
         }
       `;
 
-      if (gal.length) {
+      if (gal.length && !is3DView && $("carouselImg")) {
         $("carouselImg").onclick = () => window.open(gal[slideIdx], "_blank");
         const galBox = body.querySelector(".detail-gallery");
         if (galBox && gal.length > 1) {
@@ -1304,7 +1463,85 @@
           galBox.addEventListener("mouseleave", () => startGalleryTimer());
         }
       }
-      if (gal.length > 1) {
+      if ($("btnToggle3D")) {
+        $("btnToggle3D").addEventListener("click", (e) => {
+          e.stopPropagation();
+          is3DView = !is3DView;
+          if (is3DView) stopGalleryAuto();
+          else startGalleryTimer();
+          paint();
+        });
+      }
+      if (is3DView && $("pd3dTurntable") && $("pd3dStage")) {
+        const tt = $("pd3dTurntable");
+        const st = $("pd3dStage");
+        const angEl = $("pd3dAngle");
+        let dragging3D = false;
+        let lastX = 0;
+        let lastY = 0;
+        const apply3D = () => {
+          tt.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+          if (angEl) {
+            const deg = ((Math.round(rotY) % 360) + 360) % 360;
+            angEl.textContent = `🔄 360° 3D 쇼케이스 · ${deg}°`;
+          }
+        };
+        const tick3D = () => {
+          if (!is3DView || !tt.isConnected) return stop3DSpin();
+          if (spinAuto && !dragging3D) {
+            rotY = (rotY + 0.65) % 360;
+            apply3D();
+          }
+          spinRafId = requestAnimationFrame(tick3D);
+        };
+        apply3D();
+        spinRafId = requestAnimationFrame(tick3D);
+        st.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          dragging3D = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        });
+        st.addEventListener("pointermove", (e) => {
+          if (!dragging3D) return;
+          rotY += (e.clientX - lastX) * 0.65;
+          rotX = Math.max(-28, Math.min(28, rotX - (e.clientY - lastY) * 0.35));
+          lastX = e.clientX;
+          lastY = e.clientY;
+          apply3D();
+        });
+        const endDrag = () => { dragging3D = false; };
+        st.addEventListener("pointerup", endDrag);
+        st.addEventListener("pointerleave", endDrag);
+        if ($("btn3dSpin")) {
+          $("btn3dSpin").addEventListener("click", (e) => {
+            e.stopPropagation();
+            spinAuto = !spinAuto;
+            $("btn3dSpin").textContent = spinAuto ? "⏸️ 회전 멈춤" : "▶️ 자동 회전";
+          });
+        }
+      }
+      if ($("btnOwnerDirectVoice")) {
+        $("btnOwnerDirectVoice").addEventListener("click", () => speakOwnerIntro());
+      }
+      body.querySelectorAll(".pd-video-card").forEach((vc) => {
+        vc.addEventListener("click", () => {
+          const vi = Number(vc.dataset.pvidx);
+          activePromoIdx = activePromoIdx === vi ? -1 : vi;
+          paint();
+          if (activePromoIdx >= 0 && promoVideos[activePromoIdx] && !promoVideos[activePromoIdx].videoUrl) {
+            speakOwnerIntro(promoVideos[activePromoIdx].subtitle.replace(/"/g, ""));
+          }
+        });
+      });
+      if ($("btnClosePromoPlayer")) {
+        $("btnClosePromoPlayer").addEventListener("click", () => {
+          activePromoIdx = -1;
+          stopAllVoice();
+          paint();
+        });
+      }
+      if (gal.length > 1 && !is3DView && $("btnPrevSlide")) {
         $("btnPrevSlide").addEventListener("click", () => {
           slideIdx = (slideIdx - 1 + gal.length) % gal.length;
           updateSlideView();
@@ -1386,7 +1623,10 @@
           $("cartModal").classList.remove("hidden");
         });
       }
-      $("btnSpeakProduct").addEventListener("click", () => speakScript(false));
+      if ($("btnSpeakProduct")) $("btnSpeakProduct").addEventListener("click", () => {
+        if (c.voiceFile) speakScript(false);
+        else speakOwnerIntro();
+      });
       $("btnAutoVoice").addEventListener("click", () => {
         const next = !voiceAutoOn();
         setVoiceAuto(next);

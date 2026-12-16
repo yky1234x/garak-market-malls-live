@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>가락몰 1F 수산·축산 3D 통합몰 입점 제안서</title>
+<style>
+  @page { size: A4; margin: 9mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: #0b1120;
+    color: #0f172a;
+    line-height: 1.45;
+    padding: 18px 12px 36px;
+  }
+  .toolbar {
+    max-width: 820px;
+    margin: 0 auto 12px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .toolbar button, .toolbar a {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid #f5b95b;
+    background: #1e293b;
+    color: #fde68a;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .toolbar button.primary { background: #f5b95b; color: #191600; }
+  .sheet {
+    max-width: 820px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #451a03 100%);
+    color: #ffffff;
+    padding: 22px 26px 18px;
+    border-bottom: 4px solid #f5b95b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(245, 185, 91, 0.2);
+    border: 1px solid #f5b95b;
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    margin-bottom: 4px;
+  }
+  .hero p { font-size: 13px; color: #e2e8f0; }
+  .hero-price-box {
+    background: rgba(245, 185, 91, 0.16);
+    border: 1.5px solid #f5b95b;
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .hero-price-box .lbl { font-size: 11px; color: #fde68a; font-weight: 700; }
+  .hero-price-box .val { font-size: 22px; font-weight: 900; color: #ffffff; line-height: 1.15; }
+  .hero-price-box .sub { font-size: 10.5px; color: #cbd5e1; }
+
+  .content { padding: 18px 24px 20px; }
+  .sec-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: #0f172a;
+    border-left: 4px solid #d97706;
+    padding-left: 9px;
+    margin: 12px 0 9px;
+  }
+  .sec-title:first-child { margin-top: 0; }
+
+  .benefit-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .benefit-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #0284c7;
+    border-radius: 10px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .benefit-card.gold { border-top-color: #d97706; background: #fffbeb; }
+  .benefit-card .ico { font-size: 20px; margin-bottom: 3px; }
+  .benefit-card .tit { font-size: 11.5px; font-weight: 900; color: #0f172a; margin-bottom: 3px; }
+  .benefit-card .dsc { font-size: 10.5px; color: #475569; line-height: 1.35; }
+
+  table.plan-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-top: 4px;
+  }
+  table.plan-tbl th, table.plan-tbl td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 9px;
+    text-align: left;
+  }
+  table.plan-tbl th {
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 800;
+    text-align: center;
+  }
+  table.plan-tbl th.vip { background: #78350f; color: #fde68a; }
+  table.plan-tbl td.item-col { font-weight: 800; background: #f8fafc; width: 24%; }
+  table.plan-tbl td.vip-col { background: #fffbeb; font-weight: 700; color: #78350f; }
+
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 14px;
+    margin-top: 12px;
+    align-items: stretch;
+  }
+  .steps-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 7px;
+    font-size: 11.5px;
+  }
+  .step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .qr-box {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2px solid #f5b95b;
+  }
+  .qr-box img {
+    width: 102px;
+    height: 102px;
+    border-radius: 8px;
+    background: #ffffff;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .qr-txt h3 { font-size: 13px; color: #fde68a; margin-bottom: 4px; }
+  .qr-txt p { font-size: 11px; color: #e2e8f0; line-height: 1.4; }
+  .qr-url {
+    margin-top: 5px;
+    font-size: 10px;
+    color: #7dd3fc;
+    word-break: break-all;
+  }
+
+  .footer-contact {
+    margin-top: 12px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #78350f;
+  }
+
+  @media (max-width: 700px) {
+    .hero { flex-direction: column; align-items: flex-start; }
+    .benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bottom-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .toolbar { display: none !important; }
+    .sheet { box-shadow: none; border-radius: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="./">← 3D 가락몰로 돌아가기</a>
+    <button type="button" onclick="copyKakao()">📋 카톡 홍보 문구 복사</button>
+    <button type="button" class="primary" onclick="window.print()">🖨️ A4 1페이지 인쇄 / PDF 저장</button>
+  </div>
+
+  <main class="sheet">
+    <header class="hero">
+      <div>
+        <span class="hero-badge">가락몰 1층 수산동 · 축산동 통합 3D 온라인 아케이드</span>
+        <h1>사장님 가게, 이미 3D 가락몰에 만들어 두었습니다!</h1>
+        <p>높은 중개 수수료·월 50만 원 마케팅 대행 없이, <strong>월 10만 원</strong>으로 AI 음성·홍보영상·LED 전광판까지 한 번에!</p>
+      </div>
+      <div class="hero-price-box">
+        <div class="lbl">스탠다드 올인원 입점</div>
+        <div class="val">월 10만 원</div>
+        <div class="sub">체감 가치 50만 원+ 혜택</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <h2 class="sec-title">1. 월 10만 원 입점 시 사장님께 드리는 5가지 핵심 혜택</h2>
+      <div class="benefit-grid">
+        <div class="benefit-card gold">
+          <div class="ico">🎙️</div>
+          <div class="tit">사장님 AI 음성 설명</div>
+          <div class="dsc">사장님 실제 목소리로 인사말+대표메뉴 5종 자동 안내</div>
+        </div>
+        <div class="benefit-card gold">
+          <div class="ico">🎬</div>
+          <div class="tit">홍보영상 2편 무료</div>
+          <div class="dsc">회 뜨는 장면·매장 홍보영상 2편 무료 (추가 편당 4만)</div>
+        </div>
+        <div class="benefit-card">
+          <div class="ico">🔄</div>
+          <div class="tit">상품 3D 회전 전시</div>
+          <div class="dsc">손님이 돌려보며 고르는 대표메뉴 3D 회전 쇼케이스</div>
+        </div>
+        <div class="benefit-card">
+          <div class="ico">📺</div>
+          <div class="tit">대형 LED 광고 무료</div>
+          <div class="dsc">3면 초대형 전광판 하루 10회+ 노출 (2개월 무료)</div>
+        </div>
+        <div class="benefit-card">
+          <div class="ico">🍽️</div>
+          <div class="tit">30분 1열 순환·차림</div>
+          <div class="dsc">30분마다 1열 명당 순환 + 3층 차림식당·배달 주문</div>
+        </div>
+      </div>
+
+      <h2 class="sec-title">2. 요금제 비교 (스탠다드 vs VIP 1열 명당 고정석)</h2>
+      <table class="plan-tbl">
+        <thead>
+          <tr>
+            <th>제공 항목</th>
+            <th>🥉 스탠다드 입점 (월 10만 원)</th>
+            <th class="vip">🥇 VIP 1열 고정석 (월 18만 원 · 수산5/축산5 한정)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="item-col">3D 매장 자리 배치</td>
+            <td><strong>30분 공정 로테이션</strong> (1열 명당 ↔ 2열 자동 순환)</td>
+            <td class="vip-col">원하는 <strong>1열 정문 명당 위치 영구 고정</strong></td>
+          </tr>
+          <tr>
+            <td class="item-col">사장님 실제 목소리 AI</td>
+            <td>사장님 인사말 + 대표 인기 메뉴 <strong>5종</strong></td>
+            <td class="vip-col">사장님 인사말 + 대표 인기 메뉴 <strong>10종</strong></td>
+          </tr>
+          <tr>
+            <td class="item-col">매장·회뜨기 홍보영상</td>
+            <td><strong>2편 무료 제작</strong> (추가 제작 시 편당 4만 원)</td>
+            <td class="vip-col"><strong>매월 2편 정기 제작</strong> (추가 제작 시 편당 3만 원)</td>
+          </tr>
+          <tr>
+            <td class="item-col">상품 3D 회전 쇼케이스</td>
+            <td>대표 시그니처 메뉴 <strong>1개</strong> 적용</td>
+            <td class="vip-col">대표 시그니처 메뉴 <strong>3개</strong> 적용</td>
+          </tr>
+          <tr>
+            <td class="item-col">3면 초대형 LED 전광판</td>
+            <td><strong>초기 2개월 무료</strong> (하루 10회+ 노출 · 이후 월 8만)</td>
+            <td class="vip-col"><strong>상시 무료 포함</strong> (메인 뒷벽 골드 우선 노출)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="bottom-grid">
+        <div class="steps-box">
+          <h2 class="sec-title" style="margin-top:0;">3. 입점 진행 절차 (사장님 준비 시간 단 5분!)</h2>
+          <div class="step-row"><span class="step-num">1</span><div><strong>QR코드로 내 가게 확인</strong> — 이미 구현된 3D 매장과 실제 메뉴·사진을 스마트폰으로 확인합니다.</div></div>
+          <div class="step-row"><span class="step-num">2</span><div><strong>카톡 자료 전송 (5분)</strong> — 휴대폰으로 찍은 <strong>10초 회 뜨기/정형 영상 2컷 + 30초 인사 음성</strong>만 보내주세요.</div></div>
+          <div class="step-row"><span class="step-num">3</span><div><strong>24시간 내 오픈</strong> — AI 사장님 음성·홍보영상 2편·3D 회전·LED 전광판까지 자동 세팅해 드립니다!</div></div>
+        </div>
+
+        <div class="qr-box">
+          <img src="data:image/png;base64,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" alt="가락몰 3D 통합몰 바로가기 QR코드" />
+          <div class="qr-txt">
+            <h3>📱 지금 바로 내 가게 보기</h3>
+            <p>휴대폰 카메라로 QR코드를 비추면<br/><strong>가락몰 1F 3D 수산·축산몰</strong>에<br/>바로 입장합니다.</p>
+            <div class="qr-url">https://yky1234x.github.io/garak-market-malls-live/</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-contact">
+        <span>📞 입점 · 무료 체험 상담: 가락시장 유박사 (운영 본부)</span>
+        <span>💬 카톡 · 전화 문의: 010-____-____ (현장 방문 1:1 세팅 지원)</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function copyKakao() {
+      const msg = [
+        '🐟🥩 [가락몰 1F 3D 수산·축산 통합몰 입점 안내]',
+        '사장님! 사장님 가게랑 실제 메뉴를 3D 가락몰에 이미 만들어 두었습니다.',
+        '아래 링크 눌러보시면 사장님 매장 모습과 메뉴를 바로 확인하실 수 있어요 👇',
+        'https://yky1234x.github.io/garak-market-malls-live/',
+        '',
+        '✨ 월 10만 원 스탠다드 입점 혜택 (체감 가치 50만 원+)',
+        '1) 사장님 실제 목소리 AI 상품 설명 (인사말 + 대표메뉴 5종)',
+        '2) 회 뜨는 장면·매장 홍보 동영상 2편 무료 제작',
+        '3) 대표 상품 3D 회전 쇼케이스 적용',
+        '4) 3면 초대형 LED 전광판 하루 10회+ 노출 (2개월 무료)',
+        '5) 30분 공정 1열 명당 순환 + 3층 차림식당·배달 주문 연계',
+        '',
+        '📄 1페이지 상세 안내서: https://yky1234x.github.io/garak-market-malls-live/proposal.html',
+        '편하게 둘러보시고 관심 있으시면 답장 주세요! 😊'
+      ].join('\n');
+      navigator.clipboard.writeText(msg).then(() => {
+        alert('✅ 카카오톡 전송용 홍보 문구가 복사되었습니다! 카톡방에 바로 붙여넣기(Ctrl+V) 하세요.');
+      }).catch(() => {
+        prompt('아래 문구를 복사해 주세요:', msg);
+      });
+    }
+  </script>
+</body>
+</html>

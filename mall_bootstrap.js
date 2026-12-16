@@ -275,10 +275,27 @@
           (matched.ownerPhoto
             ? `<img src="${matched.ownerPhoto}" alt="${matched.name} 사장님" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #f5b95b;flex-shrink:0;" />`
             : "") +
-          `<div style="min-width:0;">` +
+          `<div style="min-width:0;flex:1;">` +
           `<div style="font-size:13px;font-weight:800;color:#fde68a;">${matched.icon || "🏪"} ${matched.name}</div>` +
           `<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;margin-top:2px;">${matched.desc || ""}</div>` +
-          `</div></div>`;
+          `</div></div>` +
+          `<div style="display:flex;gap:6px;padding:0 12px 10px;">` +
+          `<button type="button" id="btnShopCardVoice" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">🎙️ 사장님 인사 듣기</button>` +
+          `<a href="proposal.html" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.5);background:rgba(14,165,233,0.16);color:#bae6fd;font-size:11.5px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;">📄 입점·광고 안내</a>` +
+          `</div>`;
+        const vBtn = card.querySelector("#btnShopCardVoice");
+        if (vBtn) {
+          vBtn.addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(
+              `안녕하세요! 가락몰 1층 ${matched.shortName || matched.name} 사장입니다. ${matched.desc || "오늘도 싱싱한 상품으로 정성껏 준비했습니다."} 편하게 구경하시고 주문해 주세요!`
+            );
+            u.lang = "ko-KR";
+            u.rate = 1.02;
+            window.speechSynthesis.speak(u);
+          });
+        }
       };
       new MutationObserver(syncShopCard).observe(stallTitleEl, { childList: true, characterData: true, subtree: true });
       syncShopCard();
