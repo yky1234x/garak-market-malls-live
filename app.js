@@ -413,7 +413,14 @@
     }
     restoreBgmAfterVoice();
   }
+  window.GARAK_STOP_ALL_VOICE = stopAllVoice;
   stopAllVoice();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAllVoice();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") stopAllVoice();
+  });
 
   function savePools() {
     try {
@@ -999,27 +1006,30 @@
     const isMeatZone = zoneObj.wing === "chuksan" || /축산|한우|한돈|삼겹|등심|갈비|정육/.test(`${zoneObj.name || ""} ${p.name || ""}`);
     const shopLabel = zoneObj.shortName || zoneObj.name || "가락몰 1F 입점점포";
     const ownerPhotoUrl = zoneObj.ownerPhoto || "";
-    const shopPhotoUrl = zoneObj.shopPhoto || (gal && gal[0]) || "";
+    const shopPhotoUrl = zoneObj.shopPhoto || "";
+    const c = CONTENT_API.getContent(p);
+    const rawGal = Array.isArray(c.gallery) ? c.gallery.filter(Boolean) : [];
+    const gal = rawGal.length ? rawGal : (shopPhotoUrl ? [shopPhotoUrl] : []);
     const promoVideos = Array.isArray(zoneObj.promoVideos) && zoneObj.promoVideos.length
       ? zoneObj.promoVideos
       : [
           {
             id: "v1",
-            tag: "무료 제작 1편",
+            tag: "유박사 홍보 1편",
             title: isMeatZone ? "🥩 1++ 한우 정형 · 마블링 현장" : "🔪 당일 활어 회 뜨는 현장",
             thumb: (gal && gal[0]) || shopPhotoUrl,
             videoUrl: "",
             subtitle: isMeatZone
-              ? `"안녕하세요! ${shopLabel} 사장입니다. 주문 즉시 가장 좋은 마블링 부위로 신선하게 손질해 보내드립니다!"`
-              : `"안녕하세요! ${shopLabel} 사장입니다. 오늘 새벽 들어온 싱싱한 활어를 주문 즉시 회 떠서 보내드립니다!"`,
+              ? `"안녕하세요, 가락시장 유박사입니다! ${shopLabel}에서 주문 즉시 최고급 마블링 부위로 신선하게 손질해 보내드립니다!"`
+              : `"안녕하세요, 가락시장 유박사입니다! ${shopLabel}에서 오늘 새벽 들어온 싱싱한 활어를 주문 즉시 회 떠서 보내드립니다!"`,
           },
           {
             id: "v2",
-            tag: "무료 제작 2편",
-            title: `🏪 ${shopLabel} 사장님 인사 · 매장 투어`,
+            tag: "유박사 홍보 2편",
+            title: `🏪 유박사의 ${shopLabel} 현장 투어`,
             thumb: shopPhotoUrl || ownerPhotoUrl || (gal && gal[0]) || "",
             videoUrl: "",
-            subtitle: `"가락몰 1층 ${zoneObj.name || shopLabel}에 직접 오셔도 좋고, 3층 차림식당·배달 주문도 언제든 환영합니다!"`,
+            subtitle: `"가락몰 1층 ${zoneObj.name || shopLabel}, 유박사가 직접 확인한 믿을 수 있는 점포입니다. 방문 픽업·배달·3층 차림식당 모두 환영합니다!"`,
           },
         ];
     let showBuyHint = false;
@@ -1034,8 +1044,6 @@
     const tasteIdx = tasteOptionIndex(p);
     if (!isReturning && tasteIdx >= 0) selectedIdx = tasteIdx;
     const body = $("productModalBody");
-    const c = CONTENT_API.getContent(p);
-    const gal = c.gallery || [];
     if (world3D && world3D.playerVisit) world3D.playerVisit(p.zone, "👀 보는 중");
 
     function updateSlideView() {
@@ -1168,8 +1176,30 @@
       }
     }
 
-    function speakOwnerIntro(customText) {
+    function speakYoobaksaPromo(customText) {
       stopAllVoice();
+      // 추후 유박사 ElevenLabs MP3가 등록돼 있으면 우선 재생
+      const mp3Url = !customText && (c.voiceFile || zoneObj.yoobaksaVoiceFile || "");
+      if (mp3Url) {
+        const audio = new Audio(encodeURI(mp3Url));
+        activeVoiceAudio = audio;
+        duckBgmForVoice();
+        setCueActive(true);
+        audio.addEventListener("ended", () => {
+          if (activeVoiceAudio === audio) activeVoiceAudio = null;
+          setCueActive(false);
+          restoreBgmAfterVoice();
+        }, { once: true });
+        audio.addEventListener("error", () => {
+          if (activeVoiceAudio === audio) activeVoiceAudio = null;
+          speakYoobaksaPromo(
+            `안녕하세요, 가락시장 유박사입니다. 가락몰 1층 ${shopLabel}에서 오늘 자신 있게 추천드리는 ${p.name} 상품입니다.`
+          );
+        }, { once: true });
+        audio.play().catch(() => {});
+        showToast(`🎙️ 유박사 음성 홍보 재생 중 (창 닫기·⏹️ 정지 가능)`);
+        return;
+      }
       if (!("speechSynthesis" in window)) {
         showToast("🔇 이 브라우저는 음성 재생을 지원하지 않습니다.");
         return;
@@ -1179,17 +1209,17 @@
         const optNow = p.options && p.options[selectedIdx] ? p.options[selectedIdx] : null;
         const script =
           customText ||
-          `안녕하세요, 가락몰 1층 ${shopLabel} 사장입니다. 오늘 자신 있게 추천드리는 ${p.name} 상품은 ${
+          `안녕하세요, 가락시장 유박사입니다! 가락몰 1층 ${shopLabel}에서 오늘 자신 있게 추천드리는 ${p.name} 상품은 ${
             optNow ? `${optNow.label} 기준 ${fmt(optNow.totalPrice)}에 ` : ""
-          }신선하게 준비했습니다. 방문 픽업, 배달, 3층 차림식당 모두 편하게 주문해 주세요!`;
+          }신선하게 준비되어 있습니다. 방문 픽업, 배달, 3층 차림식당 모두 편하게 주문해 주세요!`;
         const voices = window.speechSynthesis.getVoices() || [];
         const koVoice = voices.find((v) => /ko/i.test(v.lang));
         duckBgmForVoice();
         setCueActive(true);
         const utter = new SpeechSynthesisUtterance(script);
         utter.lang = "ko-KR";
-        utter.rate = 1.02;
-        utter.pitch = 0.96;
+        utter.rate = 1.03;
+        utter.pitch = 1.0;
         if (koVoice) utter.voice = koVoice;
         utter.onend = () => {
           setCueActive(false);
@@ -1200,7 +1230,7 @@
           restoreBgmAfterVoice();
         };
         window.speechSynthesis.speak(utter);
-        showToast(`🎙️ ${shopLabel} 사장님 음성 안내 재생 중 (⏹️ 정지 가능)`);
+        showToast(`🎙️ 유박사 음성 홍보 재생 중 (창 닫기·⏹️ 정지 가능)`);
       } catch {
         restoreBgmAfterVoice();
       }
@@ -1208,7 +1238,11 @@
 
     function paint() {
       stop3DSpin();
-      const opt = p.options[selectedIdx];
+      const safeOpts = Array.isArray(p.options) && p.options.length
+        ? p.options
+        : [{ label: "기본 규격", price: p.minPrice || 0, shippingFee: 0, totalPrice: p.minPrice || 0 }];
+      if (selectedIdx >= safeOpts.length) selectedIdx = 0;
+      const opt = safeOpts[selectedIdx];
       const halfPrice = Math.round(opt.totalPrice / 2);
       const stepUp = tastedThis ? stepUpOption(p, tasteIdx >= 0 ? tasteIdx : 0) : null;
       const tasteNote =
@@ -1246,7 +1280,7 @@
             }
             <div class="gal-voice-overlay">
               <div class="gal-voice-left">
-                <button class="gal-pill-btn is-voice" id="btnSpeakProduct" type="button">🎙️ ${shopLabel} 사장님 음성</button>
+                <button class="gal-pill-btn is-voice" id="btnSpeakProduct" type="button">🎙️ 유박사 음성 홍보</button>
                 <button class="gal-pill-btn is-stop" id="btnStopVoice" type="button" aria-label="음성 정지">⏹️</button>
               </div>
               <button class="gal-pill-btn is-auto" id="btnAutoVoice" type="button" title="상품 열 때 자동 재생 켜기/끄기">${voiceAutoOn() ? "🔊 자동" : "🔇 수동"}</button>
@@ -1290,12 +1324,12 @@
             }
             <div class="pd-owner-meta">
               <div class="pd-owner-title">
-                <span>${shopLabel} 사장님 AI 음성 · 홍보영상</span>
-                <span class="pd-owner-badge">입점 프리미엄</span>
+                <span>유박사 음성 홍보 · ${shopLabel} 현장 영상</span>
+                <span class="pd-owner-badge">유박사 추천</span>
               </div>
-              <div class="pd-owner-sub">사장님 목소리 상품 설명 &amp; 현장 영상 2편</div>
+              <div class="pd-owner-sub">가락시장 유박사 음성 설명 &amp; 현장 홍보영상 2편</div>
             </div>
-            <button type="button" class="pd-owner-voice-btn" id="btnOwnerDirectVoice">🎙️ 인사 듣기</button>
+            <button type="button" class="pd-owner-voice-btn" id="btnOwnerDirectVoice">🎙️ 유박사 듣기</button>
           </div>
           <div class="pd-promo-videos">
             ${promoVideos
@@ -1522,7 +1556,7 @@
         }
       }
       if ($("btnOwnerDirectVoice")) {
-        $("btnOwnerDirectVoice").addEventListener("click", () => speakOwnerIntro());
+        $("btnOwnerDirectVoice").addEventListener("click", () => speakYoobaksaPromo());
       }
       body.querySelectorAll(".pd-video-card").forEach((vc) => {
         vc.addEventListener("click", () => {
@@ -1530,7 +1564,9 @@
           activePromoIdx = activePromoIdx === vi ? -1 : vi;
           paint();
           if (activePromoIdx >= 0 && promoVideos[activePromoIdx] && !promoVideos[activePromoIdx].videoUrl) {
-            speakOwnerIntro(promoVideos[activePromoIdx].subtitle.replace(/"/g, ""));
+            speakYoobaksaPromo(promoVideos[activePromoIdx].subtitle.replace(/"/g, ""));
+          } else if (activePromoIdx < 0) {
+            stopAllVoice();
           }
         });
       });
@@ -1625,9 +1661,9 @@
       }
       if ($("btnSpeakProduct")) $("btnSpeakProduct").addEventListener("click", () => {
         if (c.voiceFile) speakScript(false);
-        else speakOwnerIntro();
+        else speakYoobaksaPromo();
       });
-      $("btnAutoVoice").addEventListener("click", () => {
+      if ($("btnAutoVoice")) $("btnAutoVoice").addEventListener("click", () => {
         const next = !voiceAutoOn();
         setVoiceAuto(next);
         $("btnAutoVoice").textContent = next ? "🔊 자동 재생 켜짐 · 끄기" : "🔇 자동 재생 꺼짐 · 켜기";
@@ -1635,10 +1671,10 @@
           showToast("🔊 다음 상품부터 유박사 음성이 자동으로 나와요");
         } else {
           stopAllVoice();
-          showToast("🔇 자동 재생을 껐어요. 듣고 싶을 땐 '다시 듣기'를 눌러 주세요");
+          showToast("🔇 자동 재생을 껐어요. 듣고 싶을 땐 '유박사 음성 홍보'를 눌러 주세요");
         }
       });
-      $("btnStopVoice").addEventListener("click", () => {
+      if ($("btnStopVoice")) $("btnStopVoice").addEventListener("click", () => {
         stopAllVoice();
         // 듣다가 멈춘 고객에게 한 번만 묻는다 (화면 아래에 고정 표시 · 이때는 다른 안내 문구를 띄우지 않는다)
         let keep = false;
@@ -1679,7 +1715,9 @@
           world3D.spawnDealBubble(p.zone || "fruit", `🧺 ${state.myRegion} · ${p.name.slice(0, 10)} 담음!`);
         }
         if (!keepOpen) {
+          stop3DSpin();
           stopGalleryAuto();
+          stopAllVoice();
           $("productModal").classList.add("hidden");
         }
         pushLiveFeed(`🛒 <strong>${state.myRegion}</strong> 고객님이 <strong>${p.name} (${opt.label})</strong> 담음!`);
@@ -1689,7 +1727,9 @@
       $("btnBuyNow").addEventListener("click", () => addCurrentToCart(true));
 
       $("btnSplitNow").addEventListener("click", () => {
+        stop3DSpin();
         stopGalleryAuto();
+        stopAllVoice();
         $("productModal").classList.add("hidden");
         openAptModal();
         openNewPoolModal(null, `${p.name} | ${opt.label} | ${opt.totalPrice}`);
@@ -2204,7 +2244,20 @@
     $("stallDrawer").classList.remove("closed");
   });
 
-  $("btnCloseDrawer").addEventListener("click", () => $("stallDrawer").classList.add("closed"));
+  $("btnCloseDrawer").addEventListener("click", () => {
+    stopAllVoice();
+    $("stallDrawer").classList.add("closed");
+  });
+  // 어떤 경로로든 상품 모달이나 점포 서랍이 닫히면 음성을 즉시 정지하는 안전 감시자
+  ["productModal", "stallDrawer"].forEach((mid) => {
+    const el = $(mid);
+    if (!el) return;
+    new MutationObserver(() => {
+      if (el.classList.contains("hidden") || el.classList.contains("closed")) {
+        stopAllVoice();
+      }
+    }).observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
 
   $("btnMood").addEventListener("click", () => {
     state.isNight = !state.isNight;
@@ -2506,21 +2559,57 @@
     throw new Error("clipboard-blocked");
   }
 
-  function pushLiveFeed(html) {
+  function pushLiveFeed(html, onClickFn) {
     const box = $("liveFeed");
     if (!box) return;
     const el = document.createElement("div");
-    el.className = "feed-item";
+    el.className = "feed-item feed-item-anim";
     el.innerHTML = html;
+    if (typeof onClickFn === "function") {
+      el.style.cursor = "pointer";
+      el.title = "클릭해서 해당 상품 보기";
+      el.addEventListener("click", onClickFn);
+    }
     box.appendChild(el);
     while (box.children.length > 3) {
       box.removeChild(box.firstChild);
     }
   }
 
+  let socialFeedTimer = null;
   function startSocialFeed() {
     if (IS_REAL_LIVE_MODE) return;
     pushLiveFeed(`👋 <strong>전국 각지 고객님</strong>이 ${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"}을 함께 둘러보고 있습니다.`);
+    if (socialFeedTimer) clearInterval(socialFeedTimer);
+    const regions = ["송파구", "강남구", "서초구", "분당", "판교", "위례", "하남", "강동구", "수원", "일산", "인천", "용인", "부산", "대전", "광진구"];
+    const actions = [
+      { ico: "👀", verb: "구경 중" },
+      { ico: "🧺", verb: "주문서에 담음" },
+      { ico: "🍽️", verb: "3층 차림식당 확인 중" },
+      { ico: "🚚", verb: "당일 배달 조회 중" },
+      { ico: "🔥", verb: "실시간 인기 상품 확인" },
+    ];
+    socialFeedTimer = setInterval(() => {
+      if (document.hidden || document.body.classList.contains("modal-open") || document.body.classList.contains("typing-active")) return;
+      const products = (DATA && DATA.products) || [];
+      if (!products.length) return;
+      const p = products[Math.floor(Math.random() * products.length)];
+      const z = (DATA.zones || []).find((it) => it.id === p.zone);
+      const shopTag = z ? (z.shortName || z.name) : "가락몰 1F";
+      const reg = regions[Math.floor(Math.random() * regions.length)];
+      const act = actions[Math.floor(Math.random() * actions.length)];
+      pushLiveFeed(
+        `${act.ico} <strong>${reg}</strong> 고객님 · [${shopTag}] <strong>${p.name}</strong> ${act.verb}`,
+        () => openProductModal(p)
+      );
+      // 실시간 구경 인원 숫자도 자연스럽게 미세 변동
+      const lcEl = $("liveCount");
+      if (lcEl) {
+        const cur = parseInt(lcEl.textContent, 10) || 19;
+        const next = Math.max(14, Math.min(38, cur + (Math.random() > 0.48 ? 1 : -1)));
+        lcEl.textContent = String(next);
+      }
+    }, 5200);
   }
 
   // 알림·띵동은 매대 앞에 선 캐릭터의 행동에서만 발생 (가상 손님이므로 '예시' 표시, 실운영 모드에서는 끔)

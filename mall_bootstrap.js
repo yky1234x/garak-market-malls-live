@@ -110,18 +110,18 @@
       finder.id = "shopQuickFinder";
       finder.style.cssText =
         "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:45;" +
-        "width:min(92vw,390px);font-family:inherit;";
+        "width:clamp(280px,44vw,560px);max-width:calc(100vw - 24px);font-family:inherit;";
       finder.innerHTML =
-        `<div id="shopFinderDropdown" style="display:none;margin-bottom:8px;max-height:240px;overflow-y:auto;` +
+        `<div id="shopFinderDropdown" style="display:none;margin-bottom:8px;max-height:min(38vh,280px);overflow-y:auto;` +
         `border-radius:14px;background:rgba(15,23,42,0.95);border:1px solid rgba(56,189,248,0.45);` +
-        `box-shadow:0 12px 32px rgba(0,0,0,0.5);padding:6px;"></div>` +
-        `<div style="display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:999px;` +
-        `background:rgba(15,23,42,0.9);border:1px solid rgba(245,185,91,0.55);box-shadow:0 8px 24px rgba(0,0,0,0.42);">` +
-        `<span style="font-size:14px;flex-shrink:0;">🔍</span>` +
-        `<input id="shopFinderInput" type="search" placeholder="점포 찾기 (예: 다해수산, 온달, B12, 한우)" ` +
-        `style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#f8fafc;font-size:13px;font-weight:600;" />` +
-        `<button id="shopFinderToggle" type="button" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(245,185,91,0.5);` +
-        `background:rgba(245,185,91,0.18);color:#fde68a;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;">점포 목록</button>` +
+        `box-shadow:0 12px 32px rgba(0,0,0,0.5);padding:8px;"></div>` +
+        `<div style="display:flex;align-items:center;gap:8px;padding:7px 8px 7px 14px;border-radius:999px;` +
+        `background:rgba(15,23,42,0.92);border:1.5px solid rgba(245,185,91,0.62);box-shadow:0 8px 24px rgba(0,0,0,0.45);">` +
+        `<span style="font-size:15px;flex-shrink:0;">🔍</span>` +
+        `<input id="shopFinderInput" type="search" placeholder="상점 찾기 (예: 다해수산, 온달, B12, 한우)" ` +
+        `style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#f8fafc;font-size:13.5px;font-weight:600;" />` +
+        `<button id="shopFinderToggle" type="button" style="padding:6px 14px;border-radius:999px;border:1px solid rgba(245,185,91,0.65);` +
+        `background:rgba(245,185,91,0.22);color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;flex-shrink:0;">상점 찾기</button>` +
         `</div>`;
       document.body.appendChild(finder);
 
@@ -280,19 +280,28 @@
           `<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;margin-top:2px;">${matched.desc || ""}</div>` +
           `</div></div>` +
           `<div style="display:flex;gap:6px;padding:0 12px 10px;">` +
-          `<button type="button" id="btnShopCardVoice" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">🎙️ 사장님 인사 듣기</button>` +
+          `<button type="button" id="btnShopCardVoice" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">🎙️ 유박사 매장 홍보</button>` +
+          `<button type="button" id="btnShopCardVoiceStop" title="음성 정지" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,23,42,0.7);color:#f8fafc;font-size:11.5px;font-weight:800;cursor:pointer;">⏹️</button>` +
           `<a href="proposal.html" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.5);background:rgba(14,165,233,0.16);color:#bae6fd;font-size:11.5px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;">📄 입점·광고 안내</a>` +
           `</div>`;
         const vBtn = card.querySelector("#btnShopCardVoice");
+        const vStopBtn = card.querySelector("#btnShopCardVoiceStop");
+        if (vStopBtn) {
+          vStopBtn.addEventListener("click", () => {
+            if (typeof window.GARAK_STOP_ALL_VOICE === "function") window.GARAK_STOP_ALL_VOICE();
+            else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          });
+        }
         if (vBtn) {
           vBtn.addEventListener("click", () => {
+            if (typeof window.GARAK_STOP_ALL_VOICE === "function") window.GARAK_STOP_ALL_VOICE();
             if (!("speechSynthesis" in window)) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(
-              `안녕하세요! 가락몰 1층 ${matched.shortName || matched.name} 사장입니다. ${matched.desc || "오늘도 싱싱한 상품으로 정성껏 준비했습니다."} 편하게 구경하시고 주문해 주세요!`
+              `안녕하세요, 가락시장 유박사입니다! 가락몰 1층 ${matched.shortName || matched.name} 매장을 소개해 드립니다. ${matched.desc || "오늘도 싱싱한 상품으로 정성껏 준비했습니다."} 편하게 구경하시고 주문해 주세요!`
             );
             u.lang = "ko-KR";
-            u.rate = 1.02;
+            u.rate = 1.03;
             window.speechSynthesis.speak(u);
           });
         }
