@@ -2120,10 +2120,17 @@
       showToast("📌 처음 주문인지, 전에 주문한 적 있는지 먼저 골라 주세요.");
       return;
     }
+    const fModeMap = {
+      delivery: "🚚 배달 / 택배 수령",
+      pickup: "🛍️ 1층 점포 방문 픽업",
+      charim: "🍽️ 3층 차림식당(양념집) 식사",
+    };
+    const fModeKey = window.GARAK_FULFILLMENT_MODE || "delivery";
+    const fModeLabel = fModeMap[fModeKey] || fModeMap.delivery;
     const missing = [];
     if (!who) missing.push(["orderNameInput", "받는 분 이름"]);
     if (!tel) missing.push(["orderPhoneInput", "연락처"]);
-    if (!addr) missing.push(["orderAddressInput", "받는 주소"]);
+    if (fModeKey === "delivery" && !addr) missing.push(["orderAddressInput", "받는 주소"]);
     if (missing.length) {
       $(missing[0][0]).focus();
       showToast(`${missing.map((x) => x[1]).join(", ")}을(를) 적어 주세요.`);
@@ -2145,10 +2152,11 @@
     const usePts = Math.max(0, Math.min(myPts, rawTotal, Number($("cartUsePointInput")?.value || 0) || 0));
     const finalPay = Math.max(0, rawTotal - usePts);
     const lines = [
-      `[${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"} 주문서 · ${DATA.dataDate}]`,
+      `[${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"} 통합 주문서 · ${DATA.dataDate}]`,
+      `• 수령·이용 방식: ${fModeLabel}`,
       `• 고객명: ${who}`,
       `• 휴대폰: ${tel}`,
-      `• 주소: ${addr}${addr2 ? " " + addr2 : ""}`,
+      ...(addr ? [`• 주소: ${addr}${addr2 ? " " + addr2 : ""}`] : ["• 주소: 현장 방문 수령/식사 (가락몰 1층)"]),
       ...(referrer ? [`• 추천인: ${referrer} (구매 시마다 추천 포인트 적립 대상)`] : []),
       "",
       ...grouped.map(
@@ -2326,80 +2334,87 @@
     appendChat("user", text);
 
     const low = text.toLowerCase();
-    // 1) 마감/배송 질문
-    if (low.includes("마감") || low.includes("당일") || low.includes("언제") || low.includes("택배")) {
+    // 1) 3층 차림식당 / 배달 / 픽업 안내
+    if (/차림|식당|양념|3층|픽업|수령|배달|퀵|마감|당일/.test(low)) {
       appendChat(
         "bot",
-        "📦 <strong>평일 오후 5시 이전</strong> 주문하시면 CJ·롯데택배로 당일 발송해 드립니다! (물량이 많을 때는 오후 4시 마감입니다.)"
+        "🚚🛍️🍽️ <strong>가락몰 1F 3가지 이용 방식</strong>을 지원합니다!<br />" +
+          "① <strong>배달·퀵/택배</strong>: 빙장·아이스팩 및 냉장 진공 포장으로 신선 배송<br />" +
+          "② <strong>1층 점포 방문 픽업</strong>: 주문 후 해당 호수 점포에서 대기 없이 수령 (대게 포장 시 무료 찜/손질)<br />" +
+          "③ <strong>3층 차림식당 식사</strong>: 1층에서 회·한우를 구매해 3층 식당가에서 바로 상차림·숯불 직화 식사! *(식당 이용 시 찜비는 식당 기준 별도)*"
       );
       return;
     }
-    // 2) 아파트 공구 질문
-    if (low.includes("공구") || low.includes("아파트") || low.includes("위례") || low.includes("하남") || low.includes("반반")) {
+    // 2) 30분 공정 로테이션 / 전광판 안내
+    if (/로테이션|순환|전광판|위치/.test(low)) {
       appendChat(
         "bot",
-        "🏢 상단의 <strong>[🏢 위례·하남 공구 (75)]</strong> 버튼에서 우리 아파트 주소를 입력하면 동별 배치도가 열립니다! 대용량 10kg 과일도 같은 동 이웃과 반반 나눠 부담 없이 주문하실 수 있습니다."
+        "🔄 온라인 3D 마켓의 장점을 살려 <strong>매 30분마다 1열↔2열이 자동 순환</strong>하여 모든 점포가 공평하게 1열 명당에 노출됩니다! 상단 <strong>[🔄 열 순환]</strong> 버튼으로 바로 체험하실 수 있고, 맨 뒤 대형 전광판에서 각 점포 홍보가 5초마다 롤링됩니다."
       );
       return;
     }
-    // 3) 무료배송 질문
-    if (low.includes("무료") || low.includes("배송비")) {
-      const frees = DATA.products.filter((p) => p.freeShipping);
+    // 3) 대게 / 킹크랩 / 갑각류 질문
+    if (/대게|킹크랩|랍스터|갑각류|꽃게/.test(low)) {
+      const crabs = DATA.products.filter((p) => /대게|킹크랩|랍스터|꽃게/.test(p.name) && p.status !== "품절").slice(0, 6);
       appendChat(
         "bot",
-        `🚚 오늘 <strong>100% 무료배송</strong> 직거래 상품은 총 ${frees.length}종입니다! 아래에서 바로 눌러 확인해 보세요:`,
-        frees
+        `🦀 러시아 A급 대게·킹크랩·갑각류 추천 메뉴입니다! *(포장 시 찜/손질 무료, 3층 식당 이용 시 식당 찜비 별도)*`,
+        crabs
       );
       return;
     }
-    // 4) 제일 달달한/당도 추천 질문
-    if (low.includes("달달") || low.includes("당도") || low.includes("브릭스") || low.includes("추천")) {
-      const sweet = DATA.products.filter((p) => p.brix);
+    // 4) 한우 / 한돈 / 축산 질문
+    if (/한우|한돈|축산|고기|삼겹|등심|갈비|정육/.test(low)) {
+      const meats = DATA.products.filter((p) => p.zone === "shop_namseong" || p.zone === "shop_yangji" || p.zone === "shop_gyeonggi" || p.category === "축산");
       appendChat(
         "bot",
-        `🍯 비파괴 당도계로 제가 직접 재어 통과한 고당도 품목들이 오늘 <strong>${sweet.length}종</strong> 올라와 있습니다! 특히 아래 상품을 강추합니다:`,
-        sweet
+        `🥩 가락몰 1층 축산동(남성유통·양지축산·경기축산) <strong>1++ 한우·암돼지 한돈</strong> 추천 상품 <strong>${meats.length}종</strong>입니다!`,
+        meats
       );
       return;
     }
-    if (/파손|환불|교환|상했|깨졌|썩/.test(low)) {
-      appendChat("bot", "📸 불편을 드려 죄송합니다. <strong>[🏛️ 고객센터] → 파손 신고</strong>에 사진과 함께 접수해 주시면 확인해 드리겠습니다.");
+    // 5) 방어 / 모둠회 / 특가 추천 질문
+    if (/방어|모둠|특가|추천|할인|인기/.test(low)) {
+      const hot = DATA.products.filter((p) => (p.isNew || /방어|스페셜|모둠/.test(p.name)) && p.status !== "품절").slice(0, 6);
+      appendChat(
+        "bot",
+        `🐟 오늘 가락몰 1층 수산동에서 가장 인기 있는 <strong>특대방어·모둠회·특가 메뉴</strong>를 바로 골라 드립니다:`,
+        hot
+      );
       return;
     }
-    if (/단체|대량|정기|기업|답례/.test(low)) {
-      appendChat("bot", "📦 단체·정기 주문은 상단의 <strong>[📦 단체 주문]</strong> 버튼에서 상담서를 작성해 보내 주세요.");
+    if (/파손|환불|교환|상했|깨졌/.test(low)) {
+      appendChat("bot", "📸 불편을 드려 죄송합니다. <strong>[🏛️ 고객센터] → 파손·신선도 신고</strong>에 사진과 함께 접수해 주시면 빠르게 확인해 드리겠습니다.");
       return;
     }
-    // 5) 특정 품목 검색 (조사·말끝을 떼고 비교)
+    if (/단체|대량|정기|기업|회식|모임/.test(low)) {
+      appendChat("bot", "📦 단체·회식·선물세트 주문은 상단의 <strong>[📦 단체 주문]</strong> 버튼에서 상담서를 작성해 보내 주세요.");
+      return;
+    }
+    // 6) 특정 품목·점포 검색 (공백·조사 정리 후 371개 전체 메뉴에서 검색)
     const words = text
       .split(/\s+/)
       .map((w) => w.replace(/[?!.,~]+/g, ""))
       .map((w) => w.replace(/(있어요|있나요|있니|주세요|은요|는요|이요)$/, "").replace(/(.{1,})(은|는|이|가|을|를|도|요)$/, "$1"))
-      .filter((w) => w.length >= 2 || ["귤", "배", "감", "밤", "쌀", "굴", "무"].includes(w))
-      .filter((w) => !["보관", "보관법", "추천", "가격", "얼마", "상품"].includes(w));
-    // 상품명에 있는 것을 우선, 없으면 품목·산지에서 찾는다
-    const byName = DATA.products.filter((p) => words.some((w) => p.name.toLowerCase().includes(w.toLowerCase())));
+      .filter((w) => w.length >= 2 || ["회", "굴", "게"].includes(w))
+      .filter((w) => !["보관", "보관법", "추천", "가격", "얼마", "상품", "메뉴"].includes(w));
+    const byName = DATA.products.filter((p) => words.some((w) => `${p.name} ${p.itemType}`.toLowerCase().includes(w.toLowerCase())));
     const matched = byName.length
       ? byName
-      : DATA.products.filter((p) => words.some((w) => w.length >= 2 && `${p.itemType} ${p.origin}`.toLowerCase().includes(w.toLowerCase())));
+      : DATA.products.filter((p) => words.some((w) => w.length >= 2 && `${p.origin} ${p.memo}`.toLowerCase().includes(w.toLowerCase())));
     if (matched.length) {
       const first = matched[0];
-      const c = CONTENT_API.getContent(first);
-      if (low.includes("보관")) {
-        appendChat("bot", `❄️ <strong>${first.name} 보관법</strong>: ${c.storage}`, [first]);
-      } else {
-        appendChat(
-          "bot",
-          `🧑‍🌾 <strong>${first.name}</strong> 찾으셨군요! ${first.brix ? `실측 ${first.brix} · ` : ""}${fmt(first.minPrice)}부터입니다. ${c.tip}`,
-          matched
-        );
-      }
+      appendChat(
+        "bot",
+        `🐟🥩 <strong>${first.name}</strong> 관련 메뉴 <strong>${matched.length}건</strong>을 찾았습니다! ${first.minPrice > 0 ? `${fmt(first.minPrice)}부터` : "당일 시세 문의"} 바로 눌러 확인해 보세요:`,
+        matched.slice(0, 6)
+      );
       return;
     }
 
     appendChat(
       "bot",
-      "🧑‍🌾 찾으시는 과일 이름(예: 사과, 단감, 귤, 딸기, 고구마, 체리)이나 '무료배송', '당도 추천', '아파트 공구'처럼 물어보시면 바로 찾아 안내해 드리겠습니다!"
+      "🐟🥩 찾으시는 메뉴·점포명(예: <strong>대방어, 모둠회, 대게, 한우, 다해수산, 온달수산</strong>)이나 <strong>'3층 차림식당', '배달·픽업', '30분 로테이션'</strong>처럼 물어보시면 바로 안내해 드리겠습니다!"
     );
   }
 
@@ -2414,7 +2429,7 @@
       btn.id = "ybAskBtn";
       btn.type = "button";
       btn.className = "yb-ask-btn hidden";
-      btn.innerHTML = "🧑‍🌾 도와드릴 게 있을까요? <strong>눌러서 물어보기</strong>";
+      btn.innerHTML = "🐟🥩 도와드릴 게 있을까요? <strong>눌러서 물어보기</strong>";
       btn.addEventListener("click", () => {
         btn.classList.add("hidden");
         openYoobaksaChat();

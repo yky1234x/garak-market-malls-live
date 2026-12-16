@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>가락시장 유박사 마켓 (v2.4)</title>
-  <meta name="description" content="과일부터 수산·축산까지, 산지 직송 마켓 · 과일은 비파괴 당도 측정 선별 · 위례·하남 아파트 소분 공구" />
+  <title>가락시장 수산·축산 통합 3D 몰 (가락몰 1F)</title>
+  <meta name="description" content="가락몰 판매동 1층 수산동 37칸·축산동 37칸 실제 입점 상점 3D 아케이드 · 배달·점포픽업·3층 차림식당 연계" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="가락시장 유박사 마켓" />
-  <meta property="og:title" content="가락시장 유박사 마켓" />
-  <meta property="og:description" content="과일부터 수산·축산까지, 산지 직송 마켓 · 과일은 6년째 비파괴 당도 측정 선별" />
-  <meta property="og:url" content="https://yky1234x.github.io/garak-live-market/" />
+  <meta property="og:site_name" content="가락시장 수산·축산 통합 3D 몰" />
+  <meta property="og:title" content="가락시장 수산·축산 통합 3D 몰 (가락몰 1F)" />
+  <meta property="og:description" content="실제 점포 전경·사장님 소개·371개 메뉴 · 30분 공정 로테이션 · 배달·픽업·3층 차림식당 바로 식사" />
+  <meta property="og:url" content="https://yky1234x.github.io/garak-market-malls-live/" />
   <meta property="og:image" content="https://yky1234x.github.io/garak-live-market/images/og/og_share.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yky1234x.github.io/garak-live-market/images/og/og_share.jpg?v=2" />
   <meta name="theme-color" content="#16241d" />
-  <link rel="stylesheet" href="style.css?v=3.8" />
+  <link rel="stylesheet" href="style.css?v=3.9" />
 </head>
 <body class="is-entering">
   <!-- 100vw x 100vh 풀스크린 3D 산지 직송 마켓 캔버스 -->
@@ -121,7 +121,7 @@
     </div>
 
     <div class="drawer-tools">
-      <input id="searchInput" class="glass-input" type="search" placeholder="품목·산지 검색 (예: 사과, 딸기, 제주, 무료배송)" />
+      <input id="searchInput" class="glass-input" type="search" placeholder="메뉴·점포·어종 검색 (예: 대방어, 모둠회, 대게, 한우, 다해수산)" />
     </div>
     <div id="productGrid" class="drawer-grid"></div>
   </aside>
@@ -280,21 +280,21 @@
     </div>
   </div>
 
-  <!-- 모달 5: 유박사 캐릭터 자동 상담 창 -->
+  <!-- 모달 5: 가락몰 수산·축산 자동 상담 창 -->
   <div class="modal-backdrop hidden" id="yoobaksaChatModal" role="dialog" aria-modal="true">
     <div class="glass-modal">
       <button class="icon-close modal-x" id="closeChatModal" type="button" aria-label="닫기">✕</button>
-      <h3 class="modal-title">🧑‍🌾 가락시장 유박사 자동 상담</h3>
-      <p class="modal-sub">궁금한 과일·당도·보관법·배송 마감·아파트 공구를 물어보시면 바로 답변해 드립니다.</p>
+      <h3 class="modal-title">🐟🥩 가락몰 수산·축산 자동 상담</h3>
+      <p class="modal-sub">찾으시는 어종·대방어·대게·한우·점포 위치·3층 차림식당 이용법을 물어보시면 바로 답변해 드립니다.</p>
       <div class="quick-q-row">
-        <button class="mini-chip quick-q" data-q="오늘 제일 달달한 과일 추천해줘" type="button">🍯 제일 달달한 과일?</button>
-        <button class="mini-chip quick-q" data-q="무료배송 상품 추천해줘" type="button">🚚 무료배송 추천</button>
-        <button class="mini-chip quick-q" data-q="위례 하남 아파트 반반 공구 방법" type="button">🏢 아파트 공구 방법</button>
-        <button class="mini-chip quick-q" data-q="오늘 몇시까지 주문해야 당일발송?" type="button">📦 당일발송 마감?</button>
+        <button class="mini-chip quick-q" data-q="오늘 특대방어 모둠회 추천해줘" type="button">🐟 특대방어·모둠회 추천</button>
+        <button class="mini-chip quick-q" data-q="대게 킹크랩 시세랑 찜 안내" type="button">🦀 대게·킹크랩 안내</button>
+        <button class="mini-chip quick-q" data-q="1++ 한우 한돈 축산 추천해줘" type="button">🥩 1++ 한우·축산 추천</button>
+        <button class="mini-chip quick-q" data-q="3층 차림식당이랑 배달 픽업 방법" type="button">🍽️ 3층 차림식당·수령법</button>
       </div>
       <div id="chatLog" class="chat-log"></div>
       <form id="chatForm" class="apt-search-bar" style="margin-top:10px;">
-        <input id="chatInput" class="glass-input" type="text" placeholder="예: 사과 추천해줘, 단감 당도, 고구마 보관법" />
+        <input id="chatInput" class="glass-input" type="text" placeholder="예: 다해수산 대방어, 러시아 대게, 한우 등심, 3층 차림식당" />
         <button class="btn-gold-sm" type="submit">질문</button>
       </form>
     </div>
@@ -615,17 +615,17 @@
   <audio id="bgmAudio" src="audio/playlist/suno_01_sakura_teacup_jazz.mp3" preload="none"></audio>
 
   <script src="vendor/three.min.js?v=2.1"></script>
-  <script src="data/market_data.js?v=3.8"></script>
-  <script src="data/real_media_map.js?v=3.8"></script>
+  <script src="data/market_data.js?v=3.9"></script>
+  <script src="data/real_media_map.js?v=3.9"></script>
   <script src="data/slide_types.js?v=2.5o"></script>
   <script src="data/ship_policy.js?v=2.5s"></script>
   <script src="data/stock_live.js"></script>
   <script src="data/product_notes.js?v=2.5o"></script>
   <script src="product_content.js?v=2.6l"></script>
   <script src="apartments.js?v=2.1"></script>
-  <script src="world3d_garak1f.js?v=3.8"></script>
-  <script src="mall_config.js?v=3.8"></script>
-  <script src="mall_bootstrap.js?v=3.8"></script>
-  <script src="app.js?v=3.8"></script>
+  <script src="world3d_garak1f.js?v=3.9"></script>
+  <script src="mall_config.js?v=3.9"></script>
+  <script src="mall_bootstrap.js?v=3.9"></script>
+  <script src="app.js?v=3.9"></script>
 </body>
 </html>
