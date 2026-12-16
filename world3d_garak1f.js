@@ -783,51 +783,169 @@
       scene.add(cg);
     }
 
-    // ===== 7. 방문객 아바타 =====
-    function makeVisitorAvatar(shirtHex, label) {
+    // ===== 7. 방문객 아바타 (30명 다양한 복장·체형·모자·장바구니·보행 애니메이션, 복도 전용 이동) =====
+    const sharedGeo = {
+      torso: new THREE.CylinderGeometry(0.24, 0.30, 0.72, 8),
+      head: new THREE.SphereGeometry(0.23, 10, 8),
+      hair: new THREE.SphereGeometry(0.245, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      capBrim: new THREE.BoxGeometry(0.32, 0.05, 0.24),
+      limb: new THREE.CylinderGeometry(0.075, 0.065, 0.52, 6),
+      leg: new THREE.CylinderGeometry(0.085, 0.075, 0.54, 6),
+      bag: new THREE.BoxGeometry(0.26, 0.28, 0.16),
+    };
+    const skinMatCache = [0xfde6d2, 0xf5d0b5, 0xfce0c8].map(
+      (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 })
+    );
+    const hairColors = [0x1c1917, 0x3b2f2f, 0x5c4033, 0x9ca3af, 0x7c2d12];
+    const hairMatCache = hairColors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 }));
+    const shirtPalette = [
+      0x0284c7, 0xe11d48, 0x10b981, 0xf59e0b, 0x6366f1, 0xec4899,
+      0x14b8a6, 0xf97316, 0x8b5cf6, 0x334155, 0x059669, 0xdc2626,
+    ];
+    const shirtMatCache = shirtPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.58 }));
+    const pantsPalette = [0x1e293b, 0x334155, 0x44403c, 0x1d4ed8, 0x3f3f46];
+    const pantsMatCache = pantsPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
+    const hatPalette = [0xf59e0b, 0x0ea5e9, 0xe11d48, 0x1e293b, 0xfef3c7];
+    const hatMatCache = hatPalette.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }));
+    const bagMatCache = [0xfacc15, 0x38bdf8, 0xfb7185, 0x34d399].map(
+      (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45 })
+    );
+
+    function makeVisitorAvatar(opts) {
+      const idx = opts.idx || 0;
       const g = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.34, 0.92, 10),
-        new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.6 })
-      );
-      body.position.y = 0.72;
-      g.add(body);
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.26, 12, 10),
-        new THREE.MeshStandardMaterial({ color: 0xfde6d2, roughness: 0.5 })
-      );
-      head.position.y = 1.44;
-      g.add(head);
-      if (label) {
-        const tex = makeBannerTexture(320, 72, "#1c1917", "#292524", "#f5b95b", label, "", "");
+      const s = opts.scale || 1.0;
+      const shirtMat = opts.shirtMat || shirtMatCache[idx % shirtMatCache.length];
+      const pantsMat = pantsMatCache[(idx * 3) % pantsMatCache.length];
+      const skinMat = skinMatCache[idx % skinMatCache.length];
+      const hairMat = hairMatCache[(idx * 2) % hairMatCache.length];
+
+      const bodyGroup = new THREE.Group();
+      g.add(bodyGroup);
+
+      // 다리 (좌/우 스윙용 피벗)
+      const leftLeg = new THREE.Mesh(sharedGeo.leg, pantsMat);
+      leftLeg.position.set(-0.11, 0.27, 0);
+      bodyGroup.add(leftLeg);
+      const rightLeg = new THREE.Mesh(sharedGeo.leg, pantsMat);
+      rightLeg.position.set(0.11, 0.27, 0);
+      bodyGroup.add(rightLeg);
+
+      // 상의(몸통)
+      const torso = new THREE.Mesh(sharedGeo.torso, shirtMat);
+      torso.position.y = 0.88;
+      bodyGroup.add(torso);
+
+      // 팔 (좌/우 스윙 + 장바구니 소품)
+      const leftArm = new THREE.Mesh(sharedGeo.limb, shirtMat);
+      leftArm.position.set(-0.32, 0.88, 0);
+      bodyGroup.add(leftArm);
+      const rightArm = new THREE.Mesh(sharedGeo.limb, shirtMat);
+      rightArm.position.set(0.32, 0.88, 0);
+      bodyGroup.add(rightArm);
+
+      if (opts.hasBag) {
+        const bag = new THREE.Mesh(sharedGeo.bag, bagMatCache[idx % bagMatCache.length]);
+        bag.position.set(0.38, 0.54, 0.08);
+        bodyGroup.add(bag);
+      }
+
+      // 머리 + 헤어/모자
+      const head = new THREE.Mesh(sharedGeo.head, skinMat);
+      head.position.y = 1.46;
+      bodyGroup.add(head);
+
+      const hair = new THREE.Mesh(sharedGeo.hair, opts.hasHat ? hatMatCache[idx % hatMatCache.length] : hairMat);
+      hair.position.y = 1.48;
+      bodyGroup.add(hair);
+
+      if (opts.hasCapBrim) {
+        const brim = new THREE.Mesh(sharedGeo.capBrim, hatMatCache[idx % hatMatCache.length]);
+        brim.position.set(0, 1.54, 0.22);
+        bodyGroup.add(brim);
+      }
+
+      bodyGroup.scale.set(s, s, s);
+
+      if (opts.label) {
+        const tex = makeBannerTexture(320, 72, "#1c1917", "#292524", "#f5b95b", opts.label, "", "");
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
         sp.scale.set(2.1, 0.48, 1);
-        sp.position.y = 2.05;
+        sp.position.y = 2.1 * s;
         g.add(sp);
       }
+
+      g.userData.anim = { bodyGroup, leftLeg, rightLeg, leftArm, rightArm };
       return g;
     }
 
-    const player = makeVisitorAvatar(0x0284c7, "나 · 방문객");
+    const player = makeVisitorAvatar({ idx: 0, label: "나 · 방문객", scale: 1.06, hasCapBrim: true, hasHat: true });
     player.position.set(0, 0, 42.0);
     scene.add(player);
 
-    // NPC는 벽·점포를 절대 통과하지 않도록 중앙 복도 및 점포 앞 가로 복도 레인으로만 이동
-    const npcRoutes = [
-      { col: 0x0ea5e9, axis: "z", fixed: -3.2, min: -40.0, max: 40.0, pos: 12.0, dir: 1, speed: 1.1 },
-      { col: 0xe11d48, axis: "z", fixed: 3.2, min: -40.0, max: 40.0, pos: 24.0, dir: -1, speed: 1.05 },
-      { col: 0x10b981, axis: "x", fixed: 42.5, min: -60.0, max: -7.0, pos: -34.0, dir: 1, speed: 1.15 },
-      { col: 0xf59e0b, axis: "x", fixed: 42.5, min: 7.0, max: 60.0, pos: 34.0, dir: -1, speed: 1.15 },
+    // 30명 방문객: 중앙 메인 복도(8) + 수산동 세로/가로 복도(12) + 축산동 세로/가로 복도(10) — 점포 충돌 0%
+    const npcSpecs = [
+      // 중앙 대리석 메인 복도 8명
+      { axis: "z", fixed: -3.4, min: -40, max: 40, pos: 34, dir: -1, speed: 1.55 },
+      { axis: "z", fixed: -2.0, min: -40, max: 40, pos: 14, dir: 1, speed: 1.35 },
+      { axis: "z", fixed: -3.2, min: -40, max: 40, pos: -10, dir: 1, speed: 1.7 },
+      { axis: "z", fixed: -1.8, min: -40, max: 40, pos: -30, dir: 1, speed: 1.25 },
+      { axis: "z", fixed: 3.4, min: -40, max: 40, pos: -32, dir: 1, speed: 1.5 },
+      { axis: "z", fixed: 2.0, min: -40, max: 40, pos: -8, dir: -1, speed: 1.4 },
+      { axis: "z", fixed: 3.2, min: -40, max: 40, pos: 18, dir: -1, speed: 1.65 },
+      { axis: "z", fixed: 1.8, min: -40, max: 40, pos: 36, dir: -1, speed: 1.3 },
+      // 수산동 세로 통로 8명 (x = -54.5, -43.5, -32.5, -21.5)
+      { axis: "z", fixed: -54.5, min: -38, max: 40, pos: 28, dir: -1, speed: 1.4 },
+      { axis: "z", fixed: -54.5, min: -38, max: 40, pos: -16, dir: 1, speed: 1.25 },
+      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: 32, dir: -1, speed: 1.6 },
+      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: -4, dir: 1, speed: 1.35 },
+      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: 22, dir: 1, speed: 1.5 },
+      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: -22, dir: 1, speed: 1.45 },
+      { axis: "z", fixed: -21.5, min: -38, max: 40, pos: 35, dir: -1, speed: 1.3 },
+      { axis: "z", fixed: -21.5, min: -38, max: 40, pos: 4, dir: -1, speed: 1.6 },
+      // 수산동 가로 통로 4명 (z = 42.5, 32.5, 21.5, 10.5)
+      { axis: "x", fixed: 42.5, min: -62, max: -8, pos: -50, dir: 1, speed: 1.5 },
+      { axis: "x", fixed: 32.5, min: -62, max: -8, pos: -20, dir: -1, speed: 1.35 },
+      { axis: "x", fixed: 21.5, min: -62, max: -8, pos: -42, dir: 1, speed: 1.6 },
+      { axis: "x", fixed: 10.5, min: -62, max: -8, pos: -14, dir: -1, speed: 1.4 },
+      // 축산동 세로 통로 6명 (x = 21.5, 32.5, 43.5, 54.5)
+      { axis: "z", fixed: 21.5, min: -38, max: 40, pos: 30, dir: -1, speed: 1.45 },
+      { axis: "z", fixed: 21.5, min: -38, max: 40, pos: -12, dir: 1, speed: 1.3 },
+      { axis: "z", fixed: 32.5, min: -38, max: 40, pos: 24, dir: 1, speed: 1.55 },
+      { axis: "z", fixed: 43.5, min: -38, max: 40, pos: 34, dir: -1, speed: 1.4 },
+      { axis: "z", fixed: 43.5, min: -38, max: 40, pos: -20, dir: 1, speed: 1.6 },
+      { axis: "z", fixed: 54.5, min: -38, max: 40, pos: 10, dir: -1, speed: 1.35 },
+      // 축산동 가로 통로 4명 (z = 42.5, 32.5, 21.5, 10.5)
+      { axis: "x", fixed: 42.5, min: 8, max: 62, pos: 18, dir: 1, speed: 1.5 },
+      { axis: "x", fixed: 32.5, min: 8, max: 62, pos: 48, dir: -1, speed: 1.4 },
+      { axis: "x", fixed: 21.5, min: 8, max: 62, pos: 26, dir: 1, speed: 1.6 },
+      { axis: "x", fixed: 10.5, min: 8, max: 62, pos: 52, dir: -1, speed: 1.35 },
     ];
-    const npcs = npcRoutes.map((r) => {
-      const m = makeVisitorAvatar(r.col, "");
+
+    const scales = [0.96, 1.04, 1.0, 0.78, 1.08, 0.94, 1.02, 0.98];
+    const npcs = npcSpecs.map((r, i) => {
+      const m = makeVisitorAvatar({
+        idx: i + 1,
+        scale: scales[i % scales.length],
+        hasHat: i % 3 === 0,
+        hasCapBrim: i % 5 === 0,
+        hasBag: i % 2 === 0,
+      });
       if (r.axis === "z") {
         m.position.set(r.fixed, 0, r.pos);
+        m.rotation.y = r.dir > 0 ? 0 : Math.PI;
       } else {
         m.position.set(r.pos, 0, r.fixed);
+        m.rotation.y = r.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
       }
       scene.add(m);
-      return { mesh: m, ...r };
+      return {
+        mesh: m,
+        ...r,
+        phase: (i * 1.37) % (Math.PI * 2),
+        pauseTimer: 0,
+        nextPauseIn: 4 + (i % 7) * 1.8,
+      };
     });
 
     // ===== 8. 카메라 컨트롤 =====
@@ -984,7 +1102,7 @@
     let isPaused = false;
     let isWindowBlurred = typeof document.hasFocus === "function" ? !document.hasFocus() : false;
     let rafId = 0;
-    const IDLE_INTERVAL = 1000 / 8;
+    const IDLE_INTERVAL = 1000 / 12;
 
     function shouldPauseLoop() {
       return document.hidden || isPaused || isWindowBlurred;
@@ -1043,6 +1161,26 @@
       });
 
       npcs.forEach((n) => {
+        const anim = n.mesh.userData && n.mesh.userData.anim;
+        if (n.pauseTimer > 0) {
+          n.pauseTimer -= dt;
+          if (anim) {
+            anim.leftLeg.rotation.x *= 0.8;
+            anim.rightLeg.rotation.x *= 0.8;
+            anim.leftArm.rotation.x *= 0.8;
+            anim.rightArm.rotation.x *= 0.8;
+            anim.bodyGroup.position.y = 0;
+          }
+          // 가게 쪽을 살짝 둘러보는 모션
+          n.mesh.rotation.y += Math.sin(t * 1.8 + n.phase) * 0.012;
+          return;
+        }
+        n.nextPauseIn -= dt;
+        if (n.nextPauseIn <= 0) {
+          n.pauseTimer = 1.4 + (n.phase % 2.0);
+          n.nextPauseIn = 6.5 + (n.phase % 5.0);
+          return;
+        }
         if (n.axis === "z") {
           n.mesh.position.z += n.dir * n.speed * dt;
           if (n.mesh.position.z > n.max) {
@@ -1052,6 +1190,7 @@
             n.mesh.position.z = n.min;
             n.dir = 1;
           }
+          n.mesh.rotation.y = n.dir > 0 ? 0 : Math.PI;
         } else {
           n.mesh.position.x += n.dir * n.speed * dt;
           if (n.mesh.position.x > n.max) {
@@ -1061,6 +1200,17 @@
             n.mesh.position.x = n.min;
             n.dir = 1;
           }
+          n.mesh.rotation.y = n.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+        }
+        // 생동감 있는 팔·다리 스윙 + 경쾌한 보행 바운스
+        n.phase += dt * n.speed * 4.4;
+        if (anim) {
+          const sw = Math.sin(n.phase) * 0.42;
+          anim.leftLeg.rotation.x = sw;
+          anim.rightLeg.rotation.x = -sw;
+          anim.leftArm.rotation.x = -sw * 0.8;
+          anim.rightArm.rotation.x = sw * 0.8;
+          anim.bodyGroup.position.y = Math.abs(Math.sin(n.phase)) * 0.07;
         }
       });
 
