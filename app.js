@@ -213,7 +213,7 @@
     return true;
   }
   function favButtonText(on) {
-    return on ? "💛 찜했어요 · 다음 방문 때 나와 있으면 알려 드려요" : "🤍 찜하기 · 다음 방문 때 나와 있으면 알려 드려요";
+    return on ? "💛 찜 완료" : "🤍 찜하기";
   }
   function showFavBanner() {
     const favs = favList();
@@ -992,6 +992,8 @@
     let spinAuto = true;
     let rotY = 0;
     let rotX = 38;
+    let sizeSliceIdx = 0; // 0: 소, 1: 중, 2: 대 (3단 세로 이미지 또는 3장 갤러리 개별 표시용)
+    let isTallTripleImg = false;
     let spinRafId = null;
     let mini3DCleanup = null;
     let activePromoIdx = -1;
@@ -1311,37 +1313,77 @@
         { left: 66, top: 66 },
       ];
 
+      const sizeLabels = ["소", "중", "대"];
+      const isSetMenu = /세트|한상|파티|코스|스페셜|기획|패키지|플래터|종합|\+/.test(
+        p.name + " " + (p.category || "") + " " + (p.origin || "")
+      );
+      const effectiveTallTriple = isTallTripleImg && !isSetMenu;
+      const hasMultiSizeView = gal.length >= 3 || effectiveTallTriple;
+      const curSizeLabel = sizeLabels[sizeSliceIdx % 3];
+      const tallPosY = sizeSliceIdx === 0 ? "16%" : sizeSliceIdx === 1 ? "50%" : "84%";
+      const isCrustacean = /킹크랩|대게|홍게|꽃게|박달|랍스터|로브스터|새우|갑각|크랩|게/.test(p.name + " " + (p.category || ""));
+      const isFullPhotoTray =
+        !effectiveTallTriple &&
+        (isSetMenu ||
+          isCrustacean ||
+          isMeatZone ||
+          /문어|낙지|쭈꾸미|오징어|전복|멍게|해삼|개불|가리비|조개|굴|소라|장어|매운탕|해물탕|선물세트|꼬막|조기|갈치|고등어/.test(
+            p.name + " " + (p.category || "")
+          ));
+      const dishRadius = isFullPhotoTray ? "20px" : "50%";
+      const dishWrapW = isFullPhotoTray ? "318px" : "286px";
+      const dishWrapH = isSetMenu ? "268px" : isFullPhotoTray ? "248px" : "286px";
+      const dishImgStyle = effectiveTallTriple
+        ? `width:100%;height:100%;object-fit:cover;object-position:50% ${tallPosY};display:block;transform:scale(1.55);pointer-events:none;`
+        : `width:100%;height:100%;object-fit:contain;background:#0b1120;display:block;pointer-events:none;`;
+      const pinEmoji = isMeatZone ? "🥩" : isCrustacean ? "🦀" : "🐟";
+
+      const sizeBarHtml = hasMultiSizeView
+        ? `<div id="pd3dSizeBar" style="position:absolute;top:10px;left:10px;z-index:9;display:flex;gap:4px;background:rgba(15,23,42,0.88);padding:4px;border-radius:999px;border:1px solid rgba(245,185,91,0.55);">
+            ${sizeLabels
+              .map(
+                (lbl, si) =>
+                  `<button type="button" data-size-idx="${si}" style="padding:4px 10px;border-radius:999px;border:none;font-size:11.5px;font-weight:900;cursor:pointer;background:${
+                    si === sizeSliceIdx ? "#f5b95b" : "transparent"
+                  };color:${si === sizeSliceIdx ? "#191600" : "#e2e8f0"};">${lbl}</button>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
       const galHtml = gal.length
         ? `<div class="detail-gallery">
             ${
               is3DView
                 ? `<div class="pd-3d-stage" id="pd3dStage" style="height:358px;padding-bottom:34px;">
+                    ${sizeBarHtml}
                     <button type="button" class="btn-3d-toggle is-active" id="btnToggle3D">📷 사진 보기</button>
-                    <div id="pd3dFishTip" style="display:none;position:absolute;top:12px;left:12px;z-index:8;max-width:calc(100% - 120px);padding:7px 11px;border-radius:11px;background:rgba(15,23,42,0.94);border:1.5px solid #f5b95b;color:#f8fafc;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,0.5);pointer-events:none;"></div>
-                    <div id="pd3dDishWrap" style="position:relative;width:286px;height:286px;margin-top:-6px;transform-style:preserve-3d;transform:perspective(920px) rotateX(46deg);">
-                      <div style="position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(245,185,91,0.38) 0%,rgba(15,23,42,0.85) 68%,rgba(2,6,23,0) 76%);transform:translateZ(-18px);box-shadow:0 24px 36px rgba(0,0,0,0.72);"></div>
-                      <div style="position:absolute;inset:-4px;border-radius:50%;background:linear-gradient(145deg,#334155,#0f172a);border:4px solid #d97706;transform:translateZ(-10px);"></div>
-                      <div style="position:absolute;inset:-2px;border-radius:50%;background:#1e293b;border:3px solid #f5b95b;transform:translateZ(-5px);"></div>
-                      <div id="pd3dSpinDisc" style="position:absolute;inset:0;border-radius:50%;overflow:hidden;border:4px solid #fde68a;background:#0f172a;box-shadow:inset 0 0 26px rgba(0,0,0,0.62),0 10px 24px rgba(0,0,0,0.55);transform:translateZ(0px);">
-                        <img src="${curImgSrc}" alt="${p.name} 3D 입체 접시" style="width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);pointer-events:none;" />
-                        <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 28%,rgba(255,255,255,0.26) 0%,rgba(255,255,255,0.04) 36%,rgba(0,0,0,0.0) 58%,rgba(0,0,0,0.40) 100%);pointer-events:none;"></div>
+                    <div id="pd3dFishTip" style="display:none;position:absolute;top:48px;left:12px;z-index:8;max-width:calc(100% - 120px);padding:7px 11px;border-radius:11px;background:rgba(15,23,42,0.94);border:1.5px solid #f5b95b;color:#f8fafc;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,0.5);pointer-events:none;"></div>
+                    <div id="pd3dDishWrap" style="position:relative;width:${dishWrapW};height:${dishWrapH};margin-top:-6px;transform-style:preserve-3d;transform:perspective(920px) rotateX(${isFullPhotoTray ? 34 : 46}deg);">
+                      <div style="position:absolute;inset:-10px;border-radius:${dishRadius};background:radial-gradient(circle,rgba(245,185,91,0.34) 0%,rgba(15,23,42,0.85) 68%,rgba(2,6,23,0) 76%);transform:translateZ(-18px);box-shadow:0 24px 36px rgba(0,0,0,0.72);"></div>
+                      <div style="position:absolute;inset:-4px;border-radius:${dishRadius};background:linear-gradient(145deg,#334155,#0f172a);border:4px solid #d97706;transform:translateZ(-10px);"></div>
+                      <div style="position:absolute;inset:-2px;border-radius:${dishRadius};background:#1e293b;border:3px solid #f5b95b;transform:translateZ(-5px);"></div>
+                      <div id="pd3dSpinDisc" style="position:absolute;inset:0;border-radius:${dishRadius};overflow:hidden;border:4px solid #fde68a;background:#0b1120;box-shadow:inset 0 0 22px rgba(0,0,0,0.52),0 10px 24px rgba(0,0,0,0.55);transform:translateZ(0px);">
+                        <img id="pd3dDishImg" src="${curImgSrc}" alt="${p.name} ${hasMultiSizeView ? curSizeLabel + " 사이즈 " : ""}3D 입체 보기" style="${dishImgStyle}" />
+                        <div style="position:absolute;inset:0;border-radius:${dishRadius};background:radial-gradient(circle at 36% 28%,rgba(255,255,255,0.20) 0%,rgba(255,255,255,0.02) 38%,rgba(0,0,0,0.0) 64%,rgba(0,0,0,0.30) 100%);pointer-events:none;"></div>
                         ${dishParts
                           .map((part, pi) => {
                             const pt = dishPinCoords[pi % dishPinCoords.length];
-                            return `<button type="button" class="pd-dish-pin" data-part-name="${part.name}" data-part-desc="${part.desc}" style="position:absolute;left:${pt.left}%;top:${pt.top}%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fde68a;background:rgba(15,23,42,0.72);color:#fde68a;font-size:11px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.6);" title="${part.name}">${isMeatZone ? "🥩" : "🐟"}</button>`;
+                            return `<button type="button" class="pd-dish-pin" data-part-name="${part.name}" data-part-desc="${part.desc}" style="position:absolute;left:${pt.left}%;top:${pt.top}%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fde68a;background:rgba(15,23,42,0.72);color:#fde68a;font-size:11px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.6);" title="${part.name}">${pinEmoji}</button>`;
                           })
                           .join("")}
                       </div>
                     </div>
                     <div class="pd-3d-hud">
-                      <span class="pd-3d-angle" id="pd3dAngle">🍽️ 3D 입체 접시 · 생선에 커서를 대보세요</span>
+                      <span class="pd-3d-angle" id="pd3dAngle">${hasMultiSizeView ? `🍽️ [${curSizeLabel}] 사이즈 단독 보기` : isFullPhotoTray ? "🍽️ 3D 전체 사진 보기 (잘림 없음)" : "🍽️ 3D 입체 접시 · 생선에 커서를 대보세요"}</span>
                       <button type="button" class="pd-3d-spin-btn" id="btn3dSpin">${spinAuto ? "⏸️ 회전 멈춤" : "▶️ 자동 회전"}</button>
                     </div>
                   </div>`
                 : `<div class="carousel-stage">
+                    ${sizeBarHtml}
                     <button type="button" class="btn-3d-toggle" id="btnToggle3D" title="상품을 360° 입체 회전으로 살펴봅니다">🔄 3D 회전</button>
                     ${gal.length > 1 ? `<button class="carousel-btn carousel-prev" id="btnPrevSlide" type="button" aria-label="이전 사진">‹</button>` : ""}
-                    <img id="carouselImg" src="${gal[slideIdx]}" alt="${p.name} 실사 전체 이미지" title="클릭하면 원본 풀사이즈로 열립니다" />
+                    <img id="carouselImg" src="${gal[slideIdx]}" alt="${p.name} 실사 전체 이미지" title="클릭하면 원본 풀사이즈로 열립니다" style="object-fit:contain;background:#0b1120;" />
                     ${gal.length > 1 ? `<button class="carousel-btn carousel-next" id="btnNextSlide" type="button" aria-label="다음 사진">›</button>` : ""}
                     ${p.soldOut ? "" : `<button type="button" class="scroll-cue" id="btnScrollCue">🛒 주문은 눌러주세요</button>`}
                   </div>`
@@ -1486,11 +1528,11 @@
           ${p.brix ? `<span class="tag tag-gold">실측 ${p.brix}</span>` : ""}
           <span class="tag">${p.shippingLabel}</span>
         </div>
-        <div class="pd-head-row">
-          <h3 class="modal-title" style="margin:0;">${p.name}</h3>
-          <button type="button" class="btn-fav ${isFav(p) ? "is-on" : ""}" id="btnFav">${favButtonText(isFav(p))}</button>
+        <div class="pd-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 6px;">
+          <h3 class="modal-title" style="margin:0;flex:1;min-width:0;word-break:keep-all;line-height:1.3;">${p.name}</h3>
+          <button type="button" class="btn-fav ${isFav(p) ? "is-on" : ""}" id="btnFav" title="찜해 두시면 다음 방문 때 입고 여부를 알려드립니다" style="flex-shrink:0;white-space:nowrap;padding:7px 13px;font-size:12.5px;">${favButtonText(isFav(p))}</button>
         </div>
-        <p class="modal-sub" style="margin-bottom:8px;">산지: ${p.origin} · 재고: ${p.stock} · ${p.courier}</p>
+        <p class="modal-sub" style="margin-bottom:8px;word-break:keep-all;line-height:1.45;">${p.origin ? `${p.origin} · ` : ""}${p.stock} · ${p.courier}</p>
 
         ${galHtml}
 
@@ -1516,26 +1558,6 @@
 
         <!-- 고객 별점 & 리뷰 (상품별 + 상점 전체 리뷰 전환) -->
         <section id="pdReviewBox" style="margin-top:12px;padding:12px 13px;border-radius:14px;background:rgba(15,23,42,0.88);border:1px solid rgba(245,185,91,0.38);"></section>
-
-        <!-- 보조 상세 정보 (당도 · 발송 안내): 시선을 방해하지 않도록 하단에 정돈 -->
-        ${brixBlockHtml}
-        ${
-          p.origin !== "경매" || p.stockNote || extraNotesHtml
-            ? `<div class="pd-footnote-list">
-                ${
-                  p.origin !== "경매"
-                    ? `<div class="pd-footnote-item">📩 <strong>산지 직거래 안내:</strong> 당일 재고 확인 후 빠르게 주문 도와드립니다.</div>`
-                    : ""
-                }
-                ${
-                  p.stockNote
-                    ? `<div class="pd-footnote-item is-warn">📦 <strong>산지 확인 후 발송:</strong> 재고 확인 후 발송 일정을 안내해 드립니다.</div>`
-                    : ""
-                }
-                ${extraNotesHtml}
-              </div>`
-            : ""
-        }
       `;
 
       if (gal.length && !is3DView && $("carouselImg")) {
@@ -1546,6 +1568,31 @@
           galBox.addEventListener("mouseleave", () => startGalleryTimer());
         }
       }
+      // 세로 3단(대·중·소 3접시 합본) 이미지 자동 감지 → 1접시씩 단독 표시로 즉시 전환! (단, 세트 메뉴는 전체 구성이 다 보여야 하므로 제외)
+      const checkTallImg = $("pd3dDishImg") || $("carouselImg");
+      if (checkTallImg && !isSetMenu) {
+        const detectTall = () => {
+          if (checkTallImg.naturalWidth > 0 && checkTallImg.naturalHeight / checkTallImg.naturalWidth > 1.45) {
+            if (!isTallTripleImg) {
+              isTallTripleImg = true;
+              paint();
+            }
+          }
+        };
+        if (checkTallImg.complete) detectTall();
+        else checkTallImg.addEventListener("load", detectTall, { once: true });
+      }
+      body.querySelectorAll("[data-size-idx]").forEach((sb) => {
+        sb.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          sizeSliceIdx = Number(sb.dataset.sizeIdx) % 3;
+          if (gal.length >= 3 && !isTallTripleImg) {
+            slideIdx = sizeSliceIdx % gal.length;
+          }
+          paint();
+        });
+      });
+
       if ($("btnToggle3D")) {
         $("btnToggle3D").addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1561,7 +1608,7 @@
         const st = $("pd3dStage");
         const angEl = $("pd3dAngle");
         const tipEl = $("pd3dFishTip");
-        let tiltX = 46;
+        let tiltX = isFullPhotoTray ? 34 : 46;
         let dragging3D = false;
         let hoveringPart = false;
         let lastX = 0;
@@ -1914,6 +1961,11 @@
       body.querySelectorAll(".option-item").forEach((el) => {
         el.addEventListener("click", () => {
           selectedIdx = Number(el.dataset.idx);
+          const pickedLbl = (safeOpts[selectedIdx] && safeOpts[selectedIdx].label) || "";
+          if (/소|1~2|2인/.test(pickedLbl)) sizeSliceIdx = 0;
+          else if (/중|2~3|3인/.test(pickedLbl)) sizeSliceIdx = 1;
+          else if (/대|특대|4인|5인/.test(pickedLbl)) sizeSliceIdx = 2;
+          if (gal.length >= 3 && !isTallTripleImg) slideIdx = sizeSliceIdx % gal.length;
           paint();
         });
       });
