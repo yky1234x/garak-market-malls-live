@@ -1001,7 +1001,7 @@
               maxX: 2.0,
               baseY,
               dir,
-              speed: kind === "crab" ? 0.55 : kind === "octopus" ? 0.72 : 1.0 + (fi % 4) * 0.24,
+              speed: kind === "crab" ? 0.22 : kind === "octopus" ? 0.28 : 0.36 + (fi % 4) * 0.08,
               phase: fi * 0.95,
               isBottom,
             });
@@ -2221,17 +2221,17 @@
           if (f.kind !== "crab" && f.kind !== "octopus") f.mesh.rotation.y = 0;
         }
         if (f.kind === "crab") {
-          f.mesh.position.y = f.baseY + Math.abs(Math.sin(t * 7.0 + f.phase)) * 0.03;
-          f.mesh.rotation.z = Math.sin(t * 7.0 + f.phase) * 0.08;
+          f.mesh.position.y = f.baseY + Math.abs(Math.sin(t * 2.8 + f.phase)) * 0.02;
+          f.mesh.rotation.z = Math.sin(t * 2.8 + f.phase) * 0.05;
         } else if (f.kind === "octopus") {
-          f.mesh.position.y = f.baseY + Math.sin(t * 2.2 + f.phase) * 0.20;
-          if (f.tail) f.tail.rotation.y = t * 1.4 + f.phase;
+          f.mesh.position.y = f.baseY + Math.sin(t * 1.0 + f.phase) * 0.14;
+          if (f.tail) f.tail.rotation.y = t * 0.55 + f.phase;
         } else if (f.kind === "flounder") {
-          f.mesh.position.y = f.baseY + Math.sin(t * 3.2 + f.phase) * 0.06;
-          f.mesh.rotation.z = Math.sin(t * 4.5 + f.phase) * 0.10;
+          f.mesh.position.y = f.baseY + Math.sin(t * 1.3 + f.phase) * 0.04;
+          f.mesh.rotation.z = Math.sin(t * 1.8 + f.phase) * 0.06;
         } else {
-          f.mesh.position.y = f.baseY + Math.sin(t * 2.8 + f.phase) * 0.13;
-          if (f.tail) f.tail.rotation.y = Math.sin(t * 11.5 + f.phase) * 0.45;
+          f.mesh.position.y = f.baseY + Math.sin(t * 1.15 + f.phase) * 0.08;
+          if (f.tail) f.tail.rotation.y = Math.sin(t * 4.2 + f.phase) * 0.28;
         }
       });
 
