@@ -75,6 +75,50 @@
     const entSub = document.querySelector("#entranceOverlay .entrance-sub");
     if (entSub) entSub.textContent = cfg.entranceSub;
 
+    // 매대 드로어 상단에 선택한 점포의 실제 매장 전경 + 사장님 인물 사진 카드 자동 표시
+    const stallTitleEl = document.getElementById("stallTitle");
+    const drawerTools = document.querySelector("#stallDrawer .drawer-tools") || document.querySelector("#stallDrawer .drawer-head");
+    if (stallTitleEl && drawerTools && !document.getElementById("shopRealPhotoCard")) {
+      const card = document.createElement("div");
+      card.id = "shopRealPhotoCard";
+      card.style.cssText =
+        "display:none;margin:0 16px 10px;border-radius:14px;overflow:hidden;" +
+        "border:1px solid rgba(56,189,248,0.42);background:rgba(15,23,42,0.88);";
+      drawerTools.insertAdjacentElement("beforebegin", card);
+
+      const syncShopCard = () => {
+        const titleTxt = (stallTitleEl.textContent || "").trim();
+        const zones = (window.MALL_CONFIG && window.MALL_CONFIG.zones) || [];
+        const matched = zones.find(
+          (z) =>
+            (z.shopPhoto || z.ownerPhoto) &&
+            (titleTxt.includes(z.shortName || "") || titleTxt.includes(z.name || ""))
+        );
+        if (!matched) {
+          card.style.display = "none";
+          return;
+        }
+        card.style.display = "block";
+        card.innerHTML =
+          (matched.shopPhoto
+            ? `<div style="position:relative;height:132px;overflow:hidden;background:#0f172a;">` +
+              `<img src="${matched.shopPhoto}" alt="${matched.name} 실제 매장 전경" style="width:100%;height:100%;object-fit:cover;display:block;" />` +
+              `<span style="position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(15,23,42,0.82);color:#bae6fd;border:1px solid rgba(56,189,248,0.5);">📸 실제 매장 전경</span>` +
+              `</div>`
+            : "") +
+          `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;">` +
+          (matched.ownerPhoto
+            ? `<img src="${matched.ownerPhoto}" alt="${matched.name} 사장님" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #f5b95b;flex-shrink:0;" />`
+            : "") +
+          `<div style="min-width:0;">` +
+          `<div style="font-size:13px;font-weight:800;color:#fde68a;">${matched.icon || "🏪"} ${matched.name}</div>` +
+          `<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;margin-top:2px;">${matched.desc || ""}</div>` +
+          `</div></div>`;
+      };
+      new MutationObserver(syncShopCard).observe(stallTitleEl, { childList: true, characterData: true, subtree: true });
+      syncShopCard();
+    }
+
     // 매대 드로어 상단 검색창 아래에 수산/축산 전용 필수 고지 배너 삽입
     const searchWrap = document.querySelector("#stallDrawer .drawer-search");
     if (searchWrap && cfg.domainNoticeTitle && !document.getElementById("mallDomainNotice")) {

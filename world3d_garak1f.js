@@ -284,6 +284,7 @@
     const zoneRingMap = {};
     const zonePosMap = {};
     const waterMeshes = [];
+    const texLoader = new THREE.TextureLoader();
     // 캐릭터(방문객·NPC)가 벽/점포/벤치를 통과하지 못하도록 충돌 영역 등록
     const obstacleBoxes = [
       { minX: -1.6, maxX: 1.6, minZ: -6.7, maxZ: -4.3 }, // 중앙 플랜터 벤치 1
@@ -444,6 +445,66 @@
       g.add(signPlane);
 
       if (isOccupied) {
+        // 실제 점포 전경 사진이 있으면 부스 전면 대형 실사 파사드 패널로 매핑
+        if (zoneObj.shopPhoto) {
+          const shopTex = texLoader.load(zoneObj.shopPhoto, () => {
+            if (typeof requestWake === "function") requestWake();
+          });
+          shopTex.encoding = THREE.sRGBEncoding;
+          shopTex.anisotropy = maxAniso;
+          shopTex.minFilter = THREE.LinearMipmapLinearFilter;
+          shopTex.magFilter = THREE.LinearFilter;
+
+          const photoFrame = new THREE.Mesh(
+            new THREE.BoxGeometry(W - 0.36, H - 0.56, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.35 })
+          );
+          photoFrame.position.set(0, H * 0.52, -D / 2 + 0.32);
+          g.add(photoFrame);
+
+          const photoPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(W - 0.54, H - 0.74),
+            new THREE.MeshBasicMaterial({ map: shopTex })
+          );
+          photoPlane.position.set(0, H * 0.52, -D / 2 + 0.41);
+          g.add(photoPlane);
+        }
+
+        // 사장님 실제 인물 사진이 있으면 점포 앞 우측에 골드 테두리 실사 스탠드(입간판) 배치
+        if (zoneObj.ownerPhoto) {
+          const ownerTex = texLoader.load(zoneObj.ownerPhoto, () => {
+            if (typeof requestWake === "function") requestWake();
+          });
+          ownerTex.encoding = THREE.sRGBEncoding;
+          ownerTex.anisotropy = maxAniso;
+          ownerTex.minFilter = THREE.LinearMipmapLinearFilter;
+          ownerTex.magFilter = THREE.LinearFilter;
+
+          const standGroup = new THREE.Group();
+          standGroup.position.set(W / 2 - 0.72, 0, D / 2 + 0.28);
+          const standLeg = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 1.05, 0.16),
+            new THREE.MeshStandardMaterial({ color: 0xd4a24c, roughness: 0.3, metalness: 0.55 })
+          );
+          standLeg.position.y = 0.52;
+          standGroup.add(standLeg);
+
+          const ownerFrame = new THREE.Mesh(
+            new THREE.BoxGeometry(1.64, 1.08, 0.08),
+            new THREE.MeshStandardMaterial({ color: 0xf5b95b, roughness: 0.3, metalness: 0.45 })
+          );
+          ownerFrame.position.y = 1.48;
+          standGroup.add(ownerFrame);
+
+          const ownerPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.52, 0.96),
+            new THREE.MeshBasicMaterial({ map: ownerTex })
+          );
+          ownerPlane.position.set(0, 1.48, 0.05);
+          standGroup.add(ownerPlane);
+          g.add(standGroup);
+        }
+
         if (isSusan) {
           const tankBase = new THREE.Mesh(
             new THREE.BoxGeometry(W - 0.5, 0.55, 1.15),
