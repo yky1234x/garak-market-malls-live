@@ -1151,18 +1151,156 @@
       };
     });
 
-    // ===== 8. 카메라 컨트롤 =====
+    // ===== 8. 카메라 컨트롤 + BFS 최단 복도 길찾기 + 목적지 마커 =====
     let isOverview = true;
+    let isWalkMode = false;
     let camYaw = 0;
     let camPitch = 0.64;
     let camDist = 88;
     let targetFocus = new THREE.Vector3(0, 1.0, 4.0);
     let currentFocus = new THREE.Vector3(0, 1.0, 4.0);
     let playerTarget = null;
+    let playerPath = [];
+    let playerWalkPhase = 0;
     let dragging = false;
     let dragMoved = false;
     let prevX = 0;
     let prevY = 0;
+
+    // 바닥 클릭 목적지 골드 링 마커
+    const destMarker = new THREE.Mesh(
+      new THREE.RingGeometry(0.45, 0.78, 24),
+      new THREE.MeshBasicMaterial({ color: 0xf5b95b, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+    );
+    destMarker.rotation.x = -Math.PI / 2;
+    destMarker.position.set(0, 0.06, 0);
+    destMarker.visible = false;
+    scene.add(destMarker);
+
+    // 2.0m 그리드 BFS 복도 길찾기 (벽/점포 통과 0% · 최단 정확한 동선)
+    const NAV_CELL = 2.0;
+    const NAV_MIN_X = -74;
+    const NAV_MIN_Z = -50;
+    const NAV_COLS = 75;
+    const NAV_ROWS = 49;
+
+    function worldToGrid(x, z) {
+      return {
+        c: Math.max(0, Math.min(NAV_COLS - 1, Math.round((x - NAV_MIN_X) / NAV_CELL))),
+        r: Math.max(0, Math.min(NAV_ROWS - 1, Math.round((z - NAV_MIN_Z) / NAV_CELL))),
+      };
+    }
+    function gridToWorld(c, r) {
+      return { x: NAV_MIN_X + c * NAV_CELL, z: NAV_MIN_Z + r * NAV_CELL };
+    }
+    function isCellFree(c, r) {
+      if (c < 0 || c >= NAV_COLS || r < 0 || r >= NAV_ROWS) return false;
+      const w = gridToWorld(c, r);
+      return !isBlockedPoint(w.x, w.z);
+    }
+    function findNearestFreeCell(c0, r0) {
+      if (isCellFree(c0, r0)) return { c: c0, r: r0 };
+      for (let rad = 1; rad <= 6; rad++) {
+        for (let dr = -rad; dr <= rad; dr++) {
+          for (let dc = -rad; dc <= rad; dc++) {
+            if (Math.abs(dr) !== rad && Math.abs(dc) !== rad) continue;
+            if (isCellFree(c0 + dc, r0 + dr)) return { c: c0 + dc, r: r0 + dr };
+          }
+        }
+      }
+      return { c: c0, r: r0 };
+    }
+    function hasLineOfSight(ax, az, bx, bz) {
+      const dist = Math.hypot(bx - ax, bz - az);
+      const steps = Math.max(2, Math.ceil(dist / 0.8));
+      for (let i = 1; i < steps; i++) {
+        const u = i / steps;
+        if (isBlockedPoint(ax + (bx - ax) * u, az + (bz - az) * u)) return false;
+      }
+      return true;
+    }
+    function findCorridorPath(sx, sz, tx, tz) {
+      // 직선 시야가 완전히 열려 있으면 바로 직행
+      if (!isBlockedPoint(tx, tz) && hasLineOfSight(sx, sz, tx, tz)) {
+        return [new THREE.Vector3(tx, 0, tz)];
+      }
+      const s0 = worldToGrid(sx, sz);
+      const g0 = worldToGrid(tx, tz);
+      const start = findNearestFreeCell(s0.c, s0.r);
+      const goal = findNearestFreeCell(g0.c, g0.r);
+      const total = NAV_COLS * NAV_ROWS;
+      const visited = new Uint8Array(total);
+      const parent = new Int32Array(total).fill(-1);
+      const queue = new Int32Array(total);
+      let head = 0;
+      let tail = 0;
+      const startIdx = start.r * NAV_COLS + start.c;
+      const goalIdx = goal.r * NAV_COLS + goal.c;
+      visited[startIdx] = 1;
+      queue[tail++] = startIdx;
+
+      const dirs = [
+        [1, 0], [-1, 0], [0, 1], [0, -1],
+        [1, 1], [1, -1], [-1, 1], [-1, -1],
+      ];
+      let found = false;
+      while (head < tail) {
+        const cur = queue[head++];
+        if (cur === goalIdx) {
+          found = true;
+          break;
+        }
+        const cr = Math.floor(cur / NAV_COLS);
+        const cc = cur % NAV_COLS;
+        for (let d = 0; d < dirs.length; d++) {
+          const nc = cc + dirs[d][0];
+          const nr = cr + dirs[d][1];
+          if (!isCellFree(nc, nr)) continue;
+          // 대각선 이동 시 양옆 코너가 막혀 있으면 모서리 끼임 방지
+          if (d >= 4 && (!isCellFree(cc + dirs[d][0], cr) || !isCellFree(cc, cr + dirs[d][1]))) continue;
+          const nIdx = nr * NAV_COLS + nc;
+          if (!visited[nIdx]) {
+            visited[nIdx] = 1;
+            parent[nIdx] = cur;
+            queue[tail++] = nIdx;
+          }
+        }
+      }
+      if (!found) return [];
+
+      const rawPts = [];
+      let cur = goalIdx;
+      while (cur !== -1 && cur !== startIdx) {
+        const cr = Math.floor(cur / NAV_COLS);
+        const cc = cur % NAV_COLS;
+        const w = gridToWorld(cc, cr);
+        rawPts.push(new THREE.Vector3(w.x, 0, w.z));
+        cur = parent[cur];
+      }
+      rawPts.reverse();
+      if (!isBlockedPoint(tx, tz) && rawPts.length) {
+        rawPts[rawPts.length - 1].set(tx, 0, tz);
+      }
+      // 시야 직선화(String-pulling)로 불필요한 지그재그 제거
+      const smooth = [];
+      let anchorX = sx;
+      let anchorZ = sz;
+      let i = 0;
+      while (i < rawPts.length) {
+        let farthest = i;
+        for (let j = rawPts.length - 1; j > i; j--) {
+          if (hasLineOfSight(anchorX, anchorZ, rawPts[j].x, rawPts[j].z)) {
+            farthest = j;
+            break;
+          }
+        }
+        smooth.push(rawPts[farthest]);
+        anchorX = rawPts[farthest].x;
+        anchorZ = rawPts[farthest].z;
+        i = farthest + 1;
+      }
+      return smooth;
+    }
 
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
@@ -1210,8 +1348,13 @@
         const pt = fHits[0].point;
         const tx = Math.max(-72, Math.min(72, pt.x));
         const tz = Math.max(-50, Math.min(45.5, pt.z));
-        if (!isBlockedPoint(tx, tz)) {
-          playerTarget = new THREE.Vector3(tx, 0, tz);
+        const path = findCorridorPath(player.position.x, player.position.z, tx, tz);
+        if (path.length) {
+          playerPath = path;
+          playerTarget = playerPath[0];
+          const endPt = playerPath[playerPath.length - 1];
+          destMarker.position.set(endPt.x, 0.06, endPt.z);
+          destMarker.visible = true;
           requestWake();
         }
       }
@@ -1234,6 +1377,7 @@
       targetFocus.set(p.x, 1.2, p.z);
       camDist = 17;
       isOverview = false;
+      isWalkMode = false;
       Object.entries(zoneRingMap).forEach(([id, ring]) => {
         ring.material.opacity = id === zoneId ? 0.85 : 0.22;
       });
@@ -1242,6 +1386,7 @@
 
     function enterOverview() {
       isOverview = true;
+      isWalkMode = false;
       targetFocus.set(0, 1.0, 4.0);
       camDist = 88;
       camPitch = 0.64;
@@ -1251,6 +1396,7 @@
 
     function focusWing(wing) {
       isOverview = false;
+      isWalkMode = false;
       if (wing === "susan") {
         targetFocus.set(-38.0, 1.0, 26.0);
         camDist = 42;
@@ -1270,6 +1416,8 @@
 
     function enterWalkView() {
       isOverview = false;
+      isWalkMode = true;
+      targetFocus.set(player.position.x, 1.2, player.position.z);
       camDist = 14;
       camPitch = 0.34;
       requestWake();
@@ -1410,24 +1558,48 @@
       });
 
       if (playerTarget) {
-        const diff = new THREE.Vector3().subVectors(playerTarget, player.position);
-        if (diff.length() < 0.25) {
-          playerTarget = null;
-        } else {
-          diff.normalize();
-          const step = 9.5 * dt;
-          const nx = player.position.x + diff.x * step;
-          const nz = player.position.z + diff.z * step;
-          if (!isBlockedPoint(nx, nz)) {
-            player.position.set(nx, 0, nz);
-            if (!isOverview) targetFocus.set(player.position.x, 1.2, player.position.z);
-          } else if (!isBlockedPoint(nx, player.position.z)) {
-            player.position.x = nx;
-          } else if (!isBlockedPoint(player.position.x, nz)) {
-            player.position.z = nz;
-          } else {
-            playerTarget = null;
+        const dx = playerTarget.x - player.position.x;
+        const dz = playerTarget.z - player.position.z;
+        const dist = Math.hypot(dx, dz);
+        const step = 11.5 * dt;
+        const pAnim = player.userData && player.userData.anim;
+
+        if (dist <= Math.max(0.28, step)) {
+          player.position.set(playerTarget.x, 0, playerTarget.z);
+          playerPath.shift();
+          playerTarget = playerPath.length ? playerPath[0] : null;
+          if (!playerTarget) {
+            destMarker.visible = false;
+            if (pAnim) {
+              pAnim.leftLeg.rotation.x = 0;
+              pAnim.rightLeg.rotation.x = 0;
+              pAnim.leftArm.rotation.x = 0;
+              pAnim.rightArm.rotation.x = 0;
+              pAnim.bodyGroup.position.y = 0;
+            }
           }
+        } else {
+          const ux = dx / dist;
+          const uz = dz / dist;
+          player.position.x += ux * step;
+          player.position.z += uz * step;
+          player.rotation.y = Math.atan2(ux, uz);
+          playerWalkPhase += dt * 10.5;
+          if (pAnim) {
+            const sw = Math.sin(playerWalkPhase) * 0.45;
+            pAnim.leftLeg.rotation.x = sw;
+            pAnim.rightLeg.rotation.x = -sw;
+            pAnim.leftArm.rotation.x = -sw * 0.85;
+            pAnim.rightArm.rotation.x = sw * 0.85;
+            pAnim.bodyGroup.position.y = Math.abs(Math.sin(playerWalkPhase)) * 0.08;
+          }
+        }
+        if (destMarker.visible) {
+          const pulse = 1 + Math.sin(t * 6.0) * 0.14;
+          destMarker.scale.set(pulse, pulse, 1);
+        }
+        if (isWalkMode) {
+          targetFocus.set(player.position.x, 1.2, player.position.z);
         }
       }
 
