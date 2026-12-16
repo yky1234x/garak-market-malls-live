@@ -466,17 +466,149 @@
     const waterMeshes = [];
     const tankFishes = [];
     const texLoader = new THREE.TextureLoader();
-    // 어항 속 헤엄치는 다양한 어종 공유 지오메트리·재질 (10가지 선명한 컬러 + 은은한 자체 발광으로 멀리서도 또렷하게!)
-    const fishBodyGeo = new THREE.SphereGeometry(0.16, 8, 6);
-    const fishTailGeo = new THREE.ConeGeometry(0.14, 0.28, 5);
-    const fishPalette = [
-      0xff3b5c, 0xffd000, 0xff6b00, 0x00e5a0, 0x3b82f6,
-      0xffffff, 0xec4899, 0xa3e635, 0x06b6d4, 0xa855f7,
-    ];
-    const fishMatCache = fishPalette.map(
-      (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.28, roughness: 0.2, metalness: 0.15 })
-    );
+    // 어항 속 6대 실제 어종(대방어·참돔·광어·대게·문어·복어) 공유 지오메트리·재질
+    const seaGeo = {
+      sphere: new THREE.SphereGeometry(0.15, 8, 6),
+      fin: new THREE.BoxGeometry(0.18, 0.14, 0.03),
+      tailTri: new THREE.BoxGeometry(0.18, 0.22, 0.03),
+      eye: new THREE.SphereGeometry(0.032, 6, 5),
+      leg: new THREE.CylinderGeometry(0.022, 0.018, 0.24, 5),
+      claw: new THREE.SphereGeometry(0.065, 6, 5),
+      stripe: new THREE.BoxGeometry(0.05, 0.22, 0.12),
+    };
+    const seaMat = {
+      bangeo: new THREE.MeshStandardMaterial({ color: 0x93c5fd, emissive: 0x3b82f6, emissiveIntensity: 0.25, roughness: 0.2 }),
+      bangeoBelly: new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.2, roughness: 0.2 }),
+      dom: new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0xe11d48, emissiveIntensity: 0.28, roughness: 0.22 }),
+      goldDom: new THREE.MeshStandardMaterial({ color: 0xffd000, emissive: 0xd97706, emissiveIntensity: 0.28, roughness: 0.22 }),
+      stripeDark: new THREE.MeshBasicMaterial({ color: 0x1e1b4b }),
+      flounder: new THREE.MeshStandardMaterial({ color: 0xd4a373, emissive: 0x92400e, emissiveIntensity: 0.22, roughness: 0.4 }),
+      crab: new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xc2410c, emissiveIntensity: 0.32, roughness: 0.28 }),
+      octopus: new THREE.MeshStandardMaterial({ color: 0xc026d3, emissive: 0x86198f, emissiveIntensity: 0.30, roughness: 0.3 }),
+      puffer: new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0d9488, emissiveIntensity: 0.28, roughness: 0.25 }),
+      eyeBlack: new THREE.MeshBasicMaterial({ color: 0x09090b }),
+    };
     const tankBackDarkMat = new THREE.MeshBasicMaterial({ color: 0x041e30 });
+
+    function createSeaCreature(kind, variant) {
+      const grp = new THREE.Group();
+      let tail = null;
+      if (kind === "bangeo") {
+        // 1) 대방어/연어: 유선형 몸통 + 등지느러미 + V자 꼬리 + 양쪽 눈
+        const mat = variant % 2 === 0 ? seaMat.bangeo : seaMat.bangeoBelly;
+        const body = new THREE.Mesh(seaGeo.sphere, mat);
+        body.scale.set(2.3, 0.78, 0.55);
+        grp.add(body);
+        const dorsal = new THREE.Mesh(seaGeo.fin, seaMat.bangeo);
+        dorsal.position.set(0.02, 0.14, 0);
+        dorsal.rotation.z = -0.35;
+        grp.add(dorsal);
+        tail = new THREE.Mesh(seaGeo.tailTri, seaMat.bangeo);
+        tail.position.set(-0.36, 0, 0);
+        tail.rotation.z = Math.PI / 4;
+        grp.add(tail);
+        [-0.07, 0.07].forEach((ez) => {
+          const e = new THREE.Mesh(seaGeo.eye, seaMat.eyeBlack);
+          e.position.set(0.24, 0.04, ez);
+          grp.add(e);
+        });
+      } else if (kind === "dom") {
+        // 2) 참돔/돌돔: 높고 납작한 타원 몸통 + 줄무늬 2개 + 등지느러미 + 꼬리
+        const mat = variant % 2 === 0 ? seaMat.dom : seaMat.goldDom;
+        const body = new THREE.Mesh(seaGeo.sphere, mat);
+        body.scale.set(1.45, 1.25, 0.42);
+        grp.add(body);
+        [-0.05, 0.07].forEach((sx) => {
+          const st = new THREE.Mesh(seaGeo.stripe, seaMat.stripeDark);
+          st.position.set(sx, 0, 0);
+          grp.add(st);
+        });
+        const dorsal = new THREE.Mesh(seaGeo.fin, mat);
+        dorsal.position.set(-0.02, 0.20, 0);
+        grp.add(dorsal);
+        tail = new THREE.Mesh(seaGeo.tailTri, mat);
+        tail.position.set(-0.26, 0, 0);
+        tail.rotation.z = Math.PI / 4;
+        grp.add(tail);
+        [-0.06, 0.06].forEach((ez) => {
+          const e = new THREE.Mesh(seaGeo.eye, seaMat.eyeBlack);
+          e.position.set(0.15, 0.05, ez);
+          grp.add(e);
+        });
+      } else if (kind === "flounder") {
+        // 3) 광어/도다리: 위아래로 넓적한 바닥 유영 어종
+        const body = new THREE.Mesh(seaGeo.sphere, seaMat.flounder);
+        body.scale.set(1.9, 0.25, 1.45);
+        grp.add(body);
+        tail = new THREE.Mesh(seaGeo.fin, seaMat.flounder);
+        tail.position.set(-0.30, 0, 0);
+        tail.rotation.x = Math.PI / 2;
+        grp.add(tail);
+        [-0.05, 0.05].forEach((ez) => {
+          const e = new THREE.Mesh(seaGeo.eye, seaMat.eyeBlack);
+          e.position.set(0.18, 0.05, ez);
+          grp.add(e);
+        });
+      } else if (kind === "crab") {
+        // 4) 대게/꽃게: 둥근 등딱지 + 큰 집게발 2개 + 양옆 다리 6개 (바닥을 옆으로 걸음)
+        const shell = new THREE.Mesh(seaGeo.sphere, seaMat.crab);
+        shell.scale.set(1.35, 0.55, 1.1);
+        grp.add(shell);
+        [-0.20, 0.20].forEach((cx) => {
+          const claw = new THREE.Mesh(seaGeo.claw, seaMat.crab);
+          claw.position.set(cx, 0.04, 0.20);
+          grp.add(claw);
+        });
+        [-0.14, 0, 0.14].forEach((lz) => {
+          [-0.24, 0.24].forEach((lx) => {
+            const leg = new THREE.Mesh(seaGeo.leg, seaMat.crab);
+            leg.position.set(lx, -0.06, lz);
+            leg.rotation.z = lx > 0 ? -0.9 : 0.9;
+            grp.add(leg);
+          });
+        });
+        [-0.06, 0.06].forEach((ex) => {
+          const e = new THREE.Mesh(seaGeo.eye, seaMat.eyeBlack);
+          e.position.set(ex, 0.08, 0.14);
+          grp.add(e);
+        });
+      } else if (kind === "octopus") {
+        // 5) 활문어: 둥근 보라/붉은 머리 + 아래로 흔들리는 다리 6개
+        const head = new THREE.Mesh(seaGeo.sphere, seaMat.octopus);
+        head.scale.set(1.05, 1.15, 1.05);
+        head.position.y = 0.08;
+        grp.add(head);
+        const legGroup = new THREE.Group();
+        for (let k = 0; k < 6; k++) {
+          const ang = (k / 6) * Math.PI * 2;
+          const leg = new THREE.Mesh(seaGeo.leg, seaMat.octopus);
+          leg.position.set(Math.cos(ang) * 0.10, -0.14, Math.sin(ang) * 0.10);
+          leg.rotation.z = Math.cos(ang) * 0.35;
+          legGroup.add(leg);
+        }
+        grp.add(legGroup);
+        tail = legGroup;
+        [-0.06, 0.06].forEach((ex) => {
+          const e = new THREE.Mesh(seaGeo.eye, seaMat.eyeBlack);
+          e.position.set(ex, 0.06, 0.14);
+          grp.add(e);
+        });
+      } else {
+        // 6) 통통 복어/우럭: 동그란 에메랄드 몸통 + 지느러미 + 눈
+        const body = new THREE.Mesh(seaGeo.sphere, seaMat.puffer);
+        body.scale.set(1.25, 1.1, 1.05);
+        grp.add(body);
+        tail = new THREE.Mesh(seaGeo.fin, seaMat.puffer);
+        tail.position.set(-0.22, 0, 0);
+        grp.add(tail);
+        [-0.08, 0.08].forEach((ez) => {
+          const e = new THREE.Mesh(seaGeo.eye, seaMat.eyeBlack);
+          e.position.set(0.15, 0.05, ez);
+          grp.add(e);
+        });
+      }
+      return { grp, tail };
+    }
     // 캐릭터(방문객·NPC)가 벽/점포/벤치를 통과하지 못하도록 충돌 영역 등록
     const obstacleBoxes = [
       { minX: -1.6, maxX: 1.6, minZ: -23.2, maxZ: -20.8 },
@@ -750,38 +882,39 @@
           tankBack.position.set(0, 1.30, D / 2 - 1.22);
           g.add(tankBack);
 
-          // 어항당 14마리(10개 점포 = 총 140마리) 다양한 컬러·크기의 물고기가 명확하게 유영
+          // 어항당 6대 어종 14마리(대방어3·참돔3·광어2·대게2·활문어2·복어2 = 총 140마리!)
           const tankZ = D / 2 - 0.72;
-          for (let fi = 0; fi < 14; fi++) {
-            const fGrp = new THREE.Group();
-            const fMat = fishMatCache[(fi * 3 + Math.abs(Math.round(slot.x))) % fishMatCache.length];
-            const fSize = 0.76 + (fi % 4) * 0.22;
-            const body = new THREE.Mesh(fishBodyGeo, fMat);
-            body.scale.set(1.85 * fSize, 0.78 * fSize, 0.46 * fSize);
-            fGrp.add(body);
-            const tail = new THREE.Mesh(fishTailGeo, fMat);
-            tail.rotation.z = Math.PI / 2;
-            tail.position.x = -0.29 * fSize;
-            tail.scale.set(fSize, fSize, fSize * 0.75);
-            fGrp.add(tail);
+          const speciesPlan = [
+            "bangeo", "dom", "bangeo", "dom", "puffer", "bangeo", "dom",
+            "flounder", "flounder", "crab", "crab", "octopus", "octopus", "puffer",
+          ];
+          speciesPlan.forEach((kind, fi) => {
+            const { grp: fGrp, tail } = createSeaCreature(kind, fi + Math.abs(Math.round(slot.x)));
+            const isBottom = kind === "crab" || kind === "flounder";
+            const fSize = kind === "bangeo" ? 1.15 : kind === "crab" ? 1.05 : 0.92 + (fi % 3) * 0.14;
+            fGrp.scale.set(fSize, fSize, fSize);
             const startX = -1.9 + (fi % 7) * 0.62;
-            const baseY = 0.88 + (fi % 4) * 0.25;
-            const laneZ = tankZ + (fi % 3 === 0 ? 0.30 : fi % 3 === 1 ? 0.05 : -0.22);
+            const baseY = kind === "crab" ? 0.84 : kind === "flounder" ? 0.94 : 1.08 + (fi % 3) * 0.26;
+            const laneZ = tankZ + (fi % 3 === 0 ? 0.28 : fi % 3 === 1 ? 0.02 : -0.22);
             const dir = fi % 2 === 0 ? 1 : -1;
             fGrp.position.set(startX, baseY, laneZ);
-            fGrp.rotation.y = dir > 0 ? 0 : Math.PI;
+            if (kind !== "crab" && kind !== "octopus") {
+              fGrp.rotation.y = dir > 0 ? 0 : Math.PI;
+            }
             g.add(fGrp);
             tankFishes.push({
               mesh: fGrp,
               tail,
-              minX: -2.02,
-              maxX: 2.02,
+              kind,
+              minX: -2.0,
+              maxX: 2.0,
               baseY,
               dir,
-              speed: 0.95 + (fi % 5) * 0.25,
-              phase: fi * 0.92,
+              speed: kind === "crab" ? 0.55 : kind === "octopus" ? 0.72 : 1.0 + (fi % 4) * 0.24,
+              phase: fi * 0.95,
+              isBottom,
             });
-          }
+          });
         } else {
           const caseBase = new THREE.Mesh(
             new THREE.BoxGeometry(W - 0.5, 0.72, 1.25),
@@ -1585,21 +1718,30 @@
         w.material.emissiveIntensity = 0.20 + Math.sin(t * 2.0 + idx) * 0.06;
       });
 
-      // 수산동 입점 어항 속 140마리 다양한 물고기 선명 유영 + 꼬리 살랑임
+      // 수산동 입점 어항 속 6대 어종 140마리(대방어·참돔·광어·대게·문어·복어) 종별 맞춤 유영
       tankFishes.forEach((f) => {
         f.mesh.position.x += f.dir * f.speed * dt;
         if (f.mesh.position.x > f.maxX) {
           f.mesh.position.x = f.maxX;
           f.dir = -1;
-          f.mesh.rotation.y = Math.PI;
+          if (f.kind !== "crab" && f.kind !== "octopus") f.mesh.rotation.y = Math.PI;
         } else if (f.mesh.position.x < f.minX) {
           f.mesh.position.x = f.minX;
           f.dir = 1;
-          f.mesh.rotation.y = 0;
+          if (f.kind !== "crab" && f.kind !== "octopus") f.mesh.rotation.y = 0;
         }
-        f.mesh.position.y = f.baseY + Math.sin(t * 2.8 + f.phase) * 0.13;
-        if (f.tail) {
-          f.tail.rotation.y = Math.sin(t * 11.5 + f.phase) * 0.48;
+        if (f.kind === "crab") {
+          f.mesh.position.y = f.baseY + Math.abs(Math.sin(t * 7.0 + f.phase)) * 0.03;
+          f.mesh.rotation.z = Math.sin(t * 7.0 + f.phase) * 0.08;
+        } else if (f.kind === "octopus") {
+          f.mesh.position.y = f.baseY + Math.sin(t * 2.2 + f.phase) * 0.20;
+          if (f.tail) f.tail.rotation.y = t * 1.4 + f.phase;
+        } else if (f.kind === "flounder") {
+          f.mesh.position.y = f.baseY + Math.sin(t * 3.2 + f.phase) * 0.06;
+          f.mesh.rotation.z = Math.sin(t * 4.5 + f.phase) * 0.10;
+        } else {
+          f.mesh.position.y = f.baseY + Math.sin(t * 2.8 + f.phase) * 0.13;
+          if (f.tail) f.tail.rotation.y = Math.sin(t * 11.5 + f.phase) * 0.45;
         }
       });
 
