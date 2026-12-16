@@ -372,5 +372,51 @@
         });
       });
     }
+
+    // 5. AEO·GEO AI 에이전트 점포 직행 딥링크 (?shop=susan_dahae 또는 ?shop=다해수산, ?wing=susan|chuksan)
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const reqShop = (qs.get("shop") || "").trim();
+      const reqWing = (qs.get("wing") || "").trim().toLowerCase();
+      if (reqShop || reqWing) {
+        const normDeep = (s) => (s || "").toLowerCase().replace(/[\s·\-()\[\],./]+/g, "");
+        const tryDeepJump = (tries) => {
+          const w3d = window.__GARAK_WORLD3D;
+          const zones = (window.MALL_CONFIG && window.MALL_CONFIG.zones) || [];
+          const ent = document.getElementById("entranceOverlay");
+          if (ent && !ent.classList.contains("hidden")) {
+            const enterBtn = document.getElementById("btnEnterMarket") || ent.querySelector("button");
+            if (enterBtn) enterBtn.click();
+          }
+          if (reqShop) {
+            const targetKey = normDeep(reqShop);
+            const found = zones.find(
+              (z) =>
+                normDeep(z.id) === targetKey ||
+                normDeep(z.shortName) === targetKey ||
+                normDeep(z.name).includes(targetKey)
+            );
+            if (found) {
+              const dockBtn = document.querySelector(`#zoneDock [data-zone="${found.id}"]`);
+              if (dockBtn) {
+                dockBtn.click();
+                return;
+              }
+              if (w3d && w3d.focusZone) {
+                w3d.focusZone(found.id);
+                return;
+              }
+            }
+          } else if (reqWing === "susan" || reqWing === "chuksan") {
+            if (w3d && w3d.focusWing) {
+              w3d.focusWing(reqWing);
+              return;
+            }
+          }
+          if (tries > 0) setTimeout(() => tryDeepJump(tries - 1), 350);
+        };
+        setTimeout(() => tryDeepJump(12), 450);
+      }
+    } catch {}
   });
 })();
