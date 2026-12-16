@@ -39,8 +39,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 A15·A23호 · 대방어·설숭어·모둠회·능성어 · 평점 5.0(2,649)",
       "shopPhoto": "images/shops/shop_ondal_shop.jpg",
       "ownerPhoto": "images/shops/shop_ondal_owner.jpg",
-      "count": 5,
-      "newCount": 0
+      "count": 33,
+      "newCount": 1
     },
     {
       "id": "shop_cheonghae",
@@ -52,8 +52,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 B12호 · 청해스페셜·돼지방어·순살중량제 · 평점 4.9(2,001)",
       "shopPhoto": "images/shops/shop_cheonghae_shop.jpg",
       "ownerPhoto": "images/shops/shop_cheonghae_owner.jpg",
-      "count": 5,
-      "newCount": 3
+      "count": 33,
+      "newCount": 4
     },
     {
       "id": "shop_hyeongje",
@@ -65,8 +65,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 A28호 · 가락시장 모둠회 원조·특대방어·오마카세 · 평점 4.9(68)",
       "shopPhoto": "images/shops/shop_hyeongje_shop.jpg",
       "ownerPhoto": "images/shops/shop_hyeongje_owner.jpg",
-      "count": 5,
-      "newCount": 2
+      "count": 19,
+      "newCount": 3
     },
     {
       "id": "shop_yonggi",
@@ -78,8 +78,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 C28호 · 대방어·오마카세회·오마카세 초밥 · 평점 4.9(495)",
       "shopPhoto": "images/shops/shop_yonggi_shop.jpg",
       "ownerPhoto": "images/shops/shop_yonggi_owner.png",
-      "count": 5,
-      "newCount": 1
+      "count": 27,
+      "newCount": 5
     },
     {
       "id": "shop_singsing",
@@ -91,8 +91,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 B13호 · 특대방어·모둠회·러시아 대게/킹크랩 · 평점 4.9(2,763)",
       "shopPhoto": "images/shops/shop_singsing_shop.jpg",
       "ownerPhoto": "images/shops/shop_singsing_owner.jpg",
-      "count": 5,
-      "newCount": 2
+      "count": 33,
+      "newCount": 3
     },
     {
       "id": "shop_myungga",
@@ -104,8 +104,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 C15호 · 지구방어·생참치·대게/킹크랩 · 평점 4.9(1,065)",
       "shopPhoto": "images/shops/shop_myungga_shop.jpg",
       "ownerPhoto": "images/shops/shop_myungga_owner.jpg",
-      "count": 5,
-      "newCount": 2
+      "count": 72,
+      "newCount": 3
     },
     {
       "id": "shop_dahae",
@@ -117,8 +117,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 78·79호 · 다해스페셜·특대방어·대게한상 · 평점 4.9(251)",
       "shopPhoto": "images/shops/shop_dahae_shop.jpg",
       "ownerPhoto": "images/shops/shop_dahae_owner.jpg",
-      "count": 5,
-      "newCount": 2
+      "count": 21,
+      "newCount": 4
     },
     {
       "id": "shop_yeongheung",
@@ -130,8 +130,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 C22호 · 돼지방어·방광참회·과메기 · 평점 4.9(648)",
       "shopPhoto": "images/shops/shop_yeongheung_shop.jpg",
       "ownerPhoto": "images/shops/shop_yeongheung_owner.png",
-      "count": 5,
-      "newCount": 2
+      "count": 41,
+      "newCount": 3
     },
     {
       "id": "shop_gwangyang",
@@ -143,8 +143,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 54·55호 · 대방참치회·참치스페셜·겨울계절회 · 평점 4.9(792)",
       "shopPhoto": "images/shops/shop_gwangyang_shop.jpg",
       "ownerPhoto": "images/shops/shop_gwangyang_owner.jpg",
-      "count": 5,
-      "newCount": 3
+      "count": 21,
+      "newCount": 4
     },
     {
       "id": "shop_badanara",
@@ -156,8 +156,8 @@ window.MALL_CONFIG = {
       "desc": "가락몰 1층 수산동 C27호 · 우와지마 돼지방어·대게 · 24시간 영업 · 평점 4.9(2,800)",
       "shopPhoto": "images/shops/shop_badanara_shop.jpg",
       "ownerPhoto": "images/shops/shop_badanara_owner.jpg",
-      "count": 5,
-      "newCount": 2
+      "count": 65,
+      "newCount": 3
     },
     {
       "id": "shop_namseong",
