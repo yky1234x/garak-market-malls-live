@@ -21,8 +21,8 @@
 
     // ===== 1. 씬 · 프리미엄 아트리움 조명 · 경량 렌더러 =====
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf4efe6);
-    scene.fog = new THREE.Fog(0xf4efe6, 110, 250);
+    scene.background = new THREE.Color(0x1b222c);
+    scene.fog = new THREE.Fog(0x1b222c, 130, 290);
 
     const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 360);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -151,24 +151,69 @@
       scene.add(bg);
     });
 
-    // 아트리움 외벽 및 뒷벽 상단 몰딩 (확장된 37+37 평면에 맞춤)
-    const woodArchMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.55 });
-    const glassBeamMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 0.72 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xe7dfd1, roughness: 0.65 });
+    // 프리미엄 다크 슬레이트 + 세로 우드 루버 건축 벽면 텍스처 (앞쪽 매장과 실사 사진이 확 돋보이는 대비)
+    function makeArchitecturalWallTex() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, "#0f172a");
+      g.addColorStop(0.55, "#1e293b");
+      g.addColorStop(1, "#111827");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 256);
+      // 세로 우드 슬랫(루버) + 건축 기둥 리듬감
+      for (let x = 0; x < 512; x += 32) {
+        ctx.fillStyle = x % 128 === 0 ? "rgba(180, 130, 70, 0.28)" : "rgba(255, 255, 255, 0.04)";
+        ctx.fillRect(x, 0, x % 128 === 0 ? 10 : 3, 256);
+      }
+      // 상·하단 골드 트림 라인
+      ctx.fillStyle = "rgba(245, 185, 91, 0.55)";
+      ctx.fillRect(0, 14, 512, 4);
+      ctx.fillRect(0, 236, 512, 5);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.repeat.set(10, 1);
+      tex.anisotropy = maxAniso;
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(156, 11.5, 0.8), wallMat);
-    backWall.position.set(0, 5.75, -54.5);
+    const woodArchMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.55 });
+    const wallMat = new THREE.MeshStandardMaterial({ map: makeArchitecturalWallTex(), roughness: 0.6, metalness: 0.12 });
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(156, 13.0, 0.8), wallMat);
+    backWall.position.set(0, 6.5, -54.5);
     scene.add(backWall);
 
     [-78, 78].forEach((wx) => {
-      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 11.5, 112), wallMat);
-      sideWall.position.set(wx, 5.75, 0);
+      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 13.0, 112), wallMat);
+      sideWall.position.set(wx, 6.5, 0);
       scene.add(sideWall);
     });
 
-    const backCrown = new THREE.Mesh(new THREE.BoxGeometry(156, 0.6, 0.9), woodArchMat);
-    backCrown.position.set(0, 11.2, -54.2);
+    const backCrown = new THREE.Mesh(new THREE.BoxGeometry(156, 0.65, 1.0), woodArchMat);
+    backCrown.position.set(0, 12.8, -54.1);
     scene.add(backCrown);
+
+    // 구역별 벽면 간접 LED 네온 라인 (좌 수산: 아쿠아 / 우 축산: 버건디 / 뒷벽: 골드)
+    const ledSusanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const ledChuksanMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+    const ledGoldMat = new THREE.MeshBasicMaterial({ color: 0xf5b95b });
+
+    [1.1, 11.9].forEach((ly) => {
+      const lStrip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 106), ledSusanMat);
+      lStrip.position.set(-77.5, ly, 0);
+      scene.add(lStrip);
+      const rStrip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 106), ledChuksanMat);
+      rStrip.position.set(77.5, ly, 0);
+      scene.add(rStrip);
+      const bStrip = new THREE.Mesh(new THREE.BoxGeometry(150, 0.18, 0.16), ledGoldMat);
+      bStrip.position.set(0, ly, -54.0);
+      scene.add(bStrip);
+    });
 
     // ===== 3. 프리미엄 간판 캔버스 헬퍼 =====
     function makeBannerTexture(w, h, bgTop, bgBot, borderHex, title, subtitle, badge) {
@@ -278,6 +323,78 @@
       "우측 구역 · 축산동 37칸 대칭 배치"
     );
 
+    // ===== 4-2. 뒷벽 대형 "오늘의 실시간 시세·특가 전광판" + 좌·우 벽면 대형 브랜드 라이트박스 =====
+    function addWallLightbox(x, y, z, rotY, w, h, bgTop, bgBot, borderHex, title, sub, badge) {
+      const grp = new THREE.Group();
+      grp.position.set(x, y, z);
+      grp.rotation.y = rotY;
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.6, h + 0.6, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.5 })
+      );
+      grp.add(frame);
+      const tex = makeBannerTexture(1024, 256, bgTop, bgBot, borderHex, title, sub, badge);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+      face.position.z = 0.15;
+      grp.add(face);
+      scene.add(grp);
+    }
+
+    // 뒷벽 중앙 초대형 실시간 시세·특가 전광판 + 좌·우 구역 대형 배너
+    addWallLightbox(
+      0, 7.6, -53.9, 0, 42, 5.6,
+      "#0b1120", "#1e293b", "#f5b95b",
+      "🔥 오늘의 실시간 시세 · 특가 전광판",
+      "특대방어·모둠회 최대 20%↓  |  러시아 대게 kg당 60,000원~  |  1++ 한우 등심  |  3층 차림식당",
+      "GARAK MALL 1F LIVE BOARD · 371개 메뉴 실시간 연동"
+    );
+    addWallLightbox(
+      -46, 7.6, -53.9, 0, 34, 5.2,
+      "#082f49", "#0369a1", "#38bdf8",
+      "🌊 GARAK SEAFOOD MARKET",
+      "새벽 경매 활어 · 대방어 · 킹크랩 · 실제 37개 수산 점포 구역",
+      "수산동 아케이드 · 10개 인기 점포 실사 오픈"
+    );
+    addWallLightbox(
+      46, 7.6, -53.9, 0, 34, 5.2,
+      "#450a0a", "#991b1b", "#fda4af",
+      "🥩 GARAK MEAT MARKET",
+      "1++ No.9 한우 · 암돼지 한돈 · 실제 37개 축산 점포 구역",
+      "축산동 아케이드 · 1층 구매 후 3층 숯불 직화 식사"
+    );
+
+    // 좌측 수산동 외벽 대형 라이트박스 3종
+    addWallLightbox(
+      -77.2, 7.2, 22, Math.PI / 2, 24, 4.8,
+      "#082f49", "#0284c7", "#38bdf8",
+      "🐟 제철 특대방어 · 모둠회 20% 특가",
+      "온달수산 · 청해수산 · 형제수산 · 용기수산 · 다해수산",
+      "가락몰 1F 수산동 · 당일 활어 손질"
+    );
+    addWallLightbox(
+      -77.2, 7.2, -10, Math.PI / 2, 24, 4.8,
+      "#0c4a6e", "#0369a1", "#7dd3fc",
+      "🦀 러시아 A급 대게 · 레드킹크랩",
+      "싱싱해수산 · 명가수산 · 바다나라 · 포장 시 무료 찜/손질",
+      "가락몰 1F 갑각류 전문관"
+    );
+
+    // 우측 축산동 외벽 대형 라이트박스 2종
+    addWallLightbox(
+      77.2, 7.2, 22, -Math.PI / 2, 24, 4.8,
+      "#450a0a", "#b91c1c", "#fda4af",
+      "🥩 1++ 투뿔 한우 · 암돼지 한돈",
+      "남성유통 · 양지축산 · 경기축산 · 올레마당 · 밀알유통",
+      "가락몰 1F 축산동 · 도매가 직거래"
+    );
+    addWallLightbox(
+      77.2, 7.2, -10, -Math.PI / 2, 24, 4.8,
+      "#3b0764", "#7e22ce", "#f5b95b",
+      "🍽️ 1층 구매 → 3층 차림식당 바로 식사",
+      "수산물과 한우를 한 번에 담아 가족·모임 상차림 완성!",
+      "배달 · 점포 픽업 · 3층 식사 3가지 방식"
+    );
+
     // ===== 5. 프리미엄 부티크형 상점 격자 배열 (수산 12칸 + 축산 12칸) =====
     const clickableZones = [];
     const zoneRingMap = {};
@@ -331,16 +448,19 @@
     const susanSlots = makeGridSlots(-38.0, "susan", ["A", "B", "C", "D", "E"]);
     const chuksanSlots = makeGridSlots(38.0, "chuksan", ["A", "B", "C", "D", "E"]);
 
-    // 74개 부스 경량 렌더링용 공유 재질
-    const sharedBaseOccMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.45 });
-    const sharedBaseEmptyMat = new THREE.MeshStandardMaterial({ color: 0xf1ece4, roughness: 0.55 });
-    const sharedWallOccMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.5 });
-    const sharedWallEmptyMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.58 });
-    const sharedSusanAwningMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
-    const sharedChuksanAwningMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 });
-    const sharedSusanTankEmptyMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.52, roughness: 0.2 });
-    const sharedChuksanCaseEmptyMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, transparent: true, opacity: 0.45, roughness: 0.25 });
-    const sharedCounterDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 });
+    // 74개 부스 경량 렌더링용 공유 재질 (미입점 빈 부스는 차분한 다크 톤으로 눌러 실제 입점 매장을 3배 강조)
+    const sharedBaseOccMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.42 });
+    const sharedBaseEmptyMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.65 });
+    const sharedWallOccMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.45 });
+    const sharedWallEmptyMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.68 });
+    const sharedSusanAwningMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 });
+    const sharedSusanAwningEmptyMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.6 });
+    const sharedChuksanAwningMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.35 });
+    const sharedChuksanAwningEmptyMat = new THREE.MeshStandardMaterial({ color: 0x4c1d24, roughness: 0.6 });
+    const sharedSusanTankEmptyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, roughness: 0.3 });
+    const sharedChuksanCaseEmptyMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, transparent: true, opacity: 0.26, roughness: 0.35 });
+    const sharedCounterDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+    const sharedGoldGlowMat = new THREE.MeshBasicMaterial({ color: 0xf5b95b });
 
     function makeShopSignTex(title, sub, isSusan, isOccupied) {
       const c = document.createElement("canvas");
@@ -426,14 +546,30 @@
         g.add(sideP);
       });
 
-      // 어닝(차양) 포인트
+      // 어닝(차양) 포인트 (입점 점포는 선명한 시그니처 컬러 + 골드 백라이트, 빈 부스는 차분한 톤)
       const awning = new THREE.Mesh(
         new THREE.BoxGeometry(W + 0.14, 0.22, 1.05),
-        isSusan ? sharedSusanAwningMat : sharedChuksanAwningMat
+        isOccupied
+          ? isSusan
+            ? sharedSusanAwningMat
+            : sharedChuksanAwningMat
+          : isSusan
+            ? sharedSusanAwningEmptyMat
+            : sharedChuksanAwningEmptyMat
       );
       awning.position.set(0, H - 0.25, D / 2 - 0.3);
       awning.rotation.x = 0.22;
       g.add(awning);
+
+      // 실제 입점 점포만 상단·전면 골드 백라이트 프레임으로 강조
+      if (isOccupied) {
+        const goldBar = new THREE.Mesh(new THREE.BoxGeometry(W + 0.18, 0.1, 0.12), sharedGoldGlowMat);
+        goldBar.position.set(0, H + 0.94, D / 2);
+        g.add(goldBar);
+        const goldBaseTrim = new THREE.Mesh(new THREE.BoxGeometry(W + 0.08, 0.08, 0.1), sharedGoldGlowMat);
+        goldBaseTrim.position.set(0, 0.24, D / 2 + 0.02);
+        g.add(goldBaseTrim);
+      }
 
       // 상호 등록된 점포만 LED 상호 간판 부착 (미등록 부스는 간판 없이 깔끔한 빈 점포로 배치)
       if (isOccupied) {
