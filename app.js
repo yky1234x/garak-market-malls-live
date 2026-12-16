@@ -991,8 +991,9 @@
     let is3DView = false;
     let spinAuto = true;
     let rotY = 0;
-    let rotX = -6;
+    let rotX = 38;
     let spinRafId = null;
+    let mini3DCleanup = null;
     let activePromoIdx = -1;
     let cueObserver = null;
 
@@ -1000,6 +1001,10 @@
       if (spinRafId) {
         cancelAnimationFrame(spinRafId);
         spinRafId = null;
+      }
+      if (typeof mini3DCleanup === "function") {
+        try { mini3DCleanup(); } catch {}
+        mini3DCleanup = null;
       }
     }
     const zoneObj = (DATA.zones || []).find((z) => z.id === p.zone) || {};
@@ -1256,17 +1261,11 @@
         ? `<div class="detail-gallery">
             ${
               is3DView
-                ? `<div class="pd-3d-stage" id="pd3dStage">
+                ? `<div class="pd-3d-stage" id="pd3dStage" style="height:340px;">
                     <button type="button" class="btn-3d-toggle is-active" id="btnToggle3D">📷 사진 보기</button>
-                    <div class="pd-3d-turntable" id="pd3dTurntable">
-                      <div class="pd-3d-card">
-                        <img src="${curImgSrc}" alt="${p.name} 3D 회전 미리보기" />
-                        <div class="pd-3d-glare"></div>
-                      </div>
-                    </div>
-                    <div class="pd-3d-pedestal"></div>
+                    <canvas id="pd3dCanvas" style="width:100%;height:100%;display:block;"></canvas>
                     <div class="pd-3d-hud">
-                      <span class="pd-3d-angle" id="pd3dAngle">🔄 360° 3D 쇼케이스 · 드래그 회전</span>
+                      <span class="pd-3d-angle" id="pd3dAngle">🍽️ 3D 입체 접시 · 좌측 회전 0°</span>
                       <button type="button" class="pd-3d-spin-btn" id="btn3dSpin">${spinAuto ? "⏸️ 회전 멈춤" : "▶️ 자동 회전"}</button>
                     </div>
                   </div>`
@@ -1506,30 +1505,203 @@
           paint();
         });
       }
-      if (is3DView && $("pd3dTurntable") && $("pd3dStage")) {
-        const tt = $("pd3dTurntable");
+      if (is3DView && $("pd3dCanvas") && $("pd3dStage") && window.THREE) {
+        const THREE = window.THREE;
+        const canvas = $("pd3dCanvas");
         const st = $("pd3dStage");
         const angEl = $("pd3dAngle");
+        const w = Math.max(300, st.clientWidth || 440);
+        const h = Math.max(280, st.clientHeight || 340);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setSize(w, h, false);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+
+        const scene3 = new THREE.Scene();
+        const cam3 = new THREE.PerspectiveCamera(34, w / h, 0.1, 40);
+
+        // 고급 오마카세 스튜디오 3점 조명
+        scene3.add(new THREE.AmbientLight(0xfff7ed, 0.72));
+        const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+        keyLight.position.set(3.2, 6.5, 4.0);
+        scene3.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+        rimLight.position.set(-4.0, 3.2, -3.5);
+        scene3.add(rimLight);
+        const warmSpot = new THREE.PointLight(0xf5b95b, 0.65, 14);
+        warmSpot.position.set(0, 3.8, 2.2);
+        scene3.add(warmSpot);
+
+        // 스튜디오 바닥 반사 링 (고정)
+        const stageFloor = new THREE.Mesh(
+          new THREE.CircleGeometry(3.8, 48),
+          new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.35, metalness: 0.45 })
+        );
+        stageFloor.rotation.x = -Math.PI / 2;
+        stageFloor.position.y = -0.24;
+        scene3.add(stageFloor);
+
+        const stageHalo = new THREE.Mesh(
+          new THREE.RingGeometry(2.58, 2.74, 64),
+          new THREE.MeshBasicMaterial({ color: 0xf5b95b, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+        );
+        stageHalo.rotation.x = -Math.PI / 2;
+        stageHalo.position.y = -0.22;
+        scene3.add(stageHalo);
+
+        // 바닥에 놓인 회전 턴테이블 + 입체 음식 접시 그룹
+        const plateGroup = new THREE.Group();
+        scene3.add(plateGroup);
+
+        // 1) 고급 블랙 대리석 원형 턴테이블 받침대
+        const baseMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.38, 2.56, 0.22, 64),
+          new THREE.MeshStandardMaterial({ color: 0x161b26, roughness: 0.28, metalness: 0.55 })
+        );
+        baseMesh.position.y = -0.11;
+        plateGroup.add(baseMesh);
+
+        // 2) 골드 메탈 접시 테두리 림
+        const goldRim = new THREE.Mesh(
+          new THREE.TorusGeometry(2.36, 0.06, 16, 64),
+          new THREE.MeshStandardMaterial({ color: 0xf5b95b, roughness: 0.22, metalness: 0.82 })
+        );
+        goldRim.rotation.x = Math.PI / 2;
+        goldRim.position.y = 0.02;
+        plateGroup.add(goldRim);
+
+        // 3) 고해상도 입체 음식 돔 지오메트리 (바닥에 눕혀 중앙 음식이 볼록 솟아오름!)
+        const R = 2.26;
+        const radialSegs = 28;
+        const angSegs = 72;
+        const foodGeo = new THREE.BufferGeometry();
+        const verts = [];
+        const uvs = [];
+        const indices = [];
+
+        for (let ri = 0; ri <= radialSegs; ri++) {
+          const rNorm = ri / radialSegs;
+          const r = rNorm * R;
+          // 중앙은 음식이 수북하게 쌓인 돔 형태 + 바깥 접시 가장자리로 자연스럽게 완만 하강
+          const domeH = rNorm < 0.88
+            ? Math.pow(Math.max(0, 1 - Math.pow(rNorm / 0.88, 2)), 0.72) * 0.62
+            : 0.0;
+          for (let ai = 0; ai <= angSegs; ai++) {
+            const theta = (ai / angSegs) * Math.PI * 2;
+            const x = Math.cos(theta) * r;
+            const z = Math.sin(theta) * r;
+            // 미세한 회/고기 결 입체 굴곡
+            const ripple = rNorm < 0.82 ? (Math.sin(theta * 9 + rNorm * 6) * 0.022 + Math.cos(theta * 5 - rNorm * 4) * 0.018) * (1 - rNorm) : 0;
+            verts.push(x, 0.02 + domeH + ripple, z);
+            uvs.push(0.5 + (x / (R * 2)), 0.5 - (z / (R * 2)));
+          }
+        }
+        const stride = angSegs + 1;
+        for (let ri = 0; ri < radialSegs; ri++) {
+          for (let ai = 0; ai < angSegs; ai++) {
+            const a = ri * stride + ai;
+            const b = a + stride;
+            const c = a + 1;
+            const d = b + 1;
+            indices.push(a, c, b, c, d, b);
+          }
+        }
+        foodGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+        foodGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        foodGeo.setIndex(indices);
+        foodGeo.computeVertexNormals();
+
+        const foodMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          roughness: 0.34,
+          metalness: 0.06,
+        });
+        const foodMesh = new THREE.Mesh(foodGeo, foodMat);
+        plateGroup.add(foodMesh);
+
+        // 실제 음식 사진 텍스처 로드 + 가능 시 픽셀 밝기/채도 기반 3D 입체 릴리프 자동 강화!
+        const loader = new THREE.TextureLoader();
+        loader.setCrossOrigin("anonymous");
+        const texSrc = curImgSrc.includes("?") ? curImgSrc : `${curImgSrc}?v=6.1`;
+        const tex = loader.load(texSrc, (loadedTex) => {
+          loadedTex.encoding = THREE.sRGBEncoding;
+          loadedTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
+          foodMat.map = loadedTex;
+          foodMat.needsUpdate = true;
+          // 픽셀 데이터 접근 가능 시 음식 결에 맞춘 실제 3D 높이맵 적용
+          try {
+            const img = loadedTex.image;
+            if (img && img.width > 0) {
+              const oc = document.createElement("canvas");
+              oc.width = 96;
+              oc.height = 96;
+              const octx = oc.getContext("2d");
+              octx.drawImage(img, 0, 0, 96, 96);
+              const px = octx.getImageData(0, 0, 96, 96).data;
+              const posAttr = foodGeo.attributes.position;
+              const uvAttr = foodGeo.attributes.uv;
+              for (let i = 0; i < posAttr.count; i++) {
+                const vx = posAttr.getX(i);
+                const vz = posAttr.getZ(i);
+                const rNorm = Math.hypot(vx, vz) / R;
+                if (rNorm >= 0.88) continue;
+                const u = Math.max(0, Math.min(95, Math.floor(uvAttr.getX(i) * 95)));
+                const v = Math.max(0, Math.min(95, Math.floor((1 - uvAttr.getY(i)) * 95)));
+                const idx = (v * 96 + u) * 4;
+                const rC = px[idx] / 255;
+                const gC = px[idx + 1] / 255;
+                const bC = px[idx + 2] / 255;
+                const lum = 0.299 * rC + 0.587 * gC + 0.114 * bC;
+                const sat = Math.max(rC, gC, bC) - Math.min(rC, gC, bC);
+                // 어두운 배경/접시 테두리는 낮추고, 밝고 선명한 회·고기·고명은 볼록하게 솟아오르게!
+                const relief = (lum * 0.65 + sat * 0.55) * 0.42 * Math.max(0, 1 - rNorm * 0.85);
+                const baseDome = Math.pow(Math.max(0, 1 - Math.pow(rNorm / 0.88, 2)), 0.78) * 0.44;
+                posAttr.setY(i, 0.02 + baseDome + relief);
+              }
+              posAttr.needsUpdate = true;
+              foodGeo.computeVertexNormals();
+            }
+          } catch {}
+        });
+
         let dragging3D = false;
         let lastX = 0;
         let lastY = 0;
-        const apply3D = () => {
-          tt.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+        const updateCam = () => {
+          const elevRad = (rotX * Math.PI) / 180;
+          const dist = 6.35;
+          cam3.position.set(0, Math.sin(elevRad) * dist + 0.35, Math.cos(elevRad) * dist);
+          cam3.lookAt(0, 0.22, 0);
+          plateGroup.rotation.y = (rotY * Math.PI) / 180;
           if (angEl) {
-            const deg = ((Math.round(rotY) % 360) + 360) % 360;
-            angEl.textContent = `🔄 360° 3D 쇼케이스 · ${deg}°`;
+            const deg = ((Math.round(-rotY) % 360) + 360) % 360;
+            angEl.textContent = `🍽️ 3D 입체 접시 · 좌측 회전 ${deg}°`;
           }
+          renderer.render(scene3, cam3);
         };
+
         const tick3D = () => {
-          if (!is3DView || !tt.isConnected) return stop3DSpin();
+          if (!is3DView || !canvas.isConnected) return stop3DSpin();
           if (spinAuto && !dragging3D) {
-            rotY = (rotY + 0.65) % 360;
-            apply3D();
+            // 바닥에 놓인 접시가 좌측 방향으로 부드럽게 회전!
+            rotY = (rotY - 0.55) % 360;
           }
+          updateCam();
           spinRafId = requestAnimationFrame(tick3D);
         };
-        apply3D();
+        updateCam();
         spinRafId = requestAnimationFrame(tick3D);
+
+        mini3DCleanup = () => {
+          try {
+            foodGeo.dispose();
+            foodMat.dispose();
+            tex.dispose();
+            renderer.dispose();
+          } catch {}
+        };
+
         st.addEventListener("pointerdown", (e) => {
           if (e.target.closest("button")) return;
           dragging3D = true;
@@ -1538,11 +1710,11 @@
         });
         st.addEventListener("pointermove", (e) => {
           if (!dragging3D) return;
-          rotY += (e.clientX - lastX) * 0.65;
-          rotX = Math.max(-28, Math.min(28, rotX - (e.clientY - lastY) * 0.35));
+          rotY += (e.clientX - lastX) * 0.6;
+          rotX = Math.max(18, Math.min(76, rotX + (e.clientY - lastY) * 0.35));
           lastX = e.clientX;
           lastY = e.clientY;
-          apply3D();
+          updateCam();
         });
         const endDrag = () => { dragging3D = false; };
         st.addEventListener("pointerup", endDrag);
