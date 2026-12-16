@@ -22,9 +22,9 @@
     // ===== 1. 씬 · 프리미엄 아트리움 조명 · 경량 렌더러 =====
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4efe6);
-    scene.fog = new THREE.Fog(0xf4efe6, 78, 175);
+    scene.fog = new THREE.Fog(0xf4efe6, 110, 250);
 
-    const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 260);
+    const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 360);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -84,13 +84,13 @@
     }
 
     const floorMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(118, 86),
+      new THREE.PlaneGeometry(168, 124),
       new THREE.MeshStandardMaterial({ map: makeTerrazzoTex(), roughness: 0.48, metalness: 0.06 })
     );
     floorMesh.rotation.x = -Math.PI / 2;
     scene.add(floorMesh);
 
-    // 구역별 프리미엄 컬러 카펫/유도 라인 (좌: 수산동 아쿠아 / 우: 축산동 버건디 — 넓은 간격 확보)
+    // 구역별 프리미엄 컬러 카펫/유도 라인 (좌: 수산동 37칸 / 우: 축산동 37칸)
     function addFloorZone(x, z, w, d, fillHex, borderHex) {
       const pad = new THREE.Mesh(
         new THREE.PlaneGeometry(w, d),
@@ -109,21 +109,21 @@
       scene.add(border);
     }
 
-    addFloorZone(-24.5, -1.5, 38.0, 50.0, 0x0ea5e9, 0x0284c7);
-    addFloorZone(24.5, -1.5, 38.0, 50.0, 0xe11d48, 0xbe123c);
+    addFloorZone(-38.0, -0.5, 62.0, 92.0, 0x0ea5e9, 0x0284c7);
+    addFloorZone(38.0, -0.5, 62.0, 92.0, 0xe11d48, 0xbe123c);
 
     // 중앙 프리미엄 대리석 산책 통로 + 골드 사이드 라인 + 휴게 플랜터 벤치
     const corridor = new THREE.Mesh(
-      new THREE.PlaneGeometry(9.6, 56.0),
+      new THREE.PlaneGeometry(10.4, 98.0),
       new THREE.MeshStandardMaterial({ color: 0xfbf8f1, roughness: 0.35 })
     );
     corridor.rotation.x = -Math.PI / 2;
     corridor.position.set(0, 0.024, 0);
     scene.add(corridor);
 
-    [-4.7, 4.7].forEach((lx) => {
+    [-5.1, 5.1].forEach((lx) => {
       const goldLine = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.22, 54.0),
+        new THREE.PlaneGeometry(0.24, 96.0),
         new THREE.MeshBasicMaterial({ color: 0xd4a24c })
       );
       goldLine.rotation.x = -Math.PI / 2;
@@ -131,8 +131,8 @@
       scene.add(goldLine);
     });
 
-    // 중앙 아케이드 실내 플랜터 벤치 2개 (고급 백화점 푸드홀 감성)
-    [-8.5, 7.5].forEach((bz) => {
+    // 중앙 아케이드 실내 플랜터 벤치 3개
+    [-22.0, 0.0, 22.0].forEach((bz) => {
       const bg = new THREE.Group();
       bg.position.set(0, 0, bz);
       const bench = new THREE.Mesh(
@@ -151,24 +151,23 @@
       scene.add(bg);
     });
 
-    // 아트리움 외벽 및 뒷벽 상단 몰딩 (확장된 넓은 평면에 맞춤)
+    // 아트리움 외벽 및 뒷벽 상단 몰딩 (확장된 37+37 평면에 맞춤)
     const woodArchMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.55 });
     const glassBeamMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 0.72 });
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xe7dfd1, roughness: 0.65 });
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(104, 11.0, 0.8), wallMat);
-    backWall.position.set(0, 5.5, -34.5);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(156, 11.5, 0.8), wallMat);
+    backWall.position.set(0, 5.75, -54.5);
     scene.add(backWall);
 
-    [-52, 52].forEach((wx) => {
-      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 11.0, 70), wallMat);
-      sideWall.position.set(wx, 5.5, 0);
+    [-78, 78].forEach((wx) => {
+      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 11.5, 112), wallMat);
+      sideWall.position.set(wx, 5.75, 0);
       scene.add(sideWall);
     });
 
-    // 시야를 가리고 계단 깨짐을 유발하던 상부 천장 가로 빔 제거 → 뒷벽 상단 우드 몰딩으로 깔끔하게 마감
-    const backCrown = new THREE.Mesh(new THREE.BoxGeometry(104, 0.6, 0.9), woodArchMat);
-    backCrown.position.set(0, 10.7, -34.2);
+    const backCrown = new THREE.Mesh(new THREE.BoxGeometry(156, 0.6, 0.9), woodArchMat);
+    backCrown.position.set(0, 11.2, -54.2);
     scene.add(backCrown);
 
     // ===== 3. 프리미엄 간판 캔버스 헬퍼 =====
@@ -246,37 +245,37 @@
 
     buildOverheadGate(
       0,
-      27.5,
-      18.0,
+      48.5,
+      20.0,
       "#1c1917",
       "#292524",
       "#f5b95b",
       MALL.signMainTitle || "가락시장 수산·축산몰",
-      "수산·고기 한 번에 주문 · 배달 · 점포픽업 · 3층 차림식당",
+      "수산동 37개 부스 · 축산동 37개 부스 · 배달 · 픽업 · 3층 차림식당",
       "GARAK MALL 1F · 프리미엄 아케이드"
     );
 
     buildOverheadGate(
-      -24.5,
-      23.5,
-      16.0,
+      -38.0,
+      44.5,
+      18.0,
       "#082f49",
       "#0369a1",
       "#38bdf8",
-      "🐟 수산동 아케이드 (A·B·C)",
+      "🐟 수산동 아케이드 (37개 점포 구역)",
       "활어·모둠회·대게·패류 실제 입점 상점가",
-      "좌측 구역 · 대형 활어 수조"
+      "좌측 구역 · 인어교주해적단 가락 기준 37칸"
     );
     buildOverheadGate(
-      24.5,
-      23.5,
-      16.0,
+      38.0,
+      44.5,
+      18.0,
       "#450a0a",
       "#991b1b",
       "#fda4af",
-      "🥩 축산동 아케이드 (A·B·C)",
+      "🥩 축산동 아케이드 (37개 점포 구역)",
       "1++ 한우·암돼지 한돈 실제 입점 정육가",
-      "우측 구역 · 오픈형 정육 쇼케이스"
+      "우측 구역 · 축산동 37칸 대칭 배치"
     );
 
     // ===== 5. 프리미엄 부티크형 상점 격자 배열 (수산 12칸 + 축산 12칸) =====
@@ -287,11 +286,12 @@
     const texLoader = new THREE.TextureLoader();
     // 캐릭터(방문객·NPC)가 벽/점포/벤치를 통과하지 못하도록 충돌 영역 등록
     const obstacleBoxes = [
-      { minX: -1.6, maxX: 1.6, minZ: -9.7, maxZ: -7.3 }, // 중앙 플랜터 벤치 1
-      { minX: -1.6, maxX: 1.6, minZ: 6.3, maxZ: 8.7 },   // 중앙 플랜터 벤치 2
+      { minX: -1.6, maxX: 1.6, minZ: -23.2, maxZ: -20.8 },
+      { minX: -1.6, maxX: 1.6, minZ: -1.2, maxZ: 1.2 },
+      { minX: -1.6, maxX: 1.6, minZ: 20.8, maxZ: 23.2 },
     ];
     function isBlockedPoint(x, z) {
-      if (x < -49.5 || x > 49.5 || z < -31.5 || z > 25.5) return true;
+      if (x < -74.0 || x > 74.0 || z < -51.0 || z > 46.5) return true;
       for (let i = 0; i < obstacleBoxes.length; i++) {
         const b = obstacleBoxes[i];
         if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) return true;
@@ -308,13 +308,15 @@
     const chuksanZones = allZones.filter((z) => z.id.startsWith("shop_") && !susanZones.includes(z));
     const charimZone = allZones.find((z) => z.id === "charim_hall");
 
-    // 점포들이 서로 가리지 않고 한눈에 시원하게 보이도록 가로·세로 간격 대폭 확대
+    // 인어교주해적단 가락 수산 등록 수(37개) 기준으로 수산동 37칸 · 축산동 37칸 배치 (5열 × 8행 중 37칸)
+    const TARGET_SLOTS_PER_WING = 37;
     function makeGridSlots(baseX, mallType, lineNames) {
       const slots = [];
-      const colOffsets = [-11.5, 0, 11.5];
-      const rowZs = [15.5, 4.0, -7.5, -19.0];
+      const colOffsets = [-22.0, -11.0, 0, 11.0, 22.0];
+      const rowZs = [38.0, 27.0, 16.0, 5.0, -6.0, -17.0, -28.0, -39.0];
       for (let r = 0; r < rowZs.length; r++) {
         for (let c = 0; c < colOffsets.length; c++) {
+          if (slots.length >= TARGET_SLOTS_PER_WING) break;
           slots.push({
             x: baseX + colOffsets[c],
             z: rowZs[r],
@@ -326,8 +328,19 @@
       return slots;
     }
 
-    const susanSlots = makeGridSlots(-24.5, "susan", ["A", "B", "C"]);
-    const chuksanSlots = makeGridSlots(24.5, "chuksan", ["A", "B", "C"]);
+    const susanSlots = makeGridSlots(-38.0, "susan", ["A", "B", "C", "D", "E"]);
+    const chuksanSlots = makeGridSlots(38.0, "chuksan", ["A", "B", "C", "D", "E"]);
+
+    // 74개 부스 경량 렌더링용 공유 재질
+    const sharedBaseOccMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.45 });
+    const sharedBaseEmptyMat = new THREE.MeshStandardMaterial({ color: 0xf1ece4, roughness: 0.55 });
+    const sharedWallOccMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.5 });
+    const sharedWallEmptyMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.58 });
+    const sharedSusanAwningMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+    const sharedChuksanAwningMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 });
+    const sharedSusanTankEmptyMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.52, roughness: 0.2 });
+    const sharedChuksanCaseEmptyMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, transparent: true, opacity: 0.45, roughness: 0.25 });
+    const sharedCounterDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 });
 
     function makeShopSignTex(title, sub, isSusan, isOccupied) {
       const c = document.createElement("canvas");
@@ -396,19 +409,13 @@
       // 대리석 베이스
       const base = new THREE.Mesh(
         new THREE.BoxGeometry(W, 0.22, D),
-        new THREE.MeshStandardMaterial({ color: isOccupied ? 0xfffbeb : 0xe7e5e4, roughness: 0.45 })
+        isOccupied ? sharedBaseOccMat : sharedBaseEmptyMat
       );
       base.position.y = 0.11;
       g.add(base);
 
-      // 다크 슬레이트 + 우드 포인트 부스 외벽
-      const wallC = isOccupied ? 0x292524 : 0xd6d3d1;
-      const bodyMat = new THREE.MeshStandardMaterial({
-        color: wallC,
-        roughness: 0.5,
-        transparent: !isOccupied,
-        opacity: isOccupied ? 1 : 0.55,
-      });
+      // 다크 슬레이트 부스 외벽
+      const bodyMat = isOccupied ? sharedWallOccMat : sharedWallEmptyMat;
       const backP = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.24), bodyMat);
       backP.position.set(0, H / 2, -D / 2 + 0.12);
       g.add(backP);
@@ -419,31 +426,27 @@
         g.add(sideP);
       });
 
-      // 스트라이프 어닝(차양) 포인트 — 세련된 유러피언 마켓 아케이드 감성
-      if (isOccupied) {
-        const awning = new THREE.Mesh(
-          new THREE.BoxGeometry(W + 0.14, 0.22, 1.05),
-          new THREE.MeshStandardMaterial({ color: isSusan ? 0x0284c7 : 0xb91c1c, roughness: 0.4 })
-        );
-        awning.position.set(0, H - 0.25, D / 2 - 0.3);
-        awning.rotation.x = 0.22;
-        g.add(awning);
-      }
-
-      // LED 규격 상호 간판
-      const signTitle = isOccupied ? `${zoneObj.icon || ""} ${zoneObj.name}` : `입점 대기 · ${slot.slotCode}`;
-      const signSub = isOccupied
-        ? isSusan
-          ? "클릭해서 활어·수산 상품 보기 →"
-          : "클릭해서 한우·한돈 정육 보기 →"
-        : "구글시트 등록 시 자동 점등";
-      const signTex = makeShopSignTex(signTitle, signSub, isSusan, isOccupied);
-      const signPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(W - 0.08, 0.96),
-        new THREE.MeshBasicMaterial({ map: signTex })
+      // 어닝(차양) 포인트
+      const awning = new THREE.Mesh(
+        new THREE.BoxGeometry(W + 0.14, 0.22, 1.05),
+        isSusan ? sharedSusanAwningMat : sharedChuksanAwningMat
       );
-      signPlane.position.set(0, H + 0.42, D / 2 - 0.02);
-      g.add(signPlane);
+      awning.position.set(0, H - 0.25, D / 2 - 0.3);
+      awning.rotation.x = 0.22;
+      g.add(awning);
+
+      // 상호 등록된 점포만 LED 상호 간판 부착 (미등록 부스는 간판 없이 깔끔한 빈 점포로 배치)
+      if (isOccupied) {
+        const signTitle = `${zoneObj.icon || ""} ${zoneObj.name}`;
+        const signSub = isSusan ? "클릭해서 활어·수산 상품 보기 →" : "클릭해서 한우·한돈 정육 보기 →";
+        const signTex = makeShopSignTex(signTitle, signSub, isSusan, true);
+        const signPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(W - 0.08, 0.96),
+          new THREE.MeshBasicMaterial({ map: signTex })
+        );
+        signPlane.position.set(0, H + 0.42, D / 2 - 0.02);
+        g.add(signPlane);
+      }
 
       if (isOccupied) {
         // 실제 점포 전경 사진이 있으면 부스 전면 대형 실사 파사드 패널로 매핑
@@ -586,29 +589,36 @@
         zoneRingMap[zoneObj.id] = ring;
         zonePosMap[zoneObj.id] = { x: slot.x, z: slot.z };
         clickableZones.push(g);
-        obstacleBoxes.push({
-          minX: slot.x - W / 2 - 0.55,
-          maxX: slot.x + W / 2 + 0.55,
-          minZ: slot.z - D / 2 - 0.55,
-          maxZ: slot.z + D / 2 + 0.55,
-        });
+      } else {
+        // 간판 없는 미등록 부스: 수산동(유리 수조) / 축산동(정육 쇼케이스) 기본 설비만 깔끔하게 배치
+        const cBase = new THREE.Mesh(new THREE.BoxGeometry(W - 0.6, 0.6, 1.15), sharedCounterDarkMat);
+        cBase.position.set(0, 0.45, D / 2 - 0.72);
+        g.add(cBase);
+        const cTop = new THREE.Mesh(
+          new THREE.BoxGeometry(W - 0.72, 0.95, 1.0),
+          isSusan ? sharedSusanTankEmptyMat : sharedChuksanCaseEmptyMat
+        );
+        cTop.position.set(0, 1.2, D / 2 - 0.72);
+        g.add(cTop);
       }
 
+      obstacleBoxes.push({
+        minX: slot.x - W / 2 - 0.55,
+        maxX: slot.x + W / 2 + 0.55,
+        minZ: slot.z - D / 2 - 0.55,
+        maxZ: slot.z + D / 2 + 0.55,
+      });
       scene.add(g);
     }
 
-    // 실제 등록된 입점 상점만 배치 (미입점 빈 칸/임시 상호 생성 안 함)
-    susanZones.forEach((z, i) => {
-      if (susanSlots[i]) buildBoutiqueShop(susanSlots[i], z);
-    });
-    chuksanZones.forEach((z, i) => {
-      if (chuksanSlots[i]) buildBoutiqueShop(chuksanSlots[i], z);
-    });
+    // 인어교주해적단 가락 수산 등록 수(37개)만큼 수산동 37칸 + 축산동 37칸 동일 배치 (미등록 부스는 간판 없음)
+    susanSlots.forEach((slot, i) => buildBoutiqueShop(slot, susanZones[i] || null));
+    chuksanSlots.forEach((slot, i) => buildBoutiqueShop(slot, chuksanZones[i] || null));
 
     // ===== 6. 후방 중앙 3층 차림식당가 라운지 (에스컬레이터 오브젝트 제거) =====
     if (charimZone) {
       const cg = new THREE.Group();
-      cg.position.set(0, 0, -27.5);
+      cg.position.set(0, 0, -47.5);
       const desk = new THREE.Mesh(
         new THREE.BoxGeometry(8.6, 1.25, 2.4),
         new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.4 })
@@ -631,9 +641,9 @@
       cg.traverse((o) => {
         o.userData = { zoneId: charimZone.id };
       });
-      zonePosMap[charimZone.id] = { x: 0, z: -27.5 };
+      zonePosMap[charimZone.id] = { x: 0, z: -47.5 };
       clickableZones.push(cg);
-      obstacleBoxes.push({ minX: -4.8, maxX: 4.8, minZ: -29.2, maxZ: -25.8 });
+      obstacleBoxes.push({ minX: -4.8, maxX: 4.8, minZ: -49.2, maxZ: -45.8 });
       scene.add(cg);
     }
 
@@ -663,15 +673,15 @@
     }
 
     const player = makeVisitorAvatar(0x0284c7, "나 · 방문객");
-    player.position.set(0, 0, 21.0);
+    player.position.set(0, 0, 42.0);
     scene.add(player);
 
     // NPC는 벽·점포를 절대 통과하지 않도록 중앙 복도 및 점포 앞 가로 복도 레인으로만 이동
     const npcRoutes = [
-      { col: 0x0ea5e9, axis: "z", fixed: -3.0, min: -21.0, max: 21.0, pos: -6.0, dir: 1, speed: 1.0 },
-      { col: 0xe11d48, axis: "z", fixed: 3.0, min: -21.0, max: 21.0, pos: 8.0, dir: -1, speed: 0.95 },
-      { col: 0x10b981, axis: "x", fixed: 20.5, min: -38.0, max: -6.0, pos: -22.0, dir: 1, speed: 1.05 },
-      { col: 0xf59e0b, axis: "x", fixed: 20.5, min: 6.0, max: 38.0, pos: 22.0, dir: -1, speed: 1.05 },
+      { col: 0x0ea5e9, axis: "z", fixed: -3.2, min: -40.0, max: 40.0, pos: 12.0, dir: 1, speed: 1.1 },
+      { col: 0xe11d48, axis: "z", fixed: 3.2, min: -40.0, max: 40.0, pos: 24.0, dir: -1, speed: 1.05 },
+      { col: 0x10b981, axis: "x", fixed: 42.5, min: -60.0, max: -7.0, pos: -34.0, dir: 1, speed: 1.15 },
+      { col: 0xf59e0b, axis: "x", fixed: 42.5, min: 7.0, max: 60.0, pos: 34.0, dir: -1, speed: 1.15 },
     ];
     const npcs = npcRoutes.map((r) => {
       const m = makeVisitorAvatar(r.col, "");
@@ -687,10 +697,10 @@
     // ===== 8. 카메라 컨트롤 =====
     let isOverview = true;
     let camYaw = 0;
-    let camPitch = 0.62;
-    let camDist = 52;
-    let targetFocus = new THREE.Vector3(0, 1.0, 0);
-    let currentFocus = new THREE.Vector3(0, 1.0, 0);
+    let camPitch = 0.64;
+    let camDist = 88;
+    let targetFocus = new THREE.Vector3(0, 1.0, 4.0);
+    let currentFocus = new THREE.Vector3(0, 1.0, 4.0);
     let playerTarget = null;
     let dragging = false;
     let dragMoved = false;
@@ -741,8 +751,8 @@
       const fHits = raycaster.intersectObject(floorMesh);
       if (fHits.length) {
         const pt = fHits[0].point;
-        const tx = Math.max(-48, Math.min(48, pt.x));
-        const tz = Math.max(-30, Math.min(24.5, pt.z));
+        const tx = Math.max(-72, Math.min(72, pt.x));
+        const tz = Math.max(-50, Math.min(45.5, pt.z));
         if (!isBlockedPoint(tx, tz)) {
           playerTarget = new THREE.Vector3(tx, 0, tz);
           requestWake();
@@ -752,7 +762,7 @@
 
     function onWheel(e) {
       e.preventDefault();
-      camDist = Math.max(12, Math.min(84, camDist + e.deltaY * 0.035));
+      camDist = Math.max(12, Math.min(140, camDist + e.deltaY * 0.045));
       requestWake();
     }
 
@@ -775,9 +785,9 @@
 
     function enterOverview() {
       isOverview = true;
-      targetFocus.set(0, 1.0, 0);
-      camDist = 52;
-      camPitch = 0.62;
+      targetFocus.set(0, 1.0, 4.0);
+      camDist = 88;
+      camPitch = 0.64;
       camYaw = 0;
       requestWake();
     }
@@ -785,15 +795,15 @@
     function focusWing(wing) {
       isOverview = false;
       if (wing === "susan") {
-        targetFocus.set(-24.5, 1.0, 2.0);
-        camDist = 36;
-        camPitch = 0.58;
-        camYaw = 0.06;
+        targetFocus.set(-38.0, 1.0, 26.0);
+        camDist = 42;
+        camPitch = 0.56;
+        camYaw = 0.05;
       } else if (wing === "chuksan") {
-        targetFocus.set(24.5, 1.0, 2.0);
-        camDist = 36;
-        camPitch = 0.58;
-        camYaw = -0.06;
+        targetFocus.set(38.0, 1.0, 26.0);
+        camDist = 42;
+        camPitch = 0.56;
+        camYaw = -0.05;
       } else {
         enterOverview();
         return;
@@ -809,7 +819,7 @@
     }
 
     function zoomBy(delta) {
-      camDist = Math.max(12, Math.min(84, camDist + delta));
+      camDist = Math.max(12, Math.min(140, camDist + delta));
       requestWake();
     }
 
