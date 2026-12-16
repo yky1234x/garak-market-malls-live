@@ -1430,14 +1430,19 @@
     function focusWing(wing) {
       isOverview = false;
       isWalkMode = false;
+      playerPath = [];
+      playerTarget = null;
+      destMarker.visible = false;
       if (wing === "susan") {
+        player.position.set(-32.5, 0, 42.0);
         targetFocus.set(-38.0, 1.0, 26.0);
-        camDist = 42;
+        camDist = 40;
         camPitch = 0.56;
         camYaw = 0.05;
       } else if (wing === "chuksan") {
+        player.position.set(32.5, 0, 42.0);
         targetFocus.set(38.0, 1.0, 26.0);
-        camDist = 42;
+        camDist = 40;
         camPitch = 0.56;
         camYaw = -0.05;
       } else {
@@ -1649,9 +1654,10 @@
           const pulse = 1 + Math.sin(t * 6.0) * 0.14;
           destMarker.scale.set(pulse, pulse, 1);
         }
-        if (isWalkMode) {
-          targetFocus.set(player.position.x, 1.2, player.position.z);
-        }
+        // 커서를 찍어 이동할 때 카메라도 캐릭터와 함께 부드럽게 동행 (내가 직접 걸어가는 느낌)
+        targetFocus.x += (player.position.x - targetFocus.x) * (isWalkMode ? 0.35 : 0.14);
+        targetFocus.y += (1.2 - targetFocus.y) * 0.14;
+        targetFocus.z += (player.position.z - targetFocus.z) * (isWalkMode ? 0.35 : 0.14);
       }
 
       currentFocus.lerp(targetFocus, 0.28);
