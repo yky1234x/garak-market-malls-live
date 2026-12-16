@@ -114,33 +114,79 @@
         }
       };
 
+      const normTxt = (s) => (s || "").toLowerCase().replace(/[\s·\-()\[\],./]+/g, "");
+      let finderTab = "all";
+
       const renderFinderList = (q) => {
         const zones = (window.MALL_CONFIG && window.MALL_CONFIG.zones) || [];
-        const kw = (q || "").trim().toLowerCase();
-        const hits = zones.filter((z) => {
-          if (!kw) return true;
-          const hay = `${z.name || ""} ${z.shortName || ""} ${z.shopNo || ""} ${z.desc || ""}`.toLowerCase();
-          return hay.includes(kw);
+        const rawKw = (q || "").trim().toLowerCase();
+        const kwNorm = normTxt(rawKw);
+        const tokens = rawKw.split(/\s+/).map(normTxt).filter(Boolean);
+        const susanCnt = zones.filter((z) => z.mallType === "susan").length;
+        const chuksanCnt = zones.filter((z) => z.mallType === "chuksan").length;
+
+        const filtered = zones.filter((z) => {
+          if (!kwNorm && finderTab !== "all" && z.mallType !== finderTab) return false;
+          if (!kwNorm) return true;
+          const hay = normTxt(`${z.name || ""} ${z.shortName || ""} ${z.shopNo || ""} ${z.desc || ""} ${z.mallType === "chuksan" ? "축산 한우 한돈 고기 정육" : z.mallType === "susan" ? "수산 회 방어 대게" : "차림 식당 3층"}`);
+          return hay.includes(kwNorm) || tokens.every((t) => hay.includes(t));
         });
-        if (!hits.length) {
-          fDrop.innerHTML = `<div style="padding:10px;text-align:center;font-size:12px;color:#94a3b8;">일치하는 점포가 없습니다.</div>`;
+
+        const shown = kwNorm ? filtered.slice(0, 6) : filtered;
+        const tabBar = !kwNorm
+          ? `<div style="display:flex;gap:4px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(148,163,184,0.2);">` +
+            [
+              { id: "all", label: `전체 (${zones.length})` },
+              { id: "susan", label: `🐟 수산 (${susanCnt})` },
+              { id: "chuksan", label: `🥩 축산 (${chuksanCnt})` },
+            ]
+              .map(
+                (t) =>
+                  `<button type="button" data-ftab="${t.id}" style="flex:1;padding:5px 6px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid ${
+                    finderTab === t.id ? "#f5b95b" : "rgba(148,163,184,0.25)"
+                  };background:${finderTab === t.id ? "#f5b95b" : "rgba(255,255,255,0.06)"};color:${
+                    finderTab === t.id ? "#191600" : "#e2e8f0"
+                  };">${t.label}</button>`
+              )
+              .join("") +
+            `</div>`
+          : "";
+
+        if (!shown.length) {
+          fDrop.innerHTML =
+            tabBar +
+            `<div style="padding:10px;text-align:center;font-size:12px;color:#94a3b8;">일치하는 점포가 없습니다. (예: 온달, 용기, 다해, 남성)</div>`;
         } else {
-          fDrop.innerHTML = hits
-            .map(
-              (z) =>
-                `<button type="button" data-fz="${z.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;` +
-                `gap:8px;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:#f8fafc;cursor:pointer;text-align:left;font-size:12.5px;">` +
-                `<span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${z.icon || "🏪"} ${z.name}</span>` +
-                `<span style="font-size:11px;color:#7dd3fc;flex-shrink:0;">${z.mallType === "chuksan" ? "축산동" : z.mallType === "charim" ? "3층" : "수산동"} →</span>` +
-                `</button>`
-            )
-            .join("");
+          fDrop.innerHTML =
+            tabBar +
+            `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:152px;overflow-y:auto;">` +
+            shown
+              .map(
+                (z) =>
+                  `<button type="button" data-fz="${z.id}" style="display:flex;align-items:center;justify-content:space-between;` +
+                  `gap:4px;padding:7px 8px;border:1px solid rgba(148,163,184,0.2);border-radius:9px;background:rgba(255,255,255,0.04);color:#f8fafc;cursor:pointer;text-align:left;font-size:12px;">` +
+                  `<span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${z.icon || "🏪"} ${z.shortName || z.name}</span>` +
+                  `<span style="font-size:10.5px;color:#93c5fd;flex-shrink:0;">${z.shopNo || ""}</span>` +
+                  `</button>`
+              )
+              .join("") +
+            `</div>` +
+            (kwNorm && filtered.length > 6
+              ? `<div style="margin-top:4px;text-align:center;font-size:11px;color:#94a3b8;">외 ${filtered.length - 6}곳 더 있음 · 더 정확히 입력해 보세요</div>`
+              : "");
           fDrop.querySelectorAll("[data-fz]").forEach((btn) => {
-            btn.addEventListener("mouseenter", () => (btn.style.background = "rgba(56,189,248,0.16)"));
-            btn.addEventListener("mouseleave", () => (btn.style.background = "transparent"));
+            btn.addEventListener("mouseenter", () => (btn.style.background = "rgba(56,189,248,0.22)"));
+            btn.addEventListener("mouseleave", () => (btn.style.background = "rgba(255,255,255,0.04)"));
             btn.addEventListener("click", () => jumpToZone(btn.dataset.fz));
           });
         }
+        fDrop.querySelectorAll("[data-ftab]").forEach((tb) => {
+          tb.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            finderTab = tb.dataset.ftab;
+            renderFinderList(fInput.value);
+          });
+        });
         fDrop.style.display = "block";
       };
 
