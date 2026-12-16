@@ -30,7 +30,10 @@
       "shopPhoto": "images/shops/shop_ondal_shop.jpg",
       "ownerPhoto": "images/shops/shop_ondal_owner.jpg",
       "count": 33,
-      "newCount": 1
+      "newCount": 1,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_cheonghae",
@@ -43,7 +46,10 @@
       "shopPhoto": "images/shops/shop_cheonghae_shop.jpg",
       "ownerPhoto": "images/shops/shop_cheonghae_owner.jpg",
       "count": 33,
-      "newCount": 4
+      "newCount": 4,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_hyeongje",
@@ -56,7 +62,10 @@
       "shopPhoto": "images/shops/shop_hyeongje_shop.jpg",
       "ownerPhoto": "images/shops/shop_hyeongje_owner.jpg",
       "count": 19,
-      "newCount": 3
+      "newCount": 3,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_yonggi",
@@ -69,7 +78,10 @@
       "shopPhoto": "images/shops/shop_yonggi_shop.jpg",
       "ownerPhoto": "images/shops/shop_yonggi_owner.png",
       "count": 27,
-      "newCount": 5
+      "newCount": 5,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_singsing",
@@ -82,7 +94,10 @@
       "shopPhoto": "images/shops/shop_singsing_shop.jpg",
       "ownerPhoto": "images/shops/shop_singsing_owner.jpg",
       "count": 33,
-      "newCount": 3
+      "newCount": 3,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_myungga",
@@ -95,7 +110,10 @@
       "shopPhoto": "images/shops/shop_myungga_shop.jpg",
       "ownerPhoto": "images/shops/shop_myungga_owner.jpg",
       "count": 72,
-      "newCount": 3
+      "newCount": 3,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_dahae",
@@ -108,7 +126,10 @@
       "shopPhoto": "images/shops/shop_dahae_shop.jpg",
       "ownerPhoto": "images/shops/shop_dahae_owner.jpg",
       "count": 21,
-      "newCount": 4
+      "newCount": 4,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_yeongheung",
@@ -121,7 +142,10 @@
       "shopPhoto": "images/shops/shop_yeongheung_shop.jpg",
       "ownerPhoto": "images/shops/shop_yeongheung_owner.png",
       "count": 41,
-      "newCount": 3
+      "newCount": 3,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_gwangyang",
@@ -134,7 +158,10 @@
       "shopPhoto": "images/shops/shop_gwangyang_shop.jpg",
       "ownerPhoto": "images/shops/shop_gwangyang_owner.jpg",
       "count": 21,
-      "newCount": 4
+      "newCount": 4,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_badanara",
@@ -147,7 +174,10 @@
       "shopPhoto": "images/shops/shop_badanara_shop.jpg",
       "ownerPhoto": "images/shops/shop_badanara_owner.jpg",
       "count": 65,
-      "newCount": 3
+      "newCount": 3,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_olle",
@@ -160,7 +190,10 @@
       "shopPhoto": "images/shops/shop_olle_shop.jpg",
       "ownerPhoto": "images/shops/shop_olle_owner.jpg",
       "count": 25,
-      "newCount": 7
+      "newCount": 7,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_gyeonggi",
@@ -173,7 +206,10 @@
       "shopPhoto": "images/shops/shop_gyeonggi_shop.jpg",
       "ownerPhoto": "images/shops/shop_gyeonggi_owner.jpg",
       "count": 9,
-      "newCount": 9
+      "newCount": 9,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_milal",
@@ -186,7 +222,10 @@
       "shopPhoto": "images/shops/shop_milal_shop.jpg",
       "ownerPhoto": "images/shops/shop_milal_owner.jpg",
       "count": 15,
-      "newCount": 10
+      "newCount": 10,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_namseong",
@@ -199,7 +238,10 @@
       "shopPhoto": "",
       "ownerPhoto": "",
       "count": 2,
-      "newCount": 0
+      "newCount": 0,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "shop_yangji",
@@ -212,7 +254,10 @@
       "shopPhoto": "",
       "ownerPhoto": "",
       "count": 2,
-      "newCount": 0
+      "newCount": 0,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     },
     {
       "id": "charim_hall",
@@ -225,7 +270,10 @@
       "shopPhoto": "",
       "ownerPhoto": "",
       "count": 0,
-      "newCount": 0
+      "newCount": 0,
+      "paymentProvider": "payssam",
+      "paymentUrl": "",
+      "paymentStatus": "pending"
     }
   ],
   "products": [

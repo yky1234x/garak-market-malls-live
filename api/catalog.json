@@ -38,6 +38,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 A15·A23호 · 대방어·설숭어·모둠회·능성어 · 평점 5.0(2,649)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_ondal",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 33,
       "products": [
         {
@@ -858,6 +861,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 B12호 · 청해스페셜·돼지방어·순살중량제 · 평점 4.9(2,001)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_cheonghae",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 33,
       "products": [
         {
@@ -1558,6 +1564,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 A28호 · 가락시장 모둠회 원조·특대방어·오마카세 · 평점 4.9(68)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_hyeongje",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 19,
       "products": [
         {
@@ -1974,6 +1983,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 C28호 · 대방어·오마카세회·오마카세 초밥 · 평점 4.9(495)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_yonggi",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 27,
       "products": [
         {
@@ -2530,6 +2542,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 B13호 · 특대방어·모둠회·러시아 대게/킹크랩 · 평점 4.9(2,763)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_singsing",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 33,
       "products": [
         {
@@ -3198,6 +3213,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 C15호 · 지구방어·생참치·대게/킹크랩 · 평점 4.9(1,065)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_myungga",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 72,
       "products": [
         {
@@ -4534,6 +4552,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 78·79호 · 다해스페셜·특대방어·대게한상 · 평점 4.9(251)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_dahae",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 21,
       "products": [
         {
@@ -5070,6 +5091,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 C22호 · 돼지방어·방광참회·과메기 · 평점 4.9(648)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_yeongheung",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 41,
       "products": [
         {
@@ -6006,6 +6030,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 54·55호 · 대방참치회·참치스페셜·겨울계절회 · 평점 4.9(792)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_gwangyang",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 21,
       "products": [
         {
@@ -6450,6 +6477,9 @@
       "wing": "susan",
       "description": "가락몰 1층 수산동 C27호 · 우와지마 돼지방어·대게 · 24시간 영업 · 평점 4.9(2,800)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_badanara",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 65,
       "products": [
         {
@@ -7726,6 +7756,9 @@
       "wing": "chuksan",
       "description": "가락몰 1층 축산동 A23호 · 친환경 무항생제 한우 1++(9)·보성녹돈 · 평점 5.0",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_olle",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 25,
       "products": [
         {
@@ -8070,6 +8103,9 @@
       "wing": "chuksan",
       "description": "가락몰 1층 축산동 B59호 · 1++(9) 한우 선물세트·구이류 전문 · 방문 5.0(348)",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_gyeonggi",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 9,
       "products": [
         {
@@ -8262,6 +8298,9 @@
       "wing": "chuksan",
       "description": "가락몰 1층 축산동 C71호 · 한우 1++ 등심·채끝·안심·한돈 삼겹·목살 오늘시세",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_milal",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 15,
       "products": [
         {
@@ -8510,6 +8549,9 @@
       "wing": "chuksan",
       "description": "축산동 A15호 · 1++ 한우 생등심·특수부위",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_namseong",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 2,
       "products": [
         {
@@ -8586,6 +8628,9 @@
       "wing": "chuksan",
       "description": "축산동 A30호 · 1++ 한우·정육 전문",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=shop_yangji",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 2,
       "products": [
         {
@@ -8642,6 +8687,9 @@
       "wing": "charim",
       "description": "1층 점포 수령 후 3층 차림식당에서 바로 식사!",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=charim_hall",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
       "product_count": 0,
       "products": []
     }

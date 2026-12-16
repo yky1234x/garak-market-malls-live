@@ -371,6 +371,115 @@
           if (descEl) descEl.textContent = picked.desc;
         });
       });
+
+      // 4-B. 점포별 직접 결제 슬롯 (#shopDirectPayBox — 결제선생·결제링크·스마트스토어 직결제 뼈대)
+      if (!document.getElementById("shopDirectPayBox")) {
+        const payBox = document.createElement("div");
+        payBox.id = "shopDirectPayBox";
+        payBox.style.cssText =
+          "margin:0 0 12px;padding:11px 12px;border-radius:12px;" +
+          "background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(30,41,59,0.88));" +
+          "border:1px solid rgba(56,189,248,0.45);";
+        fBox.insertAdjacentElement("afterend", payBox);
+
+        const providerLabel = (p) =>
+          p === "payssam"
+            ? "결제선생"
+            : p === "smartstore"
+            ? "스마트스토어"
+            : p === "toss_link"
+            ? "토스 결제링크"
+            : "직접 결제";
+
+        const renderDirectPayPanel = () => {
+          let cartItems = [];
+          try {
+            cartItems = JSON.parse(localStorage.getItem("garak_cart_v1") || "[]");
+          } catch {}
+          if (!Array.isArray(cartItems) || !cartItems.length) {
+            payBox.style.display = "none";
+            return;
+          }
+          payBox.style.display = "block";
+          const allProds = (window.GARAK_DATA && window.GARAK_DATA.products) || [];
+          const allZones =
+            (window.GARAK_DATA && window.GARAK_DATA.zones) ||
+            (window.MALL_CONFIG && window.MALL_CONFIG.zones) ||
+            [];
+
+          const groups = new Map();
+          cartItems.forEach((ci) => {
+            const prod = allProds.find((x) => x.id === ci.pid || x.name === ci.name);
+            const zid = (prod && prod.zone) || "etc";
+            const z = allZones.find((zz) => zz.id === zid) || {
+              id: zid,
+              name: "가락몰 1F 입점점포",
+              shortName: "가락몰 점포",
+              paymentProvider: "payssam",
+              paymentUrl: "",
+            };
+            if (!groups.has(z.id)) {
+              groups.set(z.id, { zone: z, items: [], sum: 0 });
+            }
+            const g = groups.get(z.id);
+            g.items.push(ci);
+            g.sum += Number(ci.totalPrice || ci.price || 0);
+          });
+
+          const rowsHtml = Array.from(groups.values())
+            .map(({ zone, items, sum }) => {
+              const sName = zone.shortName || zone.name;
+              const pName = providerLabel(zone.paymentProvider || "payssam");
+              const hasUrl = Boolean(zone.paymentUrl && String(zone.paymentUrl).trim());
+              const sumTxt = `${sum.toLocaleString("ko-KR")}원`;
+              const btnHtml = hasUrl
+                ? `<a href="${zone.paymentUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:9px;background:linear-gradient(135deg,#f5b95b,#d97706);color:#191600;font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap;">💳 ${sName} 바로 결제하기 →</a>`
+                : `<button type="button" data-pay-wait="${sName}" data-pay-sum="${sumTxt}" data-pay-prov="${pName}" style="padding:8px 11px;border-radius:9px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">💳 ${sName} 바로 결제 (${pName} 준비)</button>`;
+              return (
+                `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;` +
+                `padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.22);margin-top:6px;">` +
+                `<div style="min-width:0;">` +
+                `<div style="font-size:12.5px;font-weight:800;color:#f8fafc;">${zone.icon || "🏪"} ${zone.name} <span style="color:#fde68a;">(${sumTxt})</span></div>` +
+                `<div style="font-size:11px;color:#94a3b8;">담은 상품 ${items.length}건 · 결제 수단: ${pName} ${hasUrl ? "연결됨" : "링크 연결 슬롯"}</div>` +
+                `</div>` +
+                btnHtml +
+                `</div>`
+              );
+            })
+            .join("");
+
+          payBox.innerHTML =
+            `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">` +
+            `<span style="font-size:12.5px;font-weight:900;color:#bae6fd;">💳 점포별 직접 결제 (결제선생 · 상점 직결제 슬롯)</span>` +
+            `<span style="font-size:10.5px;color:#94a3b8;">대금은 100% 해당 점포로 직접 결제</span>` +
+            `</div>` +
+            rowsHtml;
+
+          payBox.querySelectorAll("[data-pay-wait]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const sName = btn.dataset.payWait;
+              const sumTxt = btn.dataset.paySum;
+              const prov = btn.dataset.payProv;
+              alert(
+                `[${sName}] 직접 결제 슬롯 (${prov})\n\n` +
+                  `• 결제 예정 금액: ${sumTxt}\n` +
+                  `• 상태: 해당 점포의 ${prov} 결제링크(paymentUrl) 등록 시 이 버튼을 누르면 바로 카드·간편결제 창으로 연결됩니다.\n` +
+                  `• 현재는 아래 주문서 접수 버튼으로 바로 주문하실 수 있습니다.`
+              );
+            });
+          });
+        };
+
+        const cartListEl = document.getElementById("cartList");
+        if (cartListEl) {
+          new MutationObserver(renderDirectPayPanel).observe(cartListEl, { childList: true, subtree: true });
+        }
+        const cartModalEl = document.getElementById("cartModal");
+        if (cartModalEl) {
+          new MutationObserver(renderDirectPayPanel).observe(cartModalEl, { attributes: true, attributeFilter: ["class"] });
+        }
+        renderDirectPayPanel();
+      }
     }
 
     // 5. AEO·GEO AI 에이전트 점포 직행 딥링크 (?shop=susan_dahae 또는 ?shop=다해수산, ?wing=susan|chuksan)
