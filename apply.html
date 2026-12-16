@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>가락몰 1F 수산·축산 3D 통합몰 · 3분 무인 입점 신청 & 전자계약</title>
+<meta property="og:title" content="가락몰 1F 3D 통합몰 · 3분 무료 입점 신청서" />
+<meta property="og:description" content="앱 설치 없이 폰에서 3분 만에 신청서·전자계약·매장사진 제출! 완성 후 3D 내 매장 컨펌 링크까지 자동 발송됩니다." />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #070d19;
+    color: #f8fafc;
+    line-height: 1.5;
+    padding: 14px 12px 60px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #451a03 100%);
+    border: 1.5px solid rgba(245, 185, 91, 0.65);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.5);
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(245, 185, 91, 0.22);
+    border: 1px solid #f5b95b;
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .hero h1 { font-size: 20px; font-weight: 900; letter-spacing: -0.3px; margin-bottom: 6px; word-break: keep-all; }
+  .hero p { font-size: 12.5px; color: #cbd5e1; word-break: keep-all; }
+  .hero-links { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .hero-links a {
+    font-size: 12px; font-weight: 800; color: #fde68a; text-decoration: none;
+    padding: 6px 11px; border-radius: 9px; background: rgba(15,23,42,0.75);
+    border: 1px solid rgba(245,185,91,0.45);
+  }
+
+  .card {
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .step-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid rgba(245, 185, 91, 0.25);
+  }
+  .step-num {
+    background: #f5b95b; color: #191600; font-size: 11px; font-weight: 900;
+    padding: 3px 8px; border-radius: 999px; flex-shrink: 0;
+  }
+  .step-title { font-size: 15px; font-weight: 900; color: #fde68a; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 11px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 12.5px; font-weight: 800; color: #e2e8f0; margin-bottom: 5px; }
+  label .req { color: #f87171; margin-left: 2px; }
+  input[type="text"], input[type="tel"], input[type="url"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.38);
+    background: #0b1120;
+    color: #f8fafc;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #f5b95b; box-shadow: 0 0 0 2px rgba(245,185,91,0.2); }
+  textarea { min-height: 82px; resize: vertical; }
+  .hint { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
+
+  .upload-box {
+    border: 1.5px dashed rgba(245, 185, 91, 0.5);
+    border-radius: 12px;
+    padding: 12px;
+    background: rgba(11, 17, 32, 0.7);
+    margin-bottom: 10px;
+  }
+  .upload-box input[type="file"] { width: 100%; font-size: 12.5px; color: #cbd5e1; margin-top: 4px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .thumbs img {
+    width: 68px; height: 68px; object-fit: cover; border-radius: 8px;
+    border: 1.5px solid rgba(245,185,91,0.6); background: #000;
+  }
+
+  .contract-box {
+    background: #0b1120;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 12.2px;
+    color: #cbd5e1;
+    max-height: 210px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  .contract-box h4 { color: #fde68a; font-size: 13px; margin-bottom: 6px; }
+  .contract-box ol { padding-left: 18px; }
+  .contract-box li { margin-bottom: 6px; word-break: keep-all; }
+
+  .chk-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    background: rgba(245, 185, 91, 0.08);
+    border: 1px solid rgba(245, 185, 91, 0.35);
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; cursor: pointer;
+  }
+  .chk-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: #f5b95b; flex-shrink: 0; }
+  .chk-row span { font-size: 12.5px; font-weight: 700; color: #f8fafc; }
+
+  .sig-wrap {
+    background: #ffffff;
+    border: 2px solid #f5b95b;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    touch-action: none;
+  }
+  #sigCanvas { width: 100%; height: 150px; display: block; cursor: crosshair; }
+  .sig-placeholder {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #94a3b8; font-size: 13px; font-weight: 700; pointer-events: none;
+  }
+  .sig-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .btn-sub {
+    padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.45);
+    background: #1e293b; color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #f5b95b, #d97706);
+    color: #191600;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(245, 185, 91, 0.32);
+  }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .result-card {
+    display: none;
+    background: linear-gradient(145deg, #064e3b, #0f172a);
+    border: 1.5px solid #34d399;
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 14px;
+  }
+  .result-card.is-show { display: block; }
+  .result-card h3 { color: #6ee7b7; font-size: 17px; margin-bottom: 8px; }
+  .result-pre {
+    background: rgba(2, 6, 23, 0.75);
+    border: 1px solid rgba(148,163,184,0.3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 10px 0;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-act {
+    flex: 1; min-width: 140px; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid #f5b95b; background: #1e293b; color: #fde68a;
+    font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; text-decoration: none;
+  }
+  .btn-act.gold { background: #f5b95b; color: #191600; }
+
+  /* 사장님 컨펌 모드 */
+  .confirm-banner {
+    background: linear-gradient(135deg, #1e3a8a, #0f172a);
+    border: 1.5px solid #60a5fa;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">가락몰 1F 수산·축산 3D 통합몰 · 무인 입점 자동화</span>
+    <h1 id="heroTitle">📱 3분 무료 입점 신청 &amp; 간편 전자계약</h1>
+    <p id="heroSub">일일이 만나실 필요 없이 폰에서 사진·요청사항·서명만 보내주시면, 3D 매장 완성 후 <strong>사장님 전용 컨펌 링크</strong>를 바로 보내드립니다.</p>
+    <div class="hero-links">
+      <a href="./index.html" target="_blank">🗺️ 3D 통합몰 미리보기</a>
+      <a href="./proposal.html" target="_blank">📄 무료 입점 제안서 보기</a>
+    </div>
+  </div>
+
+  <!-- 사장님 컨펌 전용 섹션 (?mode=confirm) -->
+  <div id="confirmModeBox" style="display:none;">
+    <div class="confirm-banner">
+      <div class="badge" style="border-color:#60a5fa;color:#bfdbfe;background:rgba(59,130,246,0.2);">사장님 최종 컨펌</div>
+      <h2 id="cfShopTitle" style="font-size:19px;margin-bottom:6px;">내 3D 매장 확인 및 오픈 승인</h2>
+      <p style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">아래 버튼으로 완성된 3D 매장을 직접 확인하신 뒤, 문제가 없으면 <strong>[정식 오픈 컨펌]</strong>을 눌러 주세요.</p>
+      <a id="cfPreviewLink" href="./index.html" target="_blank" class="btn-act gold" style="display:block;margin-bottom:12px;">🏪 완성된 내 3D 매장 바로 열기 →</a>
+      <div class="field">
+        <label for="cfNote">수정 요청 사항 (없으면 비워두세요)</label>
+        <textarea id="cfNote" placeholder="예: 대방어 가격을 85,000원으로 바꿔주세요 / 매장 사진 1장 추가하고 싶습니다"></textarea>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-act gold" id="btnConfirmApprove">✅ 이상 없음 · 정식 오픈 컨펌</button>
+        <button type="button" class="btn-act" id="btnConfirmRevise">✏️ 수정 요청 보내기</button>
+      </div>
+      <div id="cfResult" style="margin-top:12px;font-size:13px;color:#6ee7b7;font-weight:800;"></div>
+    </div>
+  </div>
+
+  <!-- 입점 신청 폼 -->
+  <form id="applyForm">
+    <div class="card">
+      <div class="step-head">
+        <span class="step-num">STEP 1</span>
+        <span class="step-title">점포 기본 정보</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="shopName">점포명<span class="req">*</span></label>
+          <input type="text" id="shopName" required placeholder="예: 다해수산 / 한우명가" />
+        </div>
+        <div class="field">
+          <label for="wing">구역 구분<span class="req">*</span></label>
+          <select id="wing" required>
+            <option value="susan">🐟 가락몰 1층 수산동</option>
+            <option value="chuksan">🥩 가락몰 1층 축산동</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="boothNo">점포 호수<span class="req">*</span></label>
+          <input type="text" id="boothNo" required placeholder="예: 수산 B-12호" />
+        </div>
+        <div class="field">
+          <label for="ownerName">대표자(사장님) 성함<span class="req">*</span></label>
+          <input type="text" id="ownerName" required placeholder="예: 홍길동" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="phone">연락처 (카톡/문자 수신 번호)<span class="req">*</span></label>
+          <input type="tel" id="phone" required placeholder="예: 010-1234-5678" />
+        </div>
+        <div class="field">
+          <label for="payInfo">결제선생 ID 또는 정산 계좌 (선택)</label>
+          <input type="text" id="payInfo" placeholder="예: 결제선생 사용중 / 국민 123-..." />
+        </div>
+      </div>
+      <div class="field">
+        <label for="mainMenus">대표 상품 &amp; 가격 (간단히 적어주셔도 됩니다)</label>
+        <textarea id="mainMenus" placeholder="예: 대방어 모둠회 소 65,000 / 중 85,000 / 대 110,000&#10;킹크랩·대게 시세 판매, 3층 차림식당 연계 가능"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <span class="step-num">STEP 2</span>
+        <span class="step-title">매장 · 사장님 · 상품 사진 첨부</span>
+      </div>
+      <div class="upload-box">
+        <label for="photoStore">🏪 매장 전경 사진 (1장)</label>
+        <input type="file" id="photoStore" accept="image/*" />
+        <div class="thumbs" id="thumbStore"></div>
+      </div>
+      <div class="upload-box">
+        <label for="photoOwner">👨‍🍳 사장님 / 대표 사진 (1장 · 선택)</label>
+        <input type="file" id="photoOwner" accept="image/*" />
+        <div class="thumbs" id="thumbOwner"></div>
+      </div>
+      <div class="upload-box">
+        <label for="photoProducts">🐟 대표 상품 · 메뉴판 사진 (최대 10장 · 여러 장 동시 선택 가능)</label>
+        <input type="file" id="photoProducts" accept="image/*" multiple />
+        <div class="thumbs" id="thumbProducts"></div>
+        <div class="hint">※ 업로드하신 사진은 모바일에 맞게 자동 최적화되어 전송됩니다.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <span class="step-num">STEP 3</span>
+        <span class="step-title">간편 전자입점계약서 &amp; 손가락 서명</span>
+      </div>
+      <div class="contract-box">
+        <h4>[가락몰 1F 수산·축산 3D 통합몰 입점 약정서]</h4>
+        <ol>
+          <li><strong>기본 무료 입점:</strong> 본 통합몰의 기본 3D 매장 입점, 메뉴 등록, 3D 상품 회전 보기, 유박사 AI 음성 홍보는 <strong>초기 입점비 0원(무료)</strong>으로 제공됩니다.</li>
+          <li><strong>판매 수수료 정산:</strong> 본 플랫폼을 통해 성사된 주문 건에 한하여 합의된 판매 수수료(기본 5%, 별도 협의 시 우선)를 매월 말 집계하여 정산합니다.</li>
+          <li><strong>VIP 1열 고정석 및 유료 옵션:</strong> 출입구 최상단 VIP 1열 고정석은 매월 경매(입찰) 방식으로 배정되며, 추가 홍보영상 제작(기본 2편 무료 이후) 등은 사장님 별도 요청 시에만 비용이 발생합니다.</li>
+          <li><strong>사진·콘텐츠 활용 및 저작권:</strong> 사장님이 본 신청서로 제출한 매장·상품 사진 및 정보는 가락몰 1F 3D 통합몰, AI 검색(AEO/GEO), 홍보 페이지에 노출되며, 저작권 분쟁이 없는 본인 촬영·보유 이미지임을 확인합니다.</li>
+          <li><strong>컨펌 후 오픈:</strong> 등록 완료 후 발송되는 테스트 링크를 사장님이 직접 확인·컨펌하신 뒤 정식 노출됩니다.</li>
+        </ol>
+      </div>
+
+      <label class="chk-row">
+        <input type="checkbox" id="agreeContract" required />
+        <span>위 전자입점계약서 내용(무료 입점·수수료 정산·사진 활용)을 확인하였으며 이에 동의합니다. (필수)</span>
+      </label>
+
+      <label style="margin-bottom:6px;">✍️ 대표자 전자서명 (손가락 또는 마우스로 서명해 주세요)<span class="req">*</span></label>
+      <div class="sig-wrap">
+        <canvas id="sigCanvas" width="580" height="150"></canvas>
+        <div class="sig-placeholder" id="sigHint">여기에 서명해 주세요</div>
+      </div>
+      <div class="sig-tools">
+        <span class="hint" id="sigStatus">서명 전</span>
+        <button type="button" class="btn-sub" id="btnClearSig">🗑️ 서명 지우기</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-head">
+        <span class="step-num">STEP 4</span>
+        <span class="step-title">추가 요청사항 &amp; 제출</span>
+      </div>
+      <div class="field">
+        <label for="requests">유박사님께 전달할 요청사항 (선택)</label>
+        <textarea id="requests" placeholder="예: 3팀 맞춤 추천(단체주문) 알림 받고 싶습니다 / VIP 1열 경매 안내 부탁드려요 / 회 뜨는 영상 촬영 원합니다"></textarea>
+      </div>
+      <button type="submit" class="btn-submit" id="btnSubmit">✅ 전자계약 동의 및 입점 신청서 제출하기</button>
+    </div>
+  </form>
+
+  <div class="result-card" id="resultCard">
+    <h3 id="resultTitle">🎉 입점 신청 및 전자계약이 접수되었습니다!</h3>
+    <p id="resultDesc" style="font-size:13px;color:#d1fae5;word-break:keep-all;"></p>
+    <pre class="result-pre" id="resultSummary"></pre>
+    <div class="action-row">
+      <button type="button" class="btn-act gold" id="btnCopySummary">📋 카톡 전달용 요약 복사</button>
+      <button type="button" class="btn-act" id="btnDownloadJson">💾 전자계약서 파일 저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const API_BASE = qs.get("api") || (location.hostname === "127.0.0.1" || location.hostname === "localhost" ? location.origin : "http://127.0.0.1:18950");
+
+  // --- 사장님 컨펌 모드 (?mode=confirm&app=APP_ID&shop=SHOP_ID&name=점포명) ---
+  if (qs.get("mode") === "confirm") {
+    const appId = qs.get("app") || "";
+    const shopId = qs.get("shop") || "";
+    const shopName = qs.get("name") || "내 점포";
+    document.getElementById("heroTitle").textContent = "🏪 " + shopName + " · 3D 매장 최종 컨펌";
+    document.getElementById("heroSub").textContent = "완성된 3D 매장을 확인하시고 이상이 없으면 정식 오픈 승인 버튼을 눌러 주세요.";
+    document.getElementById("applyForm").style.display = "none";
+    document.getElementById("confirmModeBox").style.display = "block";
+    document.getElementById("cfShopTitle").textContent = "[" + shopName + "] 3D 매장 확인 및 오픈 승인";
+    const previewUrl = "./index.html" + (shopId ? "?shop=" + encodeURIComponent(shopId) : "");
+    document.getElementById("cfPreviewLink").href = previewUrl;
+
+    async function sendConfirm(status) {
+      const note = document.getElementById("cfNote").value.trim();
+      const payload = { appId, shopId, shopName, status, note, confirmedAt: new Date().toISOString() };
+      const resEl = document.getElementById("cfResult");
+      resEl.textContent = "전송 중...";
+      try {
+        const r = await fetch(API_BASE + "/api/confirm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        resEl.textContent = status === "confirmed"
+          ? "✅ 정식 오픈 컨펌이 유박사 본부 텔레그램으로 자동 전달되었습니다! 감사합니다."
+          : "✏️ 수정 요청이 유박사 본부 텔레그램으로 전달되었습니다! 빠르게 반영하겠습니다.";
+      } catch (e) {
+        const txt = `[가락몰 1F 사장님 컨펌]
+점포: ${shopName} (${appId})
+결과: ${status === "confirmed" ? "이상 없음 · 정식 오픈 승인" : "수정 요청"}
+메모: ${note || "없음"}
+확인시각: ${new Date().toLocaleString("ko-KR")}`;
+        try { await navigator.clipboard.writeText(txt); } catch (_) {}
+        resEl.textContent = "📋 컨펌 문구가 복사되었습니다! 유박사님 카톡방에 바로 붙여넣어 전송해 주세요.";
+      }
+    }
+    document.getElementById("btnConfirmApprove").onclick = () => sendConfirm("confirmed");
+    document.getElementById("btnConfirmRevise").onclick = () => sendConfirm("revision_requested");
+    return;
+  }
+
+  // --- 전자서명 패드 ---
+  const canvas = document.getElementById("sigCanvas");
+  const ctx = canvas.getContext("2d");
+  const sigHint = document.getElementById("sigHint");
+  const sigStatus = document.getElementById("sigStatus");
+  let drawing = false;
+  let hasSigned = false;
+
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return {
+      x: (src.clientX - rect.left) * (canvas.width / rect.width),
+      y: (src.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+  function startDraw(e) {
+    e.preventDefault();
+    drawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    hasSigned = true;
+    sigHint.style.display = "none";
+    sigStatus.textContent = "✅ 서명 완료";
+    sigStatus.style.color = "#6ee7b7";
+  }
+  function moveDraw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function endDraw() { drawing = false; }
+
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", moveDraw, { passive: false });
+  canvas.addEventListener("touchend", endDraw);
+
+  document.getElementById("btnClearSig").onclick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasSigned = false;
+    sigHint.style.display = "flex";
+    sigStatus.textContent = "서명 전";
+    sigStatus.style.color = "#94a3b8";
+  };
+
+  // --- 이미지 자동 리사이즈(최대 900px, JPEG 0.78) + 미리보기 ---
+  const uploaded = { store: null, owner: null, products: [] };
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve({ name: file.name, dataUrl: c.toDataURL("image/jpeg", 0.78) });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function bindFileInput(inputId, thumbId, key, multi) {
+    const inp = document.getElementById(inputId);
+    const box = document.getElementById(thumbId);
+    inp.addEventListener("change", async () => {
+      box.innerHTML = "";
+      const files = Array.from(inp.files || []).slice(0, multi ? 10 : 1);
+      if (multi) uploaded[key] = [];
+      else uploaded[key] = null;
+      for (const f of files) {
+        const item = await compressImage(f);
+        if (multi) uploaded[key].push(item);
+        else uploaded[key] = item;
+        const im = document.createElement("img");
+        im.src = item.dataUrl;
+        im.alt = f.name;
+        box.appendChild(im);
+      }
+    });
+  }
+  bindFileInput("photoStore", "thumbStore", "store", false);
+  bindFileInput("photoOwner", "thumbOwner", "owner", false);
+  bindFileInput("photoProducts", "thumbProducts", "products", true);
+
+  // --- 폼 제출 ---
+  let lastPayload = null;
+  let lastSummaryText = "";
+
+  document.getElementById("applyForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!hasSigned) {
+      alert("STEP 3 전자서명란에 손가락 또는 마우스로 서명해 주세요.");
+      return;
+    }
+    const btn = document.getElementById("btnSubmit");
+    btn.disabled = true;
+    btn.textContent = "⏳ 신청서 및 전자계약 전송 중...";
+
+    const now = new Date();
+    const appId = "APP-" + now.toISOString().replace(/[-:T.Z]/g, "").slice(0, 14);
+    const wing = document.getElementById("wing").value;
+    const payload = {
+      appId,
+      submittedAt: now.toISOString(),
+      submittedAtKst: now.toLocaleString("ko-KR"),
+      shopName: document.getElementById("shopName").value.trim(),
+      wing,
+      wingLabel: wing === "susan" ? "수산동" : "축산동",
+      boothNo: document.getElementById("boothNo").value.trim(),
+      ownerName: document.getElementById("ownerName").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      payInfo: document.getElementById("payInfo").value.trim(),
+      mainMenus: document.getElementById("mainMenus").value.trim(),
+      requests: document.getElementById("requests").value.trim(),
+      contractAgreed: document.getElementById("agreeContract").checked,
+      signatureDataUrl: canvas.toDataURL("image/png"),
+      photos: uploaded
+    };
+    lastPayload = payload;
+
+    const photoCount = (uploaded.store ? 1 : 0) + (uploaded.owner ? 1 : 0) + uploaded.products.length;
+    lastSummaryText = [
+      `[가락몰 1F 3D 통합몰 입점 신청 & 전자계약]`,
+      `• 접수번호: ${payload.appId}`,
+      `• 점포명: ${payload.shopName} (${payload.wingLabel} · ${payload.boothNo})`,
+      `• 대표자: ${payload.ownerName} / ${payload.phone}`,
+      `• 결제/정산: ${payload.payInfo || "추후 안내"}`,
+      `• 대표메뉴: ${payload.mainMenus || "사진/추후 전달"}`,
+      `• 첨부사진: 총 ${photoCount}장 (매장 ${uploaded.store ? 1 : 0} / 사장님 ${uploaded.owner ? 1 : 0} / 상품 ${uploaded.products.length})`,
+      `• 요청사항: ${payload.requests || "없음"}`,
+      `• 전자계약 동의 및 서명: 완료 (${payload.submittedAtKst})`
+    ].join("\n");
+
+    let sentLive = false;
+    try {
+      const resp = await fetch(API_BASE + "/api/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) sentLive = true;
+    } catch (_) {}
+
+    const rc = document.getElementById("resultCard");
+    rc.classList.add("is-show");
+    document.getElementById("resultSummary").textContent = lastSummaryText;
+    if (sentLive) {
+      document.getElementById("resultTitle").textContent = "🎉 신청서·전자계약·사진이 유박사 본부로 즉시 접수되었습니다!";
+      document.getElementById("resultDesc").textContent = "유박사님 텔레그램 본부에 실시간 알림과 사진·서명이 저장되었습니다. 3D 매장 등록 완료 후 사장님 전용 컨펌 링크를 보내드리겠습니다.";
+    } else {
+      document.getElementById("resultTitle").textContent = "✅ 신청서 & 전자서명이 생성되었습니다! (카톡 전송 1초 완료)";
+      document.getElementById("resultDesc").textContent = "아래 [📋 카톡 전달용 요약 복사] 버튼을 눌러 유박사님 카톡방에 붙여넣기만 해 주시면 바로 등록을 시작합니다!";
+    }
+    rc.scrollIntoView({ behavior: "smooth" });
+    btn.disabled = false;
+    btn.textContent = "✅ 전자계약 동의 및 입점 신청서 제출하기";
+  });
+
+  document.getElementById("btnCopySummary").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(lastSummaryText);
+      alert("신청서 요약이 복사되었습니다! 유박사님 카톡방에 바로 붙여넣어 보내주세요.");
+    } catch (_) {
+      alert("아래 상자 안의 내용을 길게 눌러 복사해 주세요.");
+    }
+  };
+
+  document.getElementById("btnDownloadJson").onclick = () => {
+    if (!lastPayload) return;
+    const blob = new Blob([JSON.stringify(lastPayload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${lastPayload.appId}_${lastPayload.shopName}.json`;
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>
