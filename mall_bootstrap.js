@@ -75,6 +75,10 @@
     const entSub = document.querySelector("#entranceOverlay .entrance-sub");
     if (entSub) entSub.textContent = cfg.entranceSub;
 
+    // 하단 상점 리스트 독(.hud-bottom)이 3D 화면을 가리지 않도록 숨김 (상단 '전체 상점' 및 3D 점포 직접 클릭으로 이용)
+    const hudBottom = document.querySelector(".hud-bottom");
+    if (hudBottom) hudBottom.style.display = "none";
+
     // 매대 드로어 상단에 선택한 점포의 실제 매장 전경 + 사장님 인물 사진 카드 자동 표시
     const stallTitleEl = document.getElementById("stallTitle");
     const drawerTools = document.querySelector("#stallDrawer .drawer-tools") || document.querySelector("#stallDrawer .drawer-head");
