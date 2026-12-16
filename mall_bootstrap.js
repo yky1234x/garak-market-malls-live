@@ -770,41 +770,19 @@
       });
     }
 
-    // 8. 가락시장 유박사 마켓 동일 Suno 재즈 BGM 플레이리스트 (자동 시작 + 페이드인 + 켜기/끄기/다음곡)
+    // 8. 가락시장 유박사 마켓 동일 Suno 재즈 BGM 플레이리스트 (상단 기존 BGM 버튼 연동 + 첫 터치 부드러운 자동 시작)
     const bgmEl = document.getElementById("bgmAudio");
-    if (bgmEl && !document.getElementById("garakBgmBar")) {
+    if (bgmEl && !bgmEl.dataset.garakBgmBound) {
+      bgmEl.dataset.garakBgmBound = "1";
       const PLAYLIST = [
-        { src: "audio/playlist/suno_01_sakura_teacup_jazz.mp3", title: "Sakura Teacup Jazz" },
-        { src: "audio/playlist/suno_02_sakura_teacups.mp3", title: "Sakura Teacups" },
-        { src: "audio/playlist/suno_03_cigarette_rain.mp3", title: "Rainy Market Jazz" },
-        { src: "audio/playlist/suno_04_cigarette_rain_v2.mp3", title: "Evening Lounge" },
+        "audio/playlist/suno_01_sakura_teacup_jazz.mp3",
+        "audio/playlist/suno_02_sakura_teacups.mp3",
+        "audio/playlist/suno_03_cigarette_rain.mp3",
+        "audio/playlist/suno_04_cigarette_rain_v2.mp3",
       ];
       let trackIdx = 0;
-      let userMuted = false;
       let fadeTimer = null;
-      const TARGET_VOL = 0.16;
-
-      const bar = document.createElement("div");
-      bar.id = "garakBgmBar";
-      bar.style.cssText =
-        "position:fixed;right:12px;bottom:14px;z-index:45;display:flex;align-items:center;gap:4px;" +
-        "padding:4px 6px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(245,185,91,0.52);" +
-        "backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,0.4);";
-      bar.innerHTML =
-        `<button type="button" id="btnGarakBgmToggle" style="padding:4px 10px;border-radius:999px;border:none;background:rgba(245,185,91,0.18);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">🎵 BGM 켜기</button>` +
-        `<button type="button" id="btnGarakBgmNext" title="다음 곡으로 넘기기" style="padding:4px 7px;border-radius:999px;border:none;background:transparent;color:#cbd5e1;font-size:11px;font-weight:800;cursor:pointer;">⏭</button>`;
-      document.body.appendChild(bar);
-
-      const btnToggle = document.getElementById("btnGarakBgmToggle");
-      const btnNext = document.getElementById("btnGarakBgmNext");
-
-      const updateBgmBtn = () => {
-        if (!btnToggle) return;
-        const playing = !bgmEl.paused && !userMuted;
-        btnToggle.textContent = playing ? "🎵 BGM 재생중" : "🔇 BGM 꺼짐";
-        btnToggle.style.background = playing ? "rgba(245,185,91,0.28)" : "rgba(148,163,184,0.16)";
-        btnToggle.style.color = playing ? "#fde68a" : "#94a3b8";
-      };
+      const TARGET_VOL = 0.14;
 
       const fadeIn = () => {
         if (fadeTimer) clearInterval(fadeTimer);
@@ -822,56 +800,14 @@
         }, 80);
       };
 
-      const playTrack = (idx) => {
-        trackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
-        const t = PLAYLIST[trackIdx];
-        if (!bgmEl.src || !bgmEl.src.endsWith(t.src)) {
-          bgmEl.src = t.src;
-        }
-        bgmEl.play().then(() => {
-          fadeIn();
-          updateBgmBtn();
-        }).catch(() => {
-          updateBgmBtn();
-        });
-      };
-
-      bgmEl.addEventListener("ended", () => {
-        if (!userMuted) playTrack(trackIdx + 1);
-      });
-      bgmEl.addEventListener("play", updateBgmBtn);
-      bgmEl.addEventListener("pause", updateBgmBtn);
-
-      if (btnToggle) {
-        btnToggle.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (bgmEl.paused) {
-            userMuted = false;
-            playTrack(trackIdx);
-          } else {
-            userMuted = true;
-            bgmEl.pause();
-            updateBgmBtn();
-          }
-        });
-      }
-      if (btnNext) {
-        btnNext.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          userMuted = false;
-          playTrack(trackIdx + 1);
-        });
-      }
-
-      // 첫 클릭(수산동/축산동 입장 또는 화면 터치) 시 브라우저 정책에 맞춰 BGM 자동 시작
       const startBgmOnFirstGesture = () => {
-        if (userMuted || !bgmEl.paused) return;
-        playTrack(trackIdx);
+        if (!bgmEl.paused) return;
+        if (!bgmEl.src) bgmEl.src = PLAYLIST[trackIdx];
+        bgmEl.play().then(fadeIn).catch(() => {});
       };
       ["click", "touchstart"].forEach((evName) => {
         window.addEventListener(evName, startBgmOnFirstGesture, { once: true, capture: true });
       });
-      updateBgmBtn();
     }
   });
 })();
