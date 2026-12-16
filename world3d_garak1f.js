@@ -128,10 +128,37 @@
     addFloorZone(-38.0, -0.5, 62.0, 92.0, 0x0369a1, 0x38bdf8, 0.24);
     addFloorZone(38.0, -0.5, 62.0, 92.0, 0x9f1239, 0xfb7185, 0.26);
 
-    // 밝은 웜 아이보리 대리석 걷는 복도 (중앙 메인 + 수산·축산 전면 가로 산책로)
+    // 톤 맞춘 고급 웜 스톤 걷는 복도 (하얗게 날아가지 않고 캐릭터·산타·트리가 선명히 돋보이는 미드 톤)
+    function makeWalkwayTex() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#524c44";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "#3e3932";
+      ctx.lineWidth = 3;
+      for (let i = 0; i <= 256; i += 64) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, 256);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(256, i);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 24);
+      tex.anisotropy = maxAniso;
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
     const walkwayMat = new THREE.MeshStandardMaterial({
-      color: 0xefe8dc,
-      roughness: 0.35,
+      map: makeWalkwayTex(),
+      roughness: 0.55,
       polygonOffset: true,
       polygonOffsetFactor: -3,
     });
@@ -140,8 +167,14 @@
     corridor.position.set(0, 0.05, 0);
     scene.add(corridor);
 
-    // 전면 가로 산책 복도 (수산동 앞 + 축산동 앞)
-    const frontWalkway = new THREE.Mesh(new THREE.PlaneGeometry(132.0, 6.2), walkwayMat);
+    // 전면 가로 산책 복도 (수산동 앞 + 축산동 앞 — 동일 웜 스톤 톤)
+    const frontWalkwayMat = new THREE.MeshStandardMaterial({
+      color: 0x524c44,
+      roughness: 0.55,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+    });
+    const frontWalkway = new THREE.Mesh(new THREE.PlaneGeometry(132.0, 6.2), frontWalkwayMat);
     frontWalkway.rotation.x = -Math.PI / 2;
     frontWalkway.position.set(0, 0.05, 42.5);
     scene.add(frontWalkway);
