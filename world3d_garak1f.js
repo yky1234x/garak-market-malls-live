@@ -26,7 +26,7 @@
     let isPaused = false;
     let isWindowBlurred = typeof document.hasFocus === "function" ? !document.hasFocus() : false;
     let rafId = 0;
-    const IDLE_INTERVAL = 1000 / 12;
+    const IDLE_INTERVAL = 1000 / 24;
     const obstacleBoxes = [];
 
     // ===== 1. 씬 · 프리미엄 아트리움 조명 · 경량 렌더러 =====
@@ -1135,8 +1135,45 @@
       }
     }, 30000);
 
-    // ===== 5-3. 3면 모든 벽면(좌·우·뒷벽) 초대형 파노라마 LED 점포 홍보 전광판 월 (5초마다 롤링 + 클릭 시 점포 직행) =====
-    function buildRollingPromoBoard(x, y, z, rotY, width, height, zonesList, isSusan, startOffset) {
+    // ===== 5-3. 3면 모든 벽면(좌·우·뒷벽) 실사 사진 + 4종 디자인 테마 파노라마 LED 광고판 월 =====
+    const boardImgCache = {};
+    function getBoardImg(url, onLoadCb) {
+      if (!url) return null;
+      const cached = boardImgCache[url];
+      if (cached) {
+        if (cached.complete && cached.naturalWidth > 0) return cached;
+        return null;
+      }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (typeof onLoadCb === "function") onLoadCb();
+      };
+      img.src = url;
+      boardImgCache[url] = img;
+      return null;
+    }
+
+    function drawCoverImg(ctx, img, x, y, w, h, radius) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius || 14);
+      ctx.clip();
+      const ir = img.naturalWidth / Math.max(1, img.naturalHeight);
+      const br = w / Math.max(1, h);
+      let dw = w, dh = h, dx = x, dy = y;
+      if (ir > br) {
+        dw = h * ir;
+        dx = x - (dw - w) / 2;
+      } else {
+        dh = w / ir;
+        dy = y - (dh - h) / 2;
+      }
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    function buildRollingPromoBoard(x, y, z, rotY, width, height, zonesList, isSusan, startOffset, intervalMs) {
       const canvas = document.createElement("canvas");
       canvas.width = 1024;
       canvas.height = 300;
@@ -1164,65 +1201,137 @@
       function drawSlide() {
         const zObj = zonesList[curIdx % Math.max(1, zonesList.length)];
         const shopProds = zObj ? allProds.filter((p) => p.zone === zObj.id && p.minPrice > 0) : [];
-        const topProd = shopProds[0];
+        const topProd = shopProds[curIdx % Math.max(1, shopProds.length)] || shopProds[0];
+        const themeIdx = (curIdx + (startOffset || 0)) % 4; // 4가지 완전히 다른 광고 포스터 스타일 순환!
+
+        const shopImg = zObj && zObj.shopPhoto ? getBoardImg(zObj.shopPhoto, drawSlide) : null;
+        const ownerImg = zObj && zObj.ownerPhoto ? getBoardImg(zObj.ownerPhoto, drawSlide) : null;
+
+        // 4가지 테마 팔레트 (0: 딥 오션/버건디 실사 매거진 / 1: 골드·블랙 VIP 사장님 보증 / 2: 에메랄드·네이비 특가 / 3: 크리스마스 레드·골드 연말 이벤트)
+        const palettes = isSusan
+          ? [
+              ["#041c2c", "#0369a1", "#38bdf8", "📸 실제 매장 직송 · LIVE"],
+              ["#111827", "#1e293b", "#ffd000", "👨‍🍳 사장님 강력 추천 메뉴"],
+              ["#064e3b", "#0f766e", "#34d399", "🔥 오늘의 제철 특가전"],
+              ["#450a0a", "#7f1d1d", "#ffd000", "🎄 연말 가족·회식 모둠회"],
+            ]
+          : [
+              ["#2a0710", "#991b1b", "#fda4af", "📸 가락몰 1F 실제 정육점"],
+              ["#111827", "#292524", "#ffd000", "👨‍🍳 사장님 1++ 한우 보증"],
+              ["#3b0764", "#6b21a8", "#f5b95b", "🍽️ 1층 구매 → 3층 숯불 식사"],
+              ["#064e3b", "#14532d", "#ffd000", "🎁 연말 한우 선물세트 특가"],
+            ];
+        const [c1, c2, borderC, badgeLabel] = palettes[themeIdx];
 
         const bg = ctx.createLinearGradient(0, 0, 1024, 300);
-        if (isSusan) {
-          bg.addColorStop(0, "#041c2c");
-          bg.addColorStop(0.5, "#082f49");
-          bg.addColorStop(1, "#0284c7");
-        } else {
-          bg.addColorStop(0, "#2a0710");
-          bg.addColorStop(0.5, "#5c1122");
-          bg.addColorStop(1, "#b91c1c");
-        }
+        bg.addColorStop(0, c1);
+        bg.addColorStop(1, c2);
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, 1024, 300);
-        ctx.strokeStyle = isSusan ? "#38bdf8" : "#f5b95b";
-        ctx.lineWidth = 8;
-        ctx.strokeRect(8, 8, 1008, 284);
 
-        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        // 우측 또는 좌측에 실제 매장 사진 / 사장님 인물 사진 크게 배치 (테마별 레이아웃 변화!)
+        let textLeft = 36;
+        let textMaxW = 940;
+        if (themeIdx === 0 || themeIdx === 2) {
+          // 좌측 대형 실제 매장 사진 (400×260) + 우측 텍스트
+          if (shopImg) {
+            drawCoverImg(ctx, shopImg, 22, 20, 380, 260, 18);
+            ctx.strokeStyle = borderC;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(22, 20, 380, 260, 18);
+            ctx.stroke();
+            textLeft = 426;
+            textMaxW = 566;
+          }
+        } else if (themeIdx === 1) {
+          // 우측 대형 원형 사장님 실사 사진 + 좌측 텍스트
+          if (ownerImg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(865, 150, 114, 0, Math.PI * 2);
+            ctx.clip();
+            drawCoverImg(ctx, ownerImg, 751, 36, 228, 228, 0);
+            ctx.restore();
+            ctx.strokeStyle = "#ffd000";
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.arc(865, 150, 114, 0, Math.PI * 2);
+            ctx.stroke();
+            textLeft = 36;
+            textMaxW = 690;
+          }
+        } else {
+          // 테마 3: 우측 매장 사진 + 작은 원형 사장님 뱃지 오버레이
+          if (shopImg) {
+            drawCoverImg(ctx, shopImg, 640, 22, 360, 256, 18);
+            ctx.strokeStyle = "#ffd000";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(640, 22, 360, 256, 18);
+            ctx.stroke();
+            if (ownerImg) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(678, 232, 48, 0, Math.PI * 2);
+              ctx.clip();
+              drawCoverImg(ctx, ownerImg, 630, 184, 96, 96, 0);
+              ctx.restore();
+              ctx.strokeStyle = "#ffd000";
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.arc(678, 232, 48, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            textLeft = 36;
+            textMaxW = 580;
+          }
+        }
+
+        // 외곽 발광 테두리
+        ctx.strokeStyle = borderC;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(6, 6, 1012, 288);
+
+        // 상단 배지
+        ctx.fillStyle = "rgba(0,0,0,0.42)";
         ctx.beginPath();
-        ctx.roundRect(36, 24, 480, 42, 21);
+        ctx.roundRect(textLeft, 24, Math.min(430, textMaxW), 40, 20);
         ctx.fill();
         ctx.fillStyle = "#fde68a";
         ctx.font = "800 22px 'Malgun Gothic', sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.fillText(
-          isSusan ? "📺 수산동 전면 LED 광고판 · LIVE ROLLING" : "📺 축산동 전면 LED 광고판 · LIVE ROLLING",
-          56,
-          45
-        );
+        ctx.fillText(badgeLabel, textLeft + 18, 44);
 
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "800 22px 'Malgun Gothic', sans-serif";
-        ctx.fillText(`점포 ${(curIdx % Math.max(1, zonesList.length)) + 1} / ${zonesList.length}  ·  클릭 시 바로 이동 →`, 986, 45);
-
-        ctx.textAlign = "left";
+        // 점포명 + 호수
         ctx.fillStyle = "#ffffff";
-        ctx.font = "900 56px 'Malgun Gothic', sans-serif";
+        ctx.font = "900 50px 'Malgun Gothic', sans-serif";
         const titleTxt = zObj ? `${zObj.icon || "🏪"} ${zObj.name}` : isSusan ? "🐟 가락몰 수산동" : "🥩 가락몰 축산동";
-        ctx.fillText(titleTxt, 40, 128);
+        ctx.fillText(titleTxt, textLeft, 114, textMaxW);
 
-        ctx.fillStyle = "#bae6fd";
-        ctx.font = "700 24px 'Malgun Gothic', sans-serif";
-        ctx.fillText((zObj && zObj.desc ? zObj.desc : "").slice(0, 56), 40, 184);
+        // 설명 한 줄
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 22px 'Malgun Gothic', sans-serif";
+        const descLine = (zObj && zObj.desc ? zObj.desc : "").slice(0, 44);
+        ctx.fillText(descLine, textLeft, 166, textMaxW);
 
-        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        // 대표 메뉴 & 가격 하이라이트 바
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
         ctx.beginPath();
-        ctx.roundRect(36, 214, 952, 62, 14);
+        ctx.roundRect(textLeft, 202, textMaxW, 70, 14);
         ctx.fill();
-        ctx.fillStyle = "#fde68a";
-        ctx.font = "900 28px 'Malgun Gothic', sans-serif";
+        ctx.strokeStyle = "rgba(255,208,0,0.65)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#ffd000";
+        ctx.font = "900 27px 'Malgun Gothic', sans-serif";
         const promoLine = topProd
-          ? `🔥 대표 인기: ${topProd.name}  |  ${Number(topProd.minPrice).toLocaleString()}원~  (총 ${shopProds.length}개 메뉴 판매 중)`
+          ? `🔥 ${topProd.name} · ${Number(topProd.minPrice).toLocaleString()}원~`
           : isSusan
-            ? "🔥 제철 활어·대방어·모둠회·대게 당일 손질 · 배달/픽업/3층 차림식당"
-            : "🔥 1++ 투뿔 한우 · 암돼지 한돈 도매가 직거래 · 3층 숯불 차림식당 바로 식사";
-        ctx.fillText(promoLine.slice(0, 62), 56, 246);
+            ? "🔥 제철 활어·대방어·대게 당일 손질"
+            : "🔥 1++ 한우·한돈 도매가 직거래";
+        ctx.fillText(promoLine, textLeft + 18, 238, textMaxW - 36);
 
         tex.needsUpdate = true;
         if (zObj) {
@@ -1236,25 +1345,25 @@
       drawSlide();
       clickableZones.push(grp);
       setInterval(() => {
-        if (document.hidden || (typeof document.hasFocus === "function" && !document.hasFocus())) return;
+        if (document.hidden) return;
         curIdx = (curIdx + 1) % Math.max(1, zonesList.length);
         drawSlide();
-      }, 5000);
+      }, intervalMs || 5200);
     }
 
-    // 뒷벽 전면 파노라마 (좌 수산 56m + 중앙 32m + 우 축산 56m = 144m 전면 LED 월!)
-    buildRollingPromoBoard(-46.5, 7.2, -53.8, 0, 56.0, 8.2, susanZones, true, 0);
-    buildRollingPromoBoard(46.5, 7.2, -53.8, 0, 56.0, 8.2, chuksanZones, false, 0);
+    // 뒷벽 전면 파노라마 (좌 수산 56m + 중앙 32m + 우 축산 56m)
+    buildRollingPromoBoard(-46.5, 7.2, -53.8, 0, 56.0, 8.2, susanZones, true, 0, 4800);
+    buildRollingPromoBoard(46.5, 7.2, -53.8, 0, 56.0, 8.2, chuksanZones, false, 0, 5400);
 
-    // 좌측 수산동 외벽 전면 파노라마 (3연속 32m × 8.2m = 102m 전면 LED 월!)
-    buildRollingPromoBoard(-77.2, 7.2, 34.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 1);
-    buildRollingPromoBoard(-77.2, 7.2, 0.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 4);
-    buildRollingPromoBoard(-77.2, 7.2, -34.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 7);
+    // 좌측 수산동 외벽 전면 파노라마 (3연속 서로 다른 테마·점포·주기!)
+    buildRollingPromoBoard(-77.2, 7.2, 34.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 1, 5100);
+    buildRollingPromoBoard(-77.2, 7.2, 0.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 4, 5900);
+    buildRollingPromoBoard(-77.2, 7.2, -34.0, Math.PI / 2, 32.0, 8.2, susanZones, true, 7, 4500);
 
-    // 우측 축산동 외벽 전면 파노라마 (3연속 32m × 8.2m = 102m 전면 LED 월!)
-    buildRollingPromoBoard(77.2, 7.2, 34.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 1);
-    buildRollingPromoBoard(77.2, 7.2, 0.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 2);
-    buildRollingPromoBoard(77.2, 7.2, -34.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 3);
+    // 우측 축산동 외벽 전면 파노라마 (3연속 서로 다른 테마·점포·주기!)
+    buildRollingPromoBoard(77.2, 7.2, 34.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 1, 5000);
+    buildRollingPromoBoard(77.2, 7.2, 0.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 2, 6200);
+    buildRollingPromoBoard(77.2, 7.2, -34.0, -Math.PI / 2, 32.0, 8.2, chuksanZones, false, 3, 4700);
 
     // ===== 6. 후방 중앙 3층 차림식당가 라운지 (에스컬레이터 오브젝트 제거) =====
     if (charimZone) {
@@ -1993,9 +2102,9 @@
       rafId = requestAnimationFrame(animate);
 
       const isActive = dragging || playerTarget || needsInstantRender || currentFocus.distanceToSquared(targetFocus) > 0.02;
-      const curInterval = isWindowBlurred ? 1000 / 8 : IDLE_INTERVAL;
+      const curInterval = isWindowBlurred ? 1000 / 12 : IDLE_INTERVAL;
       if (!isActive && now - lastRenderTs < curInterval) return;
-      const dt = Math.min(0.05, (now - lastRenderTs) / 1000 || 0.016);
+      const dt = Math.min(0.1, (now - lastRenderTs) / 1000 || 0.016);
       lastRenderTs = now;
       needsInstantRender = false;
       const t = now * 0.001;
