@@ -744,52 +744,59 @@
     const sharedCounterDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
     const sharedGoldGlowMat = new THREE.MeshBasicMaterial({ color: 0xf5b95b });
 
-    function makeShopSignTex(title, sub, isSusan, isOccupied) {
+    function makeShopSignTex(title, sub, isSusan, isOccupied, shopNo) {
       const c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 148;
+      c.width = 1024;
+      c.height = 260;
       const ctx = c.getContext("2d");
-      if (!isOccupied) {
-        ctx.fillStyle = "rgba(41, 37, 36, 0.78)";
-        ctx.beginPath();
-        ctx.roundRect(6, 6, 500, 136, 18);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(168, 162, 158, 0.5)";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.fillStyle = "#d6d3d1";
-        ctx.font = "800 26px 'Malgun Gothic', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(title, 256, 56);
-        ctx.fillStyle = "#a8a29e";
-        ctx.font = "700 19px 'Malgun Gothic', sans-serif";
-        ctx.fillText(sub, 256, 102);
+      const g = ctx.createLinearGradient(0, 0, 1024, 260);
+      if (isSusan) {
+        g.addColorStop(0, "#041c2c");
+        g.addColorStop(0.5, "#082f49");
+        g.addColorStop(1, "#0369a1");
       } else {
-        const g = ctx.createLinearGradient(0, 0, 512, 148);
-        if (isSusan) {
-          g.addColorStop(0, "#082f49");
-          g.addColorStop(1, "#0284c7");
-        } else {
-          g.addColorStop(0, "#450a0a");
-          g.addColorStop(1, "#b91c1c");
-        }
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.roundRect(6, 6, 500, 136, 18);
-        ctx.fill();
-        ctx.strokeStyle = "#f5b95b";
-        ctx.lineWidth = 5;
-        ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "900 36px 'Malgun Gothic', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(title, 256, 54);
-        ctx.fillStyle = "#fde68a";
-        ctx.font = "700 20px 'Malgun Gothic', sans-serif";
-        ctx.fillText(sub, 256, 104);
+        g.addColorStop(0, "#2a0710");
+        g.addColorStop(0.5, "#5c1122");
+        g.addColorStop(1, "#991b1b");
       }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, 1008, 244, 28);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd000";
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
+      // 상호명(크고 굵게) + 호수 노란 배지 분리 표시로 멀리서도 칼처럼 선명
+      const cleanName = (title || "").replace(/\s*\([^)]*\)\s*/g, "").trim();
+      const badgeTxt = shopNo || "";
+
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 84px 'Malgun Gothic', sans-serif";
+      ctx.fillText(cleanName, badgeTxt ? 415 : 512, 112);
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      if (badgeTxt) {
+        ctx.fillStyle = "#ffd000";
+        ctx.beginPath();
+        ctx.roundRect(760, 62, 224, 96, 22);
+        ctx.fill();
+        ctx.fillStyle = "#111827";
+        ctx.font = "900 44px 'Malgun Gothic', sans-serif";
+        ctx.fillText(badgeTxt, 872, 112);
+      }
+
+      // 하단 한 줄 안내 (선명한 대비)
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 32px 'Malgun Gothic', sans-serif";
+      ctx.fillText(sub, 512, 206);
+
       const tex = new THREE.CanvasTexture(c);
       tex.anisotropy = maxAniso;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -844,26 +851,29 @@
       awning.rotation.x = 0.22;
       g.add(awning);
 
-      // 실제 입점 점포만 상단·전면 골드 백라이트 프레임으로 강조
+      // 실제 입점 점포만 상단·전면 골드 백라이트 프레임 + 대형 고해상도 LED 상호 간판 부착
       if (isOccupied) {
-        const goldBar = new THREE.Mesh(new THREE.BoxGeometry(W + 0.18, 0.1, 0.12), sharedGoldGlowMat);
-        goldBar.position.set(0, H + 0.94, D / 2);
+        const goldBar = new THREE.Mesh(new THREE.BoxGeometry(W + 0.34, 0.12, 0.14), sharedGoldGlowMat);
+        goldBar.position.set(0, H + 1.26, D / 2 + 0.04);
         g.add(goldBar);
         const goldBaseTrim = new THREE.Mesh(new THREE.BoxGeometry(W + 0.08, 0.08, 0.1), sharedGoldGlowMat);
         goldBaseTrim.position.set(0, 0.24, D / 2 + 0.02);
         g.add(goldBaseTrim);
-      }
 
-      // 상호 등록된 점포만 LED 상호 간판 부착 (미등록 부스는 간판 없이 깔끔한 빈 점포로 배치)
-      if (isOccupied) {
-        const signTitle = `${zoneObj.icon || ""} ${zoneObj.name}`;
-        const signSub = isSusan ? "클릭해서 활어·수산 상품 보기 →" : "클릭해서 한우·한돈 정육 보기 →";
-        const signTex = makeShopSignTex(signTitle, signSub, isSusan, true);
+        const signTitle = `${zoneObj.icon || ""} ${zoneObj.shortName || zoneObj.name}`;
+        const signSub = isSusan ? "눌러서 전체 메뉴·가격 보기 →" : "눌러서 한우·한돈 메뉴 보기 →";
+        const signTex = makeShopSignTex(signTitle, signSub, isSusan, true, zoneObj.shopNo || "");
+        const signBack = new THREE.Mesh(
+          new THREE.BoxGeometry(W + 0.32, 1.38, 0.16),
+          sharedWallOccMat
+        );
+        signBack.position.set(0, H + 0.56, D / 2 - 0.04);
+        g.add(signBack);
         const signPlane = new THREE.Mesh(
-          new THREE.PlaneGeometry(W - 0.08, 0.96),
+          new THREE.PlaneGeometry(W + 0.24, 1.30),
           new THREE.MeshBasicMaterial({ map: signTex })
         );
-        signPlane.position.set(0, H + 0.42, D / 2 - 0.02);
+        signPlane.position.set(0, H + 0.56, D / 2 + 0.06);
         g.add(signPlane);
       }
 
@@ -1939,7 +1949,7 @@
 
     // ===== 9. 온디맨드 초고속 반응 + 모달/타이핑/비활성 창 시 rAF 완전 정지(0ms 지연) =====
     function shouldPauseLoop() {
-      return document.hidden || isPaused || isWindowBlurred;
+      return document.hidden || isPaused;
     }
 
     function requestWake() {
@@ -1971,11 +1981,10 @@
     document.addEventListener("visibilitychange", syncLoopState);
     window.addEventListener("blur", () => {
       isWindowBlurred = true;
-      syncLoopState();
     });
     window.addEventListener("focus", () => {
       isWindowBlurred = false;
-      syncLoopState();
+      requestWake();
     });
 
     function animate(now) {
@@ -1984,7 +1993,8 @@
       rafId = requestAnimationFrame(animate);
 
       const isActive = dragging || playerTarget || needsInstantRender || currentFocus.distanceToSquared(targetFocus) > 0.02;
-      if (!isActive && now - lastRenderTs < IDLE_INTERVAL) return;
+      const curInterval = isWindowBlurred ? 1000 / 8 : IDLE_INTERVAL;
+      if (!isActive && now - lastRenderTs < curInterval) return;
       const dt = Math.min(0.05, (now - lastRenderTs) / 1000 || 0.016);
       lastRenderTs = now;
       needsInstantRender = false;
