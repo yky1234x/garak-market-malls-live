@@ -1987,7 +1987,7 @@
         mesh: makeYoobaksaMascot(),
         xi: 4,
         zi: 5,
-        speed: 0.92,
+        speed: 0.90,
         greet: "⭐ 가락시장 유박사를 찾으셨네요! 오늘도 신선한 수산·축산 구경 즐겁게 하세요 🎉",
       },
       {
@@ -1995,35 +1995,61 @@
         name: "단비",
         mesh: makeDanbiMascot(),
         xi: 5,
-        zi: 4,
-        speed: 1.02,
-        greet: "🌸 안녕! 나는 단비야~ 수산동 모듬회랑 축산동 한우 구경 같이 가자!",
+        zi: 5,
+        speed: 0.94,
+        greet: "🌸 안녕! 나는 단비야~ 복실이·나비랑 같이 장 보러 나왔어!",
       },
       {
         id: "mascot_dog",
         name: "강아지 복실이",
         mesh: makePetMascot("dog"),
-        xi: 6,
+        xi: 5,
         zi: 5,
         speed: 1.15,
         isPet: true,
-        greet: "🐶 멍멍! 귀여운 강아지 복실이를 찾으셨어요! 꼬리를 흔들며 반겨주네요!",
+        followDanbi: true,
+        relSide: -0.82,
+        relBack: -0.18,
+        greet: "🐶 멍멍! 단비랑 산책 중인 강아지 복실이를 찾으셨어요!",
       },
       {
         id: "mascot_cat",
         name: "고양이 나비",
         mesh: makePetMascot("cat"),
-        xi: 2,
+        xi: 5,
         zi: 5,
-        speed: 0.96,
+        speed: 1.05,
         isPet: true,
-        greet: "🐱 야옹~ 수산동 어항 구경하는 고양이 나비를 찾으셨어요!",
+        followDanbi: true,
+        relSide: 0.82,
+        relBack: 0.26,
+        greet: "🐱 야옹~ 단비 옆을 따라다니는 고양이 나비를 찾으셨어요!",
       },
     ];
 
+    // 만남 인사 & 고객 이뻐하기용 임시 말풍선 스프라이트 2개 (재사용으로 메모리 0 증가)
+    const greetBubbleSprite = makeNameSprite("👋 반가워요! 유박사님~", "rgba(15,23,42,0.92)", "#f5b95b", "#fde68a");
+    greetBubbleSprite.scale.set(2.9, 0.64, 1);
+    greetBubbleSprite.visible = false;
+    scene.add(greetBubbleSprite);
+
+    const petLoveSprite = makeNameSprite("💕 아이고 귀엽다~", "rgba(157,23,77,0.92)", "#f9a8d4", "#fdf2f8");
+    petLoveSprite.scale.set(2.3, 0.54, 1);
+    petLoveSprite.visible = false;
+    scene.add(petLoveSprite);
+
+    let greetCooldown = 0;
+    let greetBubbleTimer = 0;
+    let petLoveCooldown = 0;
+    let petLoveTimer = 0;
+    let petLoveNpc = null;
+    let petLoveTarget = null;
+
     mascotSpecs.forEach((ms) => {
-      const sx = CORR_XS[ms.xi] + (Math.random() - 0.5) * 1.4;
-      const sz = CORR_ZS[ms.zi] + (Math.random() - 0.5) * 1.4;
+      const baseX = CORR_XS[ms.xi];
+      const baseZ = CORR_ZS[ms.zi];
+      const sx = ms.followDanbi ? baseX + (ms.relSide || 0) : baseX + (Math.random() - 0.5) * 1.4;
+      const sz = ms.followDanbi ? baseZ + (ms.relBack || 0) : baseZ + (Math.random() - 0.5) * 1.4;
       ms.mesh.position.set(sx, 0, sz);
       ms.mesh.traverse((ch) => {
         ch.userData.eventMascot = { id: ms.id, name: ms.name, greet: ms.greet };
@@ -2036,6 +2062,9 @@
         name: ms.name,
         mesh: ms.mesh,
         isPet: !!ms.isPet,
+        followDanbi: !!ms.followDanbi,
+        relSide: ms.relSide || 0,
+        relBack: ms.relBack || 0,
         curXi: ms.xi,
         curZi: ms.zi,
         prevXi: -1,
@@ -2048,6 +2077,7 @@
         phase: Math.random() * Math.PI * 2,
         pauseTimer: 0,
         jumpTimer: 0,
+        waveTimer: 0,
       });
     });
 
@@ -2204,6 +2234,8 @@
 
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
+    let edgePanX = 0;
+    let edgePanY = 0;
 
     function onPointerDown(e) {
       dragging = true;
@@ -2213,7 +2245,21 @@
     }
 
     function onPointerMove(e) {
+      // 마우스 커서를 화면 가장자리(상·하·좌·우 52px)에 대면 클릭 없이도 부드럽게 맵 이동 (Edge Panning)
+      if (!dragging && e.pointerType !== "touch") {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+        const edge = Math.min(54, rect.width * 0.065);
+        const edgeV = Math.min(48, rect.height * 0.065);
+        edgePanX = relX < edge ? -(1 - relX / edge) : relX > rect.width - edge ? (relX - (rect.width - edge)) / edge : 0;
+        edgePanY = relY < edgeV ? -(1 - relY / edgeV) : relY > rect.height - edgeV ? (relY - (rect.height - edgeV)) / edgeV : 0;
+        if (edgePanX !== 0 || edgePanY !== 0) requestWake();
+        return;
+      }
       if (!dragging) return;
+      edgePanX = 0;
+      edgePanY = 0;
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
       if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
@@ -2223,6 +2269,10 @@
       camPitch = Math.max(0.22, Math.min(1.28, camPitch + dy * 0.007));
       needsInstantRender = true;
     }
+    renderer.domElement.addEventListener("pointerleave", () => {
+      edgePanX = 0;
+      edgePanY = 0;
+    });
 
     function onPointerUp(e) {
       if (!dragging) return;
@@ -2632,21 +2682,168 @@
         }
       });
 
-      // 4대 이벤트 마스코트(유박사 · 단비 · 강아지 · 고양이) 자유 순찰 + 4족 꼬리 살랑임 + 클릭 점프!
+      // 4대 이벤트 마스코트(유박사 · 단비+강아지·고양이 동행 · 유박사 만남 인사 · 고객 이뻐하기 연출!)
+      const mYoo = eventMascots.find((x) => x.id === "mascot_yoobaksa");
+      const mDan = eventMascots.find((x) => x.id === "mascot_danbi");
+      const mDog = eventMascots.find((x) => x.id === "mascot_dog");
+      const mCat = eventMascots.find((x) => x.id === "mascot_cat");
+
+      // ① 유박사와 단비가 4.8m 이내로 가까워지면 서로 마주 보고 반갑게 손 흔들며 인사!
+      if (greetCooldown > 0) greetCooldown -= dt;
+      if (mYoo && mDan && greetCooldown <= 0) {
+        const gd = Math.hypot(mYoo.mesh.position.x - mDan.mesh.position.x, mYoo.mesh.position.z - mDan.mesh.position.z);
+        if (gd < 4.8) {
+          greetCooldown = 16.0;
+          greetBubbleTimer = 3.5;
+          mYoo.pauseTimer = 3.4;
+          mDan.pauseTimer = 3.4;
+          mYoo.waveTimer = 3.4;
+          mDan.waveTimer = 3.4;
+          mYoo.mesh.rotation.y = Math.atan2(mDan.mesh.position.x - mYoo.mesh.position.x, mDan.mesh.position.z - mYoo.mesh.position.z);
+          mDan.mesh.rotation.y = Math.atan2(mYoo.mesh.position.x - mDan.mesh.position.x, mYoo.mesh.position.z - mDan.mesh.position.z);
+          if (mDog) mDog.jumpTimer = 1.2;
+          if (mCat) mCat.jumpTimer = 1.2;
+        }
+      }
+      if (greetBubbleTimer > 0 && mYoo && mDan) {
+        greetBubbleTimer -= dt;
+        greetBubbleSprite.visible = true;
+        greetBubbleSprite.position.set(
+          (mYoo.mesh.position.x + mDan.mesh.position.x) * 0.5,
+          3.15 + Math.sin(t * 4.0) * 0.08,
+          (mYoo.mesh.position.z + mDan.mesh.position.z) * 0.5
+        );
+      } else {
+        greetBubbleSprite.visible = false;
+      }
+
+      // ② 지나가는 고객들이 강아지·고양이 근처(2.9m 이내)에서 간간이 멈춰 서서 허리 숙여 이뻐하는 모습!
+      if (petLoveCooldown > 0) petLoveCooldown -= dt;
+      if (petLoveTimer > 0 && petLoveNpc && petLoveTarget) {
+        petLoveTimer -= dt;
+        const pAnim = petLoveNpc.mesh.userData && petLoveNpc.mesh.userData.anim;
+        petLoveNpc.mesh.rotation.y = Math.atan2(
+          petLoveTarget.mesh.position.x - petLoveNpc.mesh.position.x,
+          petLoveTarget.mesh.position.z - petLoveNpc.mesh.position.z
+        );
+        if (pAnim) {
+          pAnim.bodyGroup.rotation.x = 0.24; // 살짝 숙여 쓰다듬는 자세
+          pAnim.rightArm.rotation.x = -0.75 + Math.sin(t * 7.5) * 0.22; // 쓰다듬기 모션
+        }
+        petLoveSprite.visible = true;
+        petLoveSprite.position.set(
+          petLoveNpc.mesh.position.x,
+          2.55 + Math.sin(t * 4.5) * 0.07,
+          petLoveNpc.mesh.position.z
+        );
+        if (petLoveTimer <= 0) {
+          if (pAnim) pAnim.bodyGroup.rotation.x = 0;
+          petLoveSprite.visible = false;
+          petLoveNpc = null;
+          petLoveTarget = null;
+        }
+      } else {
+        petLoveSprite.visible = false;
+        if (petLoveCooldown <= 0 && (mDog || mCat)) {
+          const pets = [mDog, mCat].filter(Boolean);
+          for (let i = 0; i < npcs.length; i++) {
+            const cn = npcs[i];
+            if (cn.isSanta || cn.pauseTimer > 0) continue;
+            const hitPet = pets.find(
+              (pt) => Math.hypot(cn.mesh.position.x - pt.mesh.position.x, cn.mesh.position.z - pt.mesh.position.z) < 2.9
+            );
+            if (hitPet) {
+              petLoveCooldown = 8.5;
+              petLoveTimer = 2.6;
+              petLoveNpc = cn;
+              petLoveTarget = hitPet;
+              cn.pauseTimer = 2.7;
+              hitPet.jumpTimer = 0.9;
+              break;
+            }
+          }
+        }
+      }
+
       eventMascots.forEach((em) => {
         if (em.jumpTimer > 0) {
           em.jumpTimer = Math.max(0, em.jumpTimer - dt);
-          em.mesh.position.y = Math.sin((em.jumpTimer / 0.85) * Math.PI) * 0.65;
+          em.mesh.position.y = Math.sin((em.jumpTimer / 0.85) * Math.PI) * 0.55;
         } else {
           em.mesh.position.y = 0;
         }
+
+        // 강아지·고양이는 항상 단비와 함께 동행!
+        if (em.followDanbi && mDan) {
+          const dy = mDan.mesh.rotation.y;
+          const sinY = Math.sin(dy);
+          const cosY = Math.cos(dy);
+          const gx = mDan.mesh.position.x + cosY * em.relSide - sinY * em.relBack;
+          const gz = mDan.mesh.position.z - sinY * em.relSide - cosY * em.relBack;
+          const cx = em.mesh.position.x;
+          const cz = em.mesh.position.z;
+          const dx = gx - cx;
+          const dz = gz - cz;
+          const dist = Math.hypot(dx, dz);
+          const pa = em.mesh.userData && em.mesh.userData.petAnim;
+          if (dist > 0.12) {
+            const spd = Math.min(mDan.speed * 1.65, Math.max(0.42, dist * 2.1));
+            const st = Math.min(dist, spd * dt);
+            const ux = dx / dist;
+            const uz = dz / dist;
+            const nx = cx + ux * st;
+            const nz = cz + uz * st;
+            if (!isBlockedPoint(nx, nz)) {
+              em.mesh.position.x = nx;
+              em.mesh.position.z = nz;
+            } else {
+              const lx = mDan.mesh.position.x - cx;
+              const lz = mDan.mesh.position.z - cz;
+              const ld = Math.hypot(lx, lz) || 1;
+              if (!isBlockedPoint(cx + (lx / ld) * st, cz + (lz / ld) * st)) {
+                em.mesh.position.x = cx + (lx / ld) * st;
+                em.mesh.position.z = cz + (lz / ld) * st;
+              }
+            }
+            const wantYaw = dist > 0.25 ? Math.atan2(ux, uz) : dy;
+            let diff = wantYaw - em.mesh.rotation.y;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            em.mesh.rotation.y += diff * Math.min(1, dt * 6.5);
+            em.phase += dt * spd * 6.5;
+            if (pa) {
+              const sw = Math.sin(em.phase) * 0.42;
+              pa.legs[0].rotation.x = sw;
+              pa.legs[3].rotation.x = sw;
+              pa.legs[1].rotation.x = -sw;
+              pa.legs[2].rotation.x = -sw;
+              pa.tail.rotation.z = Math.sin(t * 9.5 + em.phase) * 0.45;
+              pa.bodyGrp.position.y = Math.abs(Math.sin(em.phase)) * 0.038;
+            }
+          } else if (pa) {
+            pa.legs.forEach((lg) => (lg.rotation.x *= 0.8));
+            pa.tail.rotation.z = Math.sin(t * (em.jumpTimer > 0 ? 15.0 : 8.5) + em.phase) * 0.48;
+            pa.bodyGrp.position.y = 0;
+          }
+          return;
+        }
+
         const curX = em.mesh.position.x;
         const curZ = em.mesh.position.z;
+        const anim = em.mesh.userData && em.mesh.userData.anim;
         if (em.pauseTimer > 0) {
           em.pauseTimer -= dt;
-          em.mesh.rotation.y += Math.sin(t * 1.8 + em.phase) * 0.018;
-          const pa = em.mesh.userData && em.mesh.userData.petAnim;
-          if (pa && pa.tail) pa.tail.rotation.z = Math.sin(t * 9.0 + em.phase) * 0.45;
+          if (em.waveTimer > 0) {
+            em.waveTimer -= dt;
+            if (anim) {
+              anim.leftLeg.rotation.x *= 0.8;
+              anim.rightLeg.rotation.x *= 0.8;
+              anim.rightArm.rotation.x = -2.35 + Math.sin(t * 10.0) * 0.35; // 반갑게 손 흔들기!
+              anim.leftArm.rotation.x *= 0.8;
+            }
+          } else {
+            em.mesh.rotation.y += Math.sin(t * 1.8 + em.phase) * 0.018;
+          }
           return;
         }
         const dx = em.targetX - curX;
@@ -2685,28 +2882,14 @@
           while (diff < -Math.PI) diff += Math.PI * 2;
           em.mesh.rotation.y += diff * Math.min(1, dt * 5.5);
         }
-        em.phase += dt * em.speed * (em.isPet ? 6.5 : 3.5);
-        if (em.isPet) {
-          const pa = em.mesh.userData && em.mesh.userData.petAnim;
-          if (pa) {
-            const sw = Math.sin(em.phase) * 0.42;
-            pa.legs[0].rotation.x = sw;
-            pa.legs[3].rotation.x = sw;
-            pa.legs[1].rotation.x = -sw;
-            pa.legs[2].rotation.x = -sw;
-            pa.tail.rotation.z = Math.sin(t * 8.5 + em.phase) * 0.42;
-            pa.bodyGrp.position.y = Math.abs(Math.sin(em.phase)) * 0.04;
-          }
-        } else {
-          const anim = em.mesh.userData && em.mesh.userData.anim;
-          if (anim) {
-            const sw = Math.sin(em.phase) * 0.28;
-            anim.leftLeg.rotation.x = sw;
-            anim.rightLeg.rotation.x = -sw;
-            anim.leftArm.rotation.x = -sw * 0.65;
-            anim.rightArm.rotation.x = sw * 0.65;
-            anim.bodyGroup.position.y = Math.abs(Math.sin(em.phase)) * 0.032;
-          }
+        em.phase += dt * em.speed * 3.5;
+        if (anim) {
+          const sw = Math.sin(em.phase) * 0.28;
+          anim.leftLeg.rotation.x = sw;
+          anim.rightLeg.rotation.x = -sw;
+          anim.leftArm.rotation.x = -sw * 0.65;
+          anim.rightArm.rotation.x = sw * 0.65;
+          anim.bodyGroup.position.y = Math.abs(Math.sin(em.phase)) * 0.032;
         }
       });
 
@@ -2756,6 +2939,17 @@
         targetFocus.x += (player.position.x - targetFocus.x) * (isWalkMode ? 0.35 : 0.14);
         targetFocus.y += (1.2 - targetFocus.y) * 0.14;
         targetFocus.z += (player.position.z - targetFocus.z) * (isWalkMode ? 0.35 : 0.14);
+      }
+
+      // 커서 화면 가장자리 대고 맵 부드럽게 이동 (모달 열림 시 비활성)
+      if ((edgePanX !== 0 || edgePanY !== 0) && !dragging && !document.body.classList.contains("modal-open")) {
+        const panSpd = Math.max(12, camDist * 0.34) * dt;
+        const cosY = Math.cos(camYaw);
+        const sinY = Math.sin(camYaw);
+        const moveX = (edgePanX * cosY + edgePanY * sinY) * panSpd;
+        const moveZ = (-edgePanX * sinY + edgePanY * cosY) * panSpd;
+        targetFocus.x = Math.max(-72, Math.min(72, targetFocus.x + moveX));
+        targetFocus.z = Math.max(-48, Math.min(46, targetFocus.z + moveZ));
       }
 
       currentFocus.lerp(targetFocus, 0.28);
