@@ -1847,6 +1847,210 @@
       });
     });
 
+    // ===== 7-B. 4대 이벤트 마스코트 (가락시장 유박사 · 단비 · 강아지 · 고양이 — 클릭 시 스탬프 이벤트!) =====
+    const eventMascotMeshes = [];
+    const eventMascots = [];
+    window.__GARAK_EVENT_FOUND = window.__GARAK_EVENT_FOUND || new Set();
+
+    function makeNameSprite(label, bgHex, borderHex, textHex) {
+      const c = document.createElement("canvas");
+      c.width = 320;
+      c.height = 72;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 308, 60, 28);
+      ctx.fill();
+      ctx.strokeStyle = borderHex;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.fillStyle = textHex;
+      ctx.font = "900 28px 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, 160, 38);
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(2.4, 0.56, 1);
+      return sp;
+    }
+
+    function makeYoobaksaMascot() {
+      const g = makeVisitorAvatar({ idx: 99, scale: 1.12, hasHat: false, hasCapBrim: false, hasBag: true });
+      // 네이비 자켓 + 골드 넥타이 느낌 + 안경 포인트
+      const glasses = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.11, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2, metalness: 0.6 })
+      );
+      glasses.position.set(0, 1.56, 0.23);
+      g.add(glasses);
+      const badge = makeNameSprite("⭐ 가락시장 유박사", "rgba(15,23,42,0.92)", "#f5b95b", "#fde68a");
+      badge.position.set(0, 2.55, 0);
+      g.add(badge);
+      return g;
+    }
+
+    function makeDanbiMascot() {
+      const g = makeVisitorAvatar({ idx: 77, scale: 0.96, hasHat: false, hasCapBrim: false, hasBag: true });
+      // 단비 시그니처 핑크 리본 머리띠
+      const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.35 });
+      [-0.16, 0.16].forEach((rx) => {
+        const bow = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), ribbonMat);
+        bow.scale.set(1.2, 0.75, 0.7);
+        bow.position.set(rx, 1.88, 0.04);
+        g.add(bow);
+      });
+      const badge = makeNameSprite("🌸 단비", "rgba(131,24,67,0.9)", "#f9a8d4", "#fdf2f8");
+      badge.position.set(0, 2.42, 0);
+      g.add(badge);
+      return g;
+    }
+
+    function makePetMascot(type) {
+      const g = new THREE.Group();
+      const bodyGrp = new THREE.Group();
+      g.add(bodyGrp);
+      const isDog = type === "dog";
+      const coat = new THREE.MeshStandardMaterial({ color: isDog ? 0xd99b52 : 0xf59e0b, roughness: 0.6 });
+      const belly = new THREE.MeshStandardMaterial({ color: isDog ? 0xfef3c7 : 0xffffff, roughness: 0.65 });
+      const dark = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3 });
+
+      // 몸통
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(isDog ? 0.44 : 0.34, isDog ? 0.34 : 0.28, isDog ? 0.78 : 0.64), coat);
+      torso.position.set(0, isDog ? 0.42 : 0.34, 0);
+      bodyGrp.add(torso);
+
+      // 머리
+      const head = new THREE.Mesh(new THREE.SphereGeometry(isDog ? 0.24 : 0.20, 12, 10), coat);
+      head.position.set(0, isDog ? 0.64 : 0.54, isDog ? 0.42 : 0.34);
+      bodyGrp.add(head);
+
+      // 코 & 눈
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), isDog ? dark : new THREE.MeshStandardMaterial({ color: 0xfb7185 }));
+      nose.position.set(0, isDog ? 0.61 : 0.52, isDog ? 0.65 : 0.53);
+      bodyGrp.add(nose);
+      [-0.08, 0.08].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), dark);
+        eye.position.set(ex, isDog ? 0.68 : 0.58, isDog ? 0.60 : 0.49);
+        bodyGrp.add(eye);
+      });
+
+      // 귀 (강아지: 처진/둥근 귀, 고양이: 뾰족한 세모 귀!)
+      [-0.14, 0.14].forEach((ex) => {
+        const ear = isDog
+          ? new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.20, 0.08), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.6 }))
+          : new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.19, 4), coat);
+        ear.position.set(ex, isDog ? 0.64 : 0.75, isDog ? 0.38 : 0.32);
+        bodyGrp.add(ear);
+      });
+
+      // 빨간/민트 목줄
+      const collar = new THREE.Mesh(
+        new THREE.TorusGeometry(isDog ? 0.18 : 0.14, 0.035, 8, 16),
+        new THREE.MeshStandardMaterial({ color: isDog ? 0xef4444 : 0x38bdf8, roughness: 0.4 })
+      );
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(0, isDog ? 0.52 : 0.44, isDog ? 0.30 : 0.24);
+      bodyGrp.add(collar);
+
+      // 4다리
+      const legGeo = new THREE.CylinderGeometry(0.055, 0.045, isDog ? 0.30 : 0.24, 8);
+      const legs = [];
+      [[-0.13, 0.24], [0.13, 0.24], [-0.13, -0.24], [0.13, -0.24]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(legGeo, belly);
+        leg.position.set(lx, isDog ? 0.16 : 0.13, lz);
+        bodyGrp.add(leg);
+        legs.push(leg);
+      });
+
+      // 살랑이는 꼬리
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, isDog ? 0.36 : 0.44, 8), coat);
+      tail.position.set(0, isDog ? 0.56 : 0.54, isDog ? -0.44 : -0.36);
+      tail.rotation.x = isDog ? -0.65 : -0.35;
+      bodyGrp.add(tail);
+
+      const badge = isDog
+        ? makeNameSprite("🐶 강아지 복실이", "rgba(120,53,15,0.92)", "#fbbf24", "#fef3c7")
+        : makeNameSprite("🐱 고양이 나비", "rgba(30,41,59,0.92)", "#38bdf8", "#e0f2fe");
+      badge.position.set(0, 1.32, 0);
+      g.add(badge);
+
+      g.userData.petAnim = { bodyGrp, legs, tail };
+      return g;
+    }
+
+    const mascotSpecs = [
+      {
+        id: "mascot_yoobaksa",
+        name: "가락시장 유박사",
+        mesh: makeYoobaksaMascot(),
+        xi: 4,
+        zi: 5,
+        speed: 0.92,
+        greet: "⭐ 가락시장 유박사를 찾으셨네요! 오늘도 신선한 수산·축산 구경 즐겁게 하세요 🎉",
+      },
+      {
+        id: "mascot_danbi",
+        name: "단비",
+        mesh: makeDanbiMascot(),
+        xi: 5,
+        zi: 4,
+        speed: 1.02,
+        greet: "🌸 안녕! 나는 단비야~ 수산동 모듬회랑 축산동 한우 구경 같이 가자!",
+      },
+      {
+        id: "mascot_dog",
+        name: "강아지 복실이",
+        mesh: makePetMascot("dog"),
+        xi: 6,
+        zi: 5,
+        speed: 1.15,
+        isPet: true,
+        greet: "🐶 멍멍! 귀여운 강아지 복실이를 찾으셨어요! 꼬리를 흔들며 반겨주네요!",
+      },
+      {
+        id: "mascot_cat",
+        name: "고양이 나비",
+        mesh: makePetMascot("cat"),
+        xi: 2,
+        zi: 5,
+        speed: 0.96,
+        isPet: true,
+        greet: "🐱 야옹~ 수산동 어항 구경하는 고양이 나비를 찾으셨어요!",
+      },
+    ];
+
+    mascotSpecs.forEach((ms) => {
+      const sx = CORR_XS[ms.xi] + (Math.random() - 0.5) * 1.4;
+      const sz = CORR_ZS[ms.zi] + (Math.random() - 0.5) * 1.4;
+      ms.mesh.position.set(sx, 0, sz);
+      ms.mesh.traverse((ch) => {
+        ch.userData.eventMascot = { id: ms.id, name: ms.name, greet: ms.greet };
+      });
+      scene.add(ms.mesh);
+      eventMascotMeshes.push(ms.mesh);
+      const first = pickNaturalTarget(sx, sz, ms.xi, ms.zi, -1, -1);
+      eventMascots.push({
+        id: ms.id,
+        name: ms.name,
+        mesh: ms.mesh,
+        isPet: !!ms.isPet,
+        curXi: ms.xi,
+        curZi: ms.zi,
+        prevXi: -1,
+        prevZi: -1,
+        nextXi: first.xi,
+        nextZi: first.zi,
+        targetX: first.tx,
+        targetZ: first.tz,
+        speed: ms.speed,
+        phase: Math.random() * Math.PI * 2,
+        pauseTimer: 0,
+        jumpTimer: 0,
+      });
+    });
+
     // ===== 8. 카메라 컨트롤 + BFS 최단 복도 길찾기 + 목적지 마커 =====
     let isOverview = true;
     let isWalkMode = false;
@@ -2028,6 +2232,31 @@
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
+
+      // 4대 이벤트 마스코트(유박사·단비·강아지·고양이) 클릭 시 스탬프 보물찾기 이벤트 반응!
+      const mHits = raycaster.intersectObjects(eventMascotMeshes, true);
+      if (mHits.length) {
+        const em = mHits[0].object.userData && mHits[0].object.userData.eventMascot;
+        if (em) {
+          window.__GARAK_EVENT_FOUND.add(em.id);
+          const foundCnt = window.__GARAK_EVENT_FOUND.size;
+          const mObj = eventMascots.find((x) => x.id === em.id);
+          if (mObj) mObj.jumpTimer = 0.85;
+          const toastMsg =
+            foundCnt >= 4
+              ? `🎉 축하합니다! 유박사·단비·강아지·고양이 4마리 모두 찾으셨어요! (이벤트 4/4 완료)`
+              : `${em.greet} [이벤트 스탬프 ${foundCnt}/4]`;
+          const toastEl = document.getElementById("toast");
+          if (toastEl) {
+            toastEl.textContent = toastMsg;
+            toastEl.classList.add("show");
+            clearTimeout(window.__garakMascotToastTimer);
+            window.__garakMascotToastTimer = setTimeout(() => toastEl.classList.remove("show"), 4200);
+          }
+          requestWake();
+          return;
+        }
+      }
 
       const hits = raycaster.intersectObjects(clickableZones, true);
       if (hits.length) {
@@ -2400,6 +2629,84 @@
           anim.leftArm.rotation.x = -sw * 0.65;
           anim.rightArm.rotation.x = sw * 0.65;
           anim.bodyGroup.position.y = Math.abs(Math.sin(n.phase)) * 0.032;
+        }
+      });
+
+      // 4대 이벤트 마스코트(유박사 · 단비 · 강아지 · 고양이) 자유 순찰 + 4족 꼬리 살랑임 + 클릭 점프!
+      eventMascots.forEach((em) => {
+        if (em.jumpTimer > 0) {
+          em.jumpTimer = Math.max(0, em.jumpTimer - dt);
+          em.mesh.position.y = Math.sin((em.jumpTimer / 0.85) * Math.PI) * 0.65;
+        } else {
+          em.mesh.position.y = 0;
+        }
+        const curX = em.mesh.position.x;
+        const curZ = em.mesh.position.z;
+        if (em.pauseTimer > 0) {
+          em.pauseTimer -= dt;
+          em.mesh.rotation.y += Math.sin(t * 1.8 + em.phase) * 0.018;
+          const pa = em.mesh.userData && em.mesh.userData.petAnim;
+          if (pa && pa.tail) pa.tail.rotation.z = Math.sin(t * 9.0 + em.phase) * 0.45;
+          return;
+        }
+        const dx = em.targetX - curX;
+        const dz = em.targetZ - curZ;
+        const dist = Math.hypot(dx, dz);
+        const step = em.speed * dt;
+        if (dist <= Math.max(0.45, step)) {
+          em.prevXi = em.curXi;
+          em.prevZi = em.curZi;
+          em.curXi = em.nextXi;
+          em.curZi = em.nextZi;
+          const nxt = pickNaturalTarget(curX, curZ, em.curXi, em.curZi, em.prevXi, em.prevZi);
+          em.nextXi = nxt.xi;
+          em.nextZi = nxt.zi;
+          em.targetX = nxt.tx;
+          em.targetZ = nxt.tz;
+          if (Math.random() < 0.35) em.pauseTimer = 1.5 + Math.random() * 2.2;
+        } else {
+          const ux = dx / dist;
+          const uz = dz / dist;
+          const nx = curX + ux * step;
+          const nz = curZ + uz * step;
+          if (!isBlockedPoint(nx, nz)) {
+            em.mesh.position.x = nx;
+            em.mesh.position.z = nz;
+          } else {
+            const nxt = pickNaturalTarget(curX, curZ, em.curXi, em.curZi, em.prevXi, em.prevZi);
+            em.nextXi = nxt.xi;
+            em.nextZi = nxt.zi;
+            em.targetX = nxt.tx;
+            em.targetZ = nxt.tz;
+          }
+          const wantYaw = Math.atan2(ux, uz);
+          let diff = wantYaw - em.mesh.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          em.mesh.rotation.y += diff * Math.min(1, dt * 5.5);
+        }
+        em.phase += dt * em.speed * (em.isPet ? 6.5 : 3.5);
+        if (em.isPet) {
+          const pa = em.mesh.userData && em.mesh.userData.petAnim;
+          if (pa) {
+            const sw = Math.sin(em.phase) * 0.42;
+            pa.legs[0].rotation.x = sw;
+            pa.legs[3].rotation.x = sw;
+            pa.legs[1].rotation.x = -sw;
+            pa.legs[2].rotation.x = -sw;
+            pa.tail.rotation.z = Math.sin(t * 8.5 + em.phase) * 0.42;
+            pa.bodyGrp.position.y = Math.abs(Math.sin(em.phase)) * 0.04;
+          }
+        } else {
+          const anim = em.mesh.userData && em.mesh.userData.anim;
+          if (anim) {
+            const sw = Math.sin(em.phase) * 0.28;
+            anim.leftLeg.rotation.x = sw;
+            anim.rightLeg.rotation.x = -sw;
+            anim.leftArm.rotation.x = -sw * 0.65;
+            anim.rightArm.rotation.x = sw * 0.65;
+            anim.bodyGroup.position.y = Math.abs(Math.sin(em.phase)) * 0.032;
+          }
         }
       });
 
