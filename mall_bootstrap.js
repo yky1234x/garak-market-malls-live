@@ -527,5 +527,48 @@
         setTimeout(() => tryDeepJump(12), 450);
       }
     } catch {}
+
+    // 6. PG 심사 필수: 사업자 정보 푸터 & 이용약관·개인정보처리방침·환불규정 접근 바 (화면 방해 최소화)
+    if (!document.getElementById("garakLegalFooterBtn")) {
+      const lBtn = document.createElement("button");
+      lBtn.id = "garakLegalFooterBtn";
+      lBtn.type = "button";
+      lBtn.textContent = "📋 사업자정보 · 약관";
+      lBtn.style.cssText =
+        "position:fixed;left:12px;bottom:14px;z-index:44;padding:6px 10px;border-radius:999px;" +
+        "border:1px solid rgba(148,163,184,0.38);background:rgba(15,23,42,0.86);color:#cbd5e1;" +
+        "font-size:11px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);";
+      document.body.appendChild(lBtn);
+
+      const lPop = document.createElement("div");
+      lPop.id = "garakLegalFooterPop";
+      lPop.style.cssText =
+        "display:none;position:fixed;left:12px;bottom:50px;z-index:48;width:min(360px,calc(100vw - 24px));" +
+        "padding:14px 15px;border-radius:14px;background:rgba(15,23,42,0.96);color:#e2e8f0;" +
+        "border:1px solid rgba(245,185,91,0.55);box-shadow:0 16px 40px rgba(0,0,0,0.55);font-size:11.5px;line-height:1.65;";
+      lPop.innerHTML =
+        `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
+        `<strong style="color:#fde68a;font-size:12.5px;">📋 가락몰 1F 3D 통합몰 · 사업자 고지</strong>` +
+        `<button type="button" id="btnCloseLegalPop" style="background:transparent;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">✕</button>` +
+        `</div>` +
+        `<div>상호: 가락시장 유박사 | 대표자: 유박사<br/>` +
+        `사업자등록번호: 000-00-00000 (심사 전 입력)<br/>` +
+        `통신판매업신고: 제 2026-서울송파-0000 호<br/>` +
+        `주소: 서울 송파구 양재대로 932 가락몰 판매동 1층<br/>` +
+        `고객센터: 010-0000-0000 | yky1234x@gmail.com</div>` +
+        `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.22);">` +
+        `<a href="terms.html" target="_blank" rel="noopener" style="color:#bae6fd;font-weight:800;text-decoration:none;">이용약관</a> · ` +
+        `<a href="privacy.html" target="_blank" rel="noopener" style="color:#bae6fd;font-weight:800;text-decoration:none;">개인정보처리방침</a> · ` +
+        `<a href="refund.html" target="_blank" rel="noopener" style="color:#bae6fd;font-weight:800;text-decoration:none;">교환·환불규정</a> · ` +
+        `<a href="proposal.html" target="_blank" rel="noopener" style="color:#fde68a;font-weight:800;text-decoration:none;">무료입점</a>` +
+        `</div>`;
+      document.body.appendChild(lPop);
+
+      lBtn.addEventListener("click", () => {
+        lPop.style.display = lPop.style.display === "none" ? "block" : "none";
+      });
+      const closePop = document.getElementById("btnCloseLegalPop");
+      if (closePop) closePop.addEventListener("click", () => (lPop.style.display = "none"));
+    }
   });
 })();
