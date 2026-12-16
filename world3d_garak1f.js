@@ -1355,6 +1355,81 @@
       return g;
     }
 
+    // 🎅 크리스마스 산타 할아버지 3D 아바타 (빨간 코트·검은 벨트·흰 수염·고깔 산타모자·등에 멘 선물 보따리)
+    const santaRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+    const santaWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+    const santaBeltMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 });
+    const santaGoldMat = new THREE.MeshStandardMaterial({ color: 0xffd000, emissive: 0xf59e0b, emissiveIntensity: 0.4, roughness: 0.25 });
+    const santaSackMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55 });
+
+    function makeSantaAvatar(scale) {
+      const s = scale || 1.08;
+      const g = new THREE.Group();
+      const bodyGroup = new THREE.Group();
+      g.add(bodyGroup);
+
+      const leftLeg = new THREE.Mesh(sharedGeo.leg, santaRedMat);
+      leftLeg.position.set(-0.12, 0.27, 0);
+      bodyGroup.add(leftLeg);
+      const rightLeg = new THREE.Mesh(sharedGeo.leg, santaRedMat);
+      rightLeg.position.set(0.12, 0.27, 0);
+      bodyGroup.add(rightLeg);
+
+      // 빨간 산타 코트 + 하얀 밑단 + 검은 벨트 + 황금 버클
+      const torso = new THREE.Mesh(sharedGeo.torso, santaRedMat);
+      torso.scale.set(1.18, 1.05, 1.18);
+      torso.position.y = 0.88;
+      bodyGroup.add(torso);
+      const coatHem = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.12, 10), santaWhiteMat);
+      coatHem.position.y = 0.56;
+      bodyGroup.add(coatHem);
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.34, 0.11, 10), santaBeltMat);
+      belt.position.y = 0.78;
+      bodyGroup.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.06), santaGoldMat);
+      buckle.position.set(0, 0.78, 0.33);
+      bodyGroup.add(buckle);
+
+      // 팔
+      const leftArm = new THREE.Mesh(sharedGeo.limb, santaRedMat);
+      leftArm.position.set(-0.36, 0.90, 0);
+      bodyGroup.add(leftArm);
+      const rightArm = new THREE.Mesh(sharedGeo.limb, santaRedMat);
+      rightArm.position.set(0.36, 0.90, 0);
+      bodyGroup.add(rightArm);
+
+      // 등에 멘 커다란 선물 보따리
+      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.32, 9, 7), santaSackMat);
+      sack.scale.set(1.0, 1.15, 0.85);
+      sack.position.set(0, 1.02, -0.34);
+      bodyGroup.add(sack);
+
+      // 얼굴 + 풍성한 하얀 수염
+      const head = new THREE.Mesh(sharedGeo.head, skinMatCache[0]);
+      head.position.y = 1.48;
+      bodyGroup.add(head);
+      const beard = new THREE.Mesh(new THREE.SphereGeometry(0.20, 8, 6), santaWhiteMat);
+      beard.scale.set(1.0, 1.15, 0.75);
+      beard.position.set(0, 1.32, 0.16);
+      bodyGroup.add(beard);
+
+      // 빨간 고깔 산타 모자 + 하얀 테두리 + 꼭대기 방울
+      const hatTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.09, 10), santaWhiteMat);
+      hatTrim.position.y = 1.62;
+      bodyGroup.add(hatTrim);
+      const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.23, 0.48, 10), santaRedMat);
+      hatCone.position.set(0, 1.88, -0.03);
+      hatCone.rotation.x = -0.18;
+      bodyGroup.add(hatCone);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 7, 6), santaWhiteMat);
+      pom.position.set(0, 2.11, -0.08);
+      bodyGroup.add(pom);
+
+      bodyGroup.scale.set(s, s, s);
+      g.userData.anim = { bodyGroup, leftLeg, rightLeg, leftArm, rightArm };
+      return g;
+    }
+
     const player = makeVisitorAvatar({ idx: 0, label: "나 · 방문객", scale: 1.06, hasCapBrim: true, hasHat: true });
     player.position.set(0, 0, 42.0);
     scene.add(player);
@@ -1396,17 +1471,26 @@
       { axis: "x", fixed: 32.5, min: 8, max: 62, pos: 48, dir: -1, speed: 1.4 },
       { axis: "x", fixed: 21.5, min: 8, max: 62, pos: 26, dir: 1, speed: 1.6 },
       { axis: "x", fixed: 10.5, min: 8, max: 62, pos: 52, dir: -1, speed: 1.35 },
+      // 🎅 산타 할아버지 6명 (중앙 메인 복도 2 + 수산동 복도 2 + 축산동 복도 2)
+      { axis: "z", fixed: -2.6, min: -38, max: 38, pos: 26, dir: -1, speed: 1.35, isSanta: true },
+      { axis: "z", fixed: 2.6, min: -38, max: 38, pos: -22, dir: 1, speed: 1.3, isSanta: true },
+      { axis: "x", fixed: 42.5, min: -58, max: -10, pos: -32, dir: 1, speed: 1.35, isSanta: true },
+      { axis: "z", fixed: -32.5, min: -36, max: 38, pos: 14, dir: -1, speed: 1.3, isSanta: true },
+      { axis: "x", fixed: 42.5, min: 10, max: 58, pos: 32, dir: -1, speed: 1.35, isSanta: true },
+      { axis: "z", fixed: 32.5, min: -36, max: 38, pos: -8, dir: 1, speed: 1.3, isSanta: true },
     ];
 
     const scales = [0.96, 1.04, 1.0, 0.78, 1.08, 0.94, 1.02, 0.98];
     const npcs = npcSpecs.map((r, i) => {
-      const m = makeVisitorAvatar({
-        idx: i + 1,
-        scale: scales[i % scales.length],
-        hasHat: i % 3 === 0,
-        hasCapBrim: i % 5 === 0,
-        hasBag: i % 2 === 0,
-      });
+      const m = r.isSanta
+        ? makeSantaAvatar(1.12)
+        : makeVisitorAvatar({
+            idx: i + 1,
+            scale: scales[i % scales.length],
+            hasHat: i % 3 === 0,
+            hasCapBrim: i % 5 === 0,
+            hasBag: i % 2 === 0,
+          });
       if (r.axis === "z") {
         m.position.set(r.fixed, 0, r.pos);
         m.rotation.y = r.dir > 0 ? 0 : Math.PI;
