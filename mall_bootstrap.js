@@ -110,18 +110,24 @@
       finder.id = "shopQuickFinder";
       finder.style.cssText =
         "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:45;" +
-        "width:clamp(280px,44vw,560px);max-width:calc(100vw - 24px);font-family:inherit;";
+        "width:clamp(300px,54vw,700px);max-width:calc(100vw - 20px);font-family:inherit;";
       finder.innerHTML =
         `<div id="shopFinderDropdown" style="display:none;margin-bottom:8px;max-height:min(38vh,280px);overflow-y:auto;` +
         `border-radius:14px;background:rgba(15,23,42,0.95);border:1px solid rgba(56,189,248,0.45);` +
         `box-shadow:0 12px 32px rgba(0,0,0,0.5);padding:8px;"></div>` +
-        `<div style="display:flex;align-items:center;gap:8px;padding:7px 8px 7px 14px;border-radius:999px;` +
+        `<div style="display:flex;align-items:center;gap:8px;width:100%;">` +
+        `<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:7px 8px 7px 14px;border-radius:999px;` +
         `background:rgba(15,23,42,0.92);border:1.5px solid rgba(245,185,91,0.62);box-shadow:0 8px 24px rgba(0,0,0,0.45);">` +
         `<span style="font-size:15px;flex-shrink:0;">🔍</span>` +
         `<input id="shopFinderInput" type="search" placeholder="상점 찾기 (예: 다해수산, 온달, B12, 한우)" ` +
         `style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#f8fafc;font-size:13.5px;font-weight:600;" />` +
-        `<button id="shopFinderToggle" type="button" style="padding:6px 14px;border-radius:999px;border:1px solid rgba(245,185,91,0.65);` +
-        `background:rgba(245,185,91,0.22);color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;flex-shrink:0;">상점 찾기</button>` +
+        `<button id="shopFinderToggle" type="button" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(245,185,91,0.65);` +
+        `background:rgba(245,185,91,0.22);color:#fde68a;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;">상점 찾기</button>` +
+        `</div>` +
+        `<button id="btnBottomCustomQuote" type="button" title="가족행사·회식·당일택배 인원/예산 입력 시 선착순 3팀 맞춤 제안" ` +
+        `style="padding:11px 16px;border-radius:999px;border:1.5px solid #fef08a;background:linear-gradient(135deg,#f59e0b,#eab308,#d97706);` +
+        `color:#191600;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0;white-space:nowrap;` +
+        `box-shadow:0 8px 24px rgba(245,158,11,0.45);">🎁 3팀 맞춤 추천</button>` +
         `</div>`;
       document.body.appendChild(finder);
 
@@ -329,19 +335,20 @@
     const cartModalBody = document.querySelector("#cartModal .modal-body") || document.getElementById("cartList");
     if (cfg.enableFulfillmentSelector && cartModalBody && !document.getElementById("fulfillmentBox")) {
       const modes = [
-        { id: "delivery", label: "🚚 배달 / 택배", desc: "집 앞까지 빙장·진공 포장 배송" },
-        { id: "pickup", label: "🛍️ 점포 방문 픽업", desc: "주문 후 1층 해당 호수 점포에서 바로 수령" },
-        { id: "charim", label: "🍽️ 3층 차림식당 식사", desc: "1층 수령 후 3층 차림식당(양념집)에서 바로 식사" },
+        { id: "same_day_parcel", label: "🚚 당일 택배", desc: "수도권 당일 저녁 도착 (오늘의픽업 · 팀프레시 콜드체인 빙장/보냉 포장)" },
+        { id: "quick_delivery", label: "🛵 당일 배달·퀵", desc: "가락몰 인근 당일 퀵·배달 (송파·강남·서초·분당·위례·하남 — 제휴 업체 연동 예정)" },
+        { id: "pickup", label: "🛍️ 1층 방문 픽업", desc: "주문 후 1층 해당 호수 점포에서 대기 없이 바로 수령" },
+        { id: "charim", label: "🍽️ 3층 차림식당", desc: "1층 수령 후 3층 차림식당(양념집)에서 바로 식사" },
       ];
-      window.GARAK_FULFILLMENT_MODE = "delivery";
+      window.GARAK_FULFILLMENT_MODE = "same_day_parcel";
 
       const fBox = document.createElement("div");
       fBox.id = "fulfillmentBox";
       fBox.style.cssText =
         "margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(245,185,91,0.35);";
       fBox.innerHTML =
-        `<div style="font-size:12.5px;font-weight:800;color:#fde68a;margin-bottom:8px;">📍 수령 · 이용 방식 선택 (수산+축산 동시 주문)</div>` +
-        `<div id="fulfillmentBtns" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">` +
+        `<div style="font-size:12.5px;font-weight:800;color:#fde68a;margin-bottom:8px;">📍 수령 · 배송 방식 선택 (당일 택배 · 배달 · 픽업 · 3층 차림)</div>` +
+        `<div id="fulfillmentBtns" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">` +
         modes
           .map(
             (m, idx) =>
@@ -568,6 +575,167 @@
       });
       const closePop = document.getElementById("btnCloseLegalPop");
       if (closePop) closePop.addEventListener("click", () => (lPop.style.display = "none"));
+    }
+
+    // 7. 가족행사·회식 선착순 3팀 맞춤 추천 요청(역경매) 시범 모달 — 상단 #btnOpenBulk 연결
+    const bulkBtn = document.getElementById("btnOpenBulk");
+    if (bulkBtn && !document.getElementById("customQuoteModal")) {
+      bulkBtn.textContent = "🎁 행사·3팀 맞춤 추천";
+      bulkBtn.title = "가족행사·회식·3층 차림 인원/예산 입력 시 유료 입점 상점 선착순 3팀이 맞춤 구성을 제안합니다";
+
+      const qModal = document.createElement("div");
+      qModal.id = "customQuoteModal";
+      qModal.style.cssText =
+        "display:none;position:fixed;inset:0;z-index:85;background:rgba(2,6,23,0.78);backdrop-filter:blur(4px);" +
+        "align-items:center;justify-content:center;padding:14px;";
+      qModal.innerHTML = `
+        <div style="width:min(580px,100%);max-height:88vh;overflow-y:auto;background:#0f172a;color:#f8fafc;border:1.5px solid rgba(245,185,91,0.65);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px;background:linear-gradient(135deg,#1e293b,#172554);border-bottom:1px solid rgba(245,185,91,0.35);">
+            <div>
+              <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(245,185,91,0.2);border:1px solid #f5b95b;color:#fde68a;font-size:11px;font-weight:800;">선착순 3팀 맞춤 견적 · 시범 체험</span>
+              <h3 style="margin:6px 0 3px;font-size:17px;font-weight:900;color:#fff;">🎁 가족행사 · 회식 맞춤 추천 요청</h3>
+              <p style="margin:0;font-size:12px;color:#cbd5e1;">인원과 예산을 올리면 유료 입점 상점 <strong>선착순 3팀</strong>이 맞춤 구성과 서비스를 제안합니다.</p>
+            </div>
+            <button type="button" id="btnCloseQuoteModal" style="padding:6px 10px;border-radius:9px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#e2e8f0;font-size:13px;font-weight:800;cursor:pointer;">닫기 ✕</button>
+          </div>
+          <div style="padding:16px 18px 20px;">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+              <label style="font-size:12px;font-weight:800;color:#fde68a;">👥 인원수
+                <select id="qPeople" style="width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#fff;font-size:13px;font-weight:700;">
+                  <option value="4~5명">4~5명 (소규모 가족모임)</option>
+                  <option value="6~8명" selected>6~8명 (가족행사·팀 회식)</option>
+                  <option value="10~15명">10~15명 (단체 회식·파티)</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:800;color:#fde68a;">💰 희망 예산 (10만 원 이상)
+                <select id="qBudget" style="width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#fff;font-size:13px;font-weight:700;">
+                  <option value="150000">15만 원대</option>
+                  <option value="250000" selected>25만 원대</option>
+                  <option value="400000">40만 원대</option>
+                  <option value="600000">60만 원 이상</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:800;color:#fde68a;">🐟🥩 원하는 구성
+                <select id="qCategory" style="width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#fff;font-size:13px;font-weight:700;">
+                  <option value="susan">🐟 수산 중심 (모듬회·방어·대게)</option>
+                  <option value="chuksan">🥩 축산 중심 (1++ 한우·한돈)</option>
+                  <option value="combo" selected>🐟+🥩 수산 + 축산 행사 콤보</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:800;color:#fde68a;">📍 이용 방식
+                <select id="qFulfill" style="width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#fff;font-size:13px;font-weight:700;">
+                  <option value="3층 차림식당" selected>🍽️ 3층 차림식당 식사</option>
+                  <option value="당일 택배 (오늘의픽업·팀프레시)">🚚 당일 택배 (오늘의픽업·팀프레시 수도권)</option>
+                  <option value="당일 퀵·배달">🛵 당일 퀵·배달 (강남·송파·분당·위례 등)</option>
+                  <option value="1층 방문 픽업">🚶 1층 점포 방문 픽업</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" id="btnSendQuoteReq" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#f5b95b,#d97706);color:#191600;font-size:14px;font-weight:900;cursor:pointer;">🚀 유료 입점 상점에 맞춤 추천 요청 보내기 (선착순 3팀)</button>
+            <div id="qStatusBox" style="margin-top:12px;"></div>
+            <div id="qOffersList" style="display:flex;flex-direction:column;gap:9px;margin-top:10px;"></div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(qModal);
+
+      const closeQ = () => {
+        qModal.style.display = "none";
+        document.body.classList.remove("modal-open");
+        if (window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.setPaused) window.__GARAK_WORLD3D.setPaused(false);
+      };
+      qModal.querySelector("#btnCloseQuoteModal").addEventListener("click", closeQ);
+      qModal.addEventListener("click", (e) => { if (e.target === qModal) closeQ(); });
+
+      const openQuoteModal = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+        qModal.style.display = "flex";
+        document.body.classList.add("modal-open");
+        if (window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.setPaused) window.__GARAK_WORLD3D.setPaused(true);
+      };
+      bulkBtn.addEventListener("click", openQuoteModal, true);
+      const bottomQBtn = document.getElementById("btnBottomCustomQuote");
+      if (bottomQBtn) bottomQBtn.addEventListener("click", openQuoteModal);
+
+      const bonusPool = {
+        susan: ["🎁 특전: 완도 전복 2미 + 서더리 매운탕거리 무료", "🎁 특전: 생연어 뱃살 서비스 + 초대리 밥 제공", "🎁 특전: 멍게·개불 모둠 해산물 서비스 + 3층 직배송"],
+        chuksan: ["🎁 특전: 한우 1++ 차돌박이 150g 서비스 + 보냉백", "🎁 특전: 구이용 버섯·파채·특제소스 무료 증정", "🎁 특전: 한돈 항정살 200g 맛보기 서비스 제공"],
+      };
+
+      qModal.querySelector("#btnSendQuoteReq").addEventListener("click", () => {
+        const people = qModal.querySelector("#qPeople").value;
+        const budget = Number(qModal.querySelector("#qBudget").value || 250000);
+        const cat = qModal.querySelector("#qCategory").value;
+        const fulfill = qModal.querySelector("#qFulfill").value;
+        const statusEl = qModal.querySelector("#qStatusBox");
+        const listEl = qModal.querySelector("#qOffersList");
+        listEl.innerHTML = "";
+        statusEl.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.5);font-size:12.5px;color:#bae6fd;font-weight:700;">📡 가락몰 유료 입점 점포에 푸시 발송 완료! 선착순 3팀 제안을 수신 중입니다...</div>`;
+
+        const allZones = ((window.GARAK_MARKET_DATA || window.GARAK_DATA || {}).zones || []).filter((z) => z.mallType === "susan" || z.mallType === "chuksan");
+        const allProds = (window.GARAK_MARKET_DATA || window.GARAK_DATA || {}).products || [];
+        const susanZ = allZones.filter((z) => z.mallType === "susan");
+        const chuksanZ = allZones.filter((z) => z.mallType === "chuksan");
+        let picked = [];
+        if (cat === "susan") picked = susanZ.slice(0, 3);
+        else if (cat === "chuksan") picked = chuksanZ.slice(0, 3);
+        else picked = [susanZ[0], chuksanZ[0], susanZ[1] || chuksanZ[1]].filter(Boolean);
+
+        picked.forEach((z, idx) => {
+          setTimeout(() => {
+            const zProds = allProds.filter((p) => p.zone === z.id);
+            const repNames = zProds.slice(0, 2).map((p) => p.name).join(" + ") || "사장님 시그니처 행사 세트";
+            const offerPrice = Math.max(100000, budget - idx * 5000);
+            const isMeat = z.mallType === "chuksan";
+            const bonus = (isMeat ? bonusPool.chuksan : bonusPool.susan)[idx % 3];
+            const card = document.createElement("div");
+            card.style.cssText =
+              "padding:12px 14px;border-radius:12px;background:#1e293b;border:1px solid rgba(245,185,91,0.45);animation:garakFeedSlideIn 0.35s ease;";
+            card.innerHTML =
+              `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">` +
+              (z.ownerPhoto
+                ? `<img src="${z.ownerPhoto}" alt="${z.name}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #f5b95b;flex-shrink:0;" />`
+                : `<div style="width:42px;height:42px;border-radius:50%;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:18px;border:2px solid #f5b95b;">${z.icon || "🏪"}</div>`) +
+              `<div style="flex:1;min-width:0;">` +
+              `<div style="font-size:13px;font-weight:900;color:#fde68a;">선착순 ${idx + 1}팀 · ${z.name}</div>` +
+              `<div style="font-size:11.5px;color:#94a3b8;">${people} · ${fulfill} 맞춤 제안</div>` +
+              `</div>` +
+              `<div style="font-size:15px;font-weight:900;color:#fff;">${offerPrice.toLocaleString("ko-KR")}원</div>` +
+              `</div>` +
+              `<div style="font-size:12.5px;color:#f1f5f9;margin-bottom:4px;"><strong>추천 구성:</strong> ${repNames} (${people} 넉넉 구성)</div>` +
+              `<div style="font-size:12px;color:#7dd3fc;font-weight:700;margin-bottom:9px;">${bonus}</div>` +
+              `<button type="button" class="q-pick-btn" style="width:100%;padding:9px;border-radius:9px;border:none;background:#f5b95b;color:#191600;font-size:12.5px;font-weight:900;cursor:pointer;">✅ ${z.shortName || z.name} 구성으로 예약·주문서 담기</button>`;
+
+            card.querySelector(".q-pick-btn").addEventListener("click", () => {
+              let cart = [];
+              try { cart = JSON.parse(localStorage.getItem("garak_cart_v1") || "[]"); } catch {}
+              cart.push({
+                name: `[맞춤추천] ${z.shortName || z.name} ${people} 행사 세트`,
+                emoji: z.icon || "🎁",
+                option: `${fulfill} · ${bonus.replace("🎁 특전: ", "")}`,
+                price: offerPrice,
+                shippingFee: 0,
+                totalPrice: offerPrice,
+                pid: (zProds[0] && zProds[0].id) || z.id,
+              });
+              try { localStorage.setItem("garak_cart_v1", JSON.stringify(cart)); } catch {}
+              const cc = document.getElementById("cartCount");
+              if (cc) cc.textContent = String(cart.length);
+              closeQ();
+              const cartBtn = document.getElementById("btnCart") || document.getElementById("btnOpenCart");
+              if (cartBtn) cartBtn.click();
+            });
+
+            listEl.appendChild(card);
+            if (idx === picked.length - 1) {
+              statusEl.innerHTML = `<div style="padding:9px 12px;border-radius:10px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);font-size:12.5px;color:#a7f3d0;font-weight:800;">✅ 선착순 3팀 제안 도착 완료! 마음에 드는 구성을 골라 바로 예약하세요.</div>`;
+            }
+          }, 550 * (idx + 1));
+        });
+      });
     }
   });
 })();
