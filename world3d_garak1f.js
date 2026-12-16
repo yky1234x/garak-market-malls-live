@@ -1658,79 +1658,52 @@
     player.position.set(0, 0, 42.0);
     scene.add(player);
 
-    // 60명 방문객(일반 54명 + 산타 6명): 중앙 카페 복도(12) + 수산동(25) + 축산동(23) — 점포·카페 충돌 0%
-    const npcSpecs = [
-      // 중앙 대리석 메인 복도 10명 (카페·트리 바깥쪽 x = ±3.0, ±3.9)
-      { axis: "z", fixed: -3.8, min: -40, max: 40, pos: 34, dir: -1, speed: 1.55 },
-      { axis: "z", fixed: -3.0, min: -40, max: 40, pos: 14, dir: 1, speed: 1.35 },
-      { axis: "z", fixed: -3.6, min: -40, max: 40, pos: -10, dir: 1, speed: 1.7 },
-      { axis: "z", fixed: -2.9, min: -40, max: 40, pos: -30, dir: 1, speed: 1.25 },
-      { axis: "z", fixed: -3.4, min: -40, max: 40, pos: 2, dir: -1, speed: 1.4 },
-      { axis: "z", fixed: 3.8, min: -40, max: 40, pos: -32, dir: 1, speed: 1.5 },
-      { axis: "z", fixed: 3.0, min: -40, max: 40, pos: -8, dir: -1, speed: 1.4 },
-      { axis: "z", fixed: 3.6, min: -40, max: 40, pos: 18, dir: -1, speed: 1.65 },
-      { axis: "z", fixed: 2.9, min: -40, max: 40, pos: 36, dir: -1, speed: 1.3 },
-      { axis: "z", fixed: 3.4, min: -40, max: 40, pos: -20, dir: 1, speed: 1.45 },
-      // 수산동 세로 통로 14명 (x = -54.5, -43.5, -32.5, -21.5)
-      { axis: "z", fixed: -54.5, min: -38, max: 40, pos: 28, dir: -1, speed: 1.4 },
-      { axis: "z", fixed: -54.5, min: -38, max: 40, pos: -16, dir: 1, speed: 1.25 },
-      { axis: "z", fixed: -54.5, min: -38, max: 40, pos: 4, dir: 1, speed: 1.5 },
-      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: 32, dir: -1, speed: 1.6 },
-      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: -4, dir: 1, speed: 1.35 },
-      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: -28, dir: 1, speed: 1.45 },
-      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: 16, dir: -1, speed: 1.3 },
-      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: 22, dir: 1, speed: 1.5 },
-      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: -22, dir: 1, speed: 1.45 },
-      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: 36, dir: -1, speed: 1.35 },
-      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: -6, dir: -1, speed: 1.55 },
-      { axis: "z", fixed: -21.5, min: -38, max: 40, pos: 35, dir: -1, speed: 1.3 },
-      { axis: "z", fixed: -21.5, min: -38, max: 40, pos: 4, dir: -1, speed: 1.6 },
-      { axis: "z", fixed: -21.5, min: -38, max: 40, pos: -24, dir: 1, speed: 1.4 },
-      // 수산동 가로 통로 9명 (z = 42.5, 32.5, 21.5, 10.5, -0.5, -11.5, -22.5, -33.5)
-      { axis: "x", fixed: 42.5, min: -62, max: -8, pos: -50, dir: 1, speed: 1.5 },
-      { axis: "x", fixed: 42.5, min: -62, max: -8, pos: -18, dir: -1, speed: 1.35 },
-      { axis: "x", fixed: 32.5, min: -62, max: -8, pos: -20, dir: -1, speed: 1.35 },
-      { axis: "x", fixed: 32.5, min: -62, max: -8, pos: -54, dir: 1, speed: 1.5 },
-      { axis: "x", fixed: 21.5, min: -62, max: -8, pos: -42, dir: 1, speed: 1.6 },
-      { axis: "x", fixed: 10.5, min: -62, max: -8, pos: -14, dir: -1, speed: 1.4 },
-      { axis: "x", fixed: -0.5, min: -62, max: -8, pos: -36, dir: 1, speed: 1.45 },
-      { axis: "x", fixed: -11.5, min: -62, max: -8, pos: -24, dir: -1, speed: 1.3 },
-      { axis: "x", fixed: -22.5, min: -62, max: -8, pos: -48, dir: 1, speed: 1.5 },
-      // 축산동 세로 통로 12명 (x = 21.5, 32.5, 43.5, 54.5)
-      { axis: "z", fixed: 21.5, min: -38, max: 40, pos: 30, dir: -1, speed: 1.45 },
-      { axis: "z", fixed: 21.5, min: -38, max: 40, pos: -12, dir: 1, speed: 1.3 },
-      { axis: "z", fixed: 21.5, min: -38, max: 40, pos: 8, dir: -1, speed: 1.5 },
-      { axis: "z", fixed: 32.5, min: -38, max: 40, pos: 24, dir: 1, speed: 1.55 },
-      { axis: "z", fixed: 32.5, min: -38, max: 40, pos: -18, dir: 1, speed: 1.35 },
-      { axis: "z", fixed: 32.5, min: -38, max: 40, pos: 36, dir: -1, speed: 1.45 },
-      { axis: "z", fixed: 43.5, min: -38, max: 40, pos: 34, dir: -1, speed: 1.4 },
-      { axis: "z", fixed: 43.5, min: -38, max: 40, pos: -20, dir: 1, speed: 1.6 },
-      { axis: "z", fixed: 43.5, min: -38, max: 40, pos: 6, dir: -1, speed: 1.3 },
-      { axis: "z", fixed: 54.5, min: -38, max: 40, pos: 10, dir: -1, speed: 1.35 },
-      { axis: "z", fixed: 54.5, min: -38, max: 40, pos: -26, dir: 1, speed: 1.5 },
-      { axis: "z", fixed: 54.5, min: -38, max: 40, pos: 32, dir: -1, speed: 1.4 },
-      // 축산동 가로 통로 9명 (z = 42.5, 32.5, 21.5, 10.5, -0.5, -11.5, -22.5)
-      { axis: "x", fixed: 42.5, min: 8, max: 62, pos: 18, dir: 1, speed: 1.5 },
-      { axis: "x", fixed: 42.5, min: 8, max: 62, pos: 50, dir: -1, speed: 1.4 },
-      { axis: "x", fixed: 32.5, min: 8, max: 62, pos: 48, dir: -1, speed: 1.4 },
-      { axis: "x", fixed: 32.5, min: 8, max: 62, pos: 16, dir: 1, speed: 1.55 },
-      { axis: "x", fixed: 21.5, min: 8, max: 62, pos: 26, dir: 1, speed: 1.6 },
-      { axis: "x", fixed: 10.5, min: 8, max: 62, pos: 52, dir: -1, speed: 1.35 },
-      { axis: "x", fixed: -0.5, min: 8, max: 62, pos: 34, dir: 1, speed: 1.45 },
-      { axis: "x", fixed: -11.5, min: 8, max: 62, pos: 22, dir: -1, speed: 1.35 },
-      { axis: "x", fixed: -22.5, min: 8, max: 62, pos: 46, dir: 1, speed: 1.5 },
-      // 🎅 산타 할아버지 6명 (중앙 카페 복도 2 + 수산동 복도 2 + 축산동 복도 2)
-      { axis: "z", fixed: -3.3, min: -38, max: 38, pos: 26, dir: -1, speed: 1.35, isSanta: true },
-      { axis: "z", fixed: 3.3, min: -38, max: 38, pos: -22, dir: 1, speed: 1.3, isSanta: true },
-      { axis: "x", fixed: 42.5, min: -58, max: -10, pos: -32, dir: 1, speed: 1.35, isSanta: true },
-      { axis: "z", fixed: -32.5, min: -36, max: 38, pos: 14, dir: -1, speed: 1.3, isSanta: true },
-      { axis: "x", fixed: 42.5, min: 10, max: 58, pos: 32, dir: -1, speed: 1.35, isSanta: true },
-      { axis: "z", fixed: 32.5, min: -36, max: 38, pos: -8, dir: 1, speed: 1.3, isSanta: true },
-    ];
+    // ===== 7-2. 60명 캐릭터(방문객 54 + 산타 6) 복도 교차로 그래프 기반 자연 자유 순회 AI =====
+    // 일자 왕복 대신 교차로마다 좌·우회전·직진·점포 앞 구경·수산↔축산 횡단까지 진짜 시장 손님처럼 이동!
+    const CORR_XS = [-54.5, -43.5, -32.5, -21.5, -3.6, 3.6, 21.5, 32.5, 43.5, 54.5];
+    const CORR_ZS = [42.5, 32.5, 21.5, 10.5, -0.5, -11.5, -22.5, -33.5];
+
+    function canConnectNodes(xi1, zi1, xi2, zi2) {
+      const x1 = CORR_XS[xi1], z1 = CORR_ZS[zi1];
+      const x2 = CORR_XS[xi2], z2 = CORR_ZS[zi2];
+      // 중앙 카페/트리(x=0 부근) 가로 횡단은 트인 통로(z=42.5, 32.5, -33.5)에서만 허용
+      if (xi1 !== xi2 && Math.min(x1, x2) < 0 && Math.max(x1, x2) > 0) {
+        if (z1 !== 42.5 && z1 !== 32.5 && z1 !== -33.5) return false;
+      }
+      const steps = 8;
+      for (let s = 1; s < steps; s++) {
+        const u = s / steps;
+        if (isBlockedPoint(x1 + (x2 - x1) * u, z1 + (z2 - z1) * u)) return false;
+      }
+      return true;
+    }
+
+    function pickNextNode(xi, zi, prevXi, prevZi) {
+      const cands = [];
+      [
+        [xi + 1, zi], [xi - 1, zi], [xi, zi + 1], [xi, zi - 1],
+      ].forEach(([nx, nz]) => {
+        if (nx < 0 || nx >= CORR_XS.length || nz < 0 || nz >= CORR_ZS.length) return;
+        if (!canConnectNodes(xi, zi, nx, nz)) return;
+        cands.push({ xi: nx, zi: nz });
+      });
+      if (!cands.length) return { xi, zi };
+      // 방금 온 방향(유턴)은 가급적 피해서 자연스럽게 코너를 돌거나 직진
+      const nonBack = cands.filter((c) => !(c.xi === prevXi && c.zi === prevZi));
+      const pool = nonBack.length ? nonBack : cands;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
 
     const scales = [0.96, 1.04, 1.0, 0.78, 1.08, 0.94, 1.02, 0.98];
-    const npcs = npcSpecs.map((r, i) => {
-      const m = r.isSanta
+    const TOTAL_NPCS = 60;
+    const npcs = [];
+    for (let i = 0; i < TOTAL_NPCS; i++) {
+      const isSanta = i >= TOTAL_NPCS - 6; // 마지막 6명은 산타 할아버지!
+      const xi = i % CORR_XS.length;
+      const zi = Math.floor(i / CORR_XS.length) % CORR_ZS.length;
+      const laneOffX = ((i % 3) - 1) * 0.52;
+      const laneOffZ = (((i * 7) % 3) - 1) * 0.52;
+      const m = isSanta
         ? makeSantaAvatar(1.12)
         : makeVisitorAvatar({
             idx: i + 1,
@@ -1739,22 +1712,35 @@
             hasCapBrim: i % 5 === 0,
             hasBag: i % 2 === 0,
           });
-      if (r.axis === "z") {
-        m.position.set(r.fixed, 0, r.pos);
-        m.rotation.y = r.dir > 0 ? 0 : Math.PI;
-      } else {
-        m.position.set(r.pos, 0, r.fixed);
-        m.rotation.y = r.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-      }
+      const sx = CORR_XS[xi] + laneOffX;
+      const sz = CORR_ZS[zi] + laneOffZ;
+      m.position.set(sx, 0, sz);
       scene.add(m);
-      return {
+
+      const firstNext = pickNextNode(xi, zi, -1, -1);
+      const tx = CORR_XS[firstNext.xi] + laneOffX;
+      const tz = CORR_ZS[firstNext.zi] + laneOffZ;
+      m.rotation.y = Math.atan2(tx - sx, tz - sz);
+
+      npcs.push({
         mesh: m,
-        ...r,
+        isSanta,
+        curXi: xi,
+        curZi: zi,
+        prevXi: -1,
+        prevZi: -1,
+        nextXi: firstNext.xi,
+        nextZi: firstNext.zi,
+        laneOffX,
+        laneOffZ,
+        targetX: tx,
+        targetZ: tz,
+        speed: isSanta ? 1.05 : 0.85 + (i % 5) * 0.14,
         phase: (i * 1.37) % (Math.PI * 2),
-        pauseTimer: 0,
-        nextPauseIn: 4 + (i % 7) * 1.8,
-      };
-    });
+        pauseTimer: (i % 4 === 0) ? 1.2 : 0,
+        desiredYaw: m.rotation.y,
+      });
+    }
 
     // ===== 8. 카메라 컨트롤 + BFS 최단 복도 길찾기 + 목적지 마커 =====
     let isOverview = true;
@@ -2144,6 +2130,7 @@
         }
       });
 
+      // 60명 캐릭터 교차로 자유 순회 + 부드러운 코너 회전 + 가게 앞 구경 모션
       npcs.forEach((n) => {
         const anim = n.mesh.userData && n.mesh.userData.anim;
         if (n.pauseTimer > 0) {
@@ -2155,46 +2142,50 @@
             anim.rightArm.rotation.x *= 0.8;
             anim.bodyGroup.position.y = 0;
           }
-          // 가게 쪽을 살짝 둘러보는 모션
-          n.mesh.rotation.y += Math.sin(t * 1.8 + n.phase) * 0.012;
+          n.mesh.rotation.y += Math.sin(t * 1.6 + n.phase) * 0.014;
           return;
         }
-        n.nextPauseIn -= dt;
-        if (n.nextPauseIn <= 0) {
-          n.pauseTimer = 1.4 + (n.phase % 2.0);
-          n.nextPauseIn = 6.5 + (n.phase % 5.0);
-          return;
-        }
-        if (n.axis === "z") {
-          n.mesh.position.z += n.dir * n.speed * 0.62 * dt;
-          if (n.mesh.position.z > n.max) {
-            n.mesh.position.z = n.max;
-            n.dir = -1;
-          } else if (n.mesh.position.z < n.min) {
-            n.mesh.position.z = n.min;
-            n.dir = 1;
+        const dx = n.targetX - n.mesh.position.x;
+        const dz = n.targetZ - n.mesh.position.z;
+        const dist = Math.hypot(dx, dz);
+        const step = n.speed * dt;
+        if (dist <= Math.max(0.25, step)) {
+          n.mesh.position.set(n.targetX, 0, n.targetZ);
+          n.prevXi = n.curXi;
+          n.prevZi = n.curZi;
+          n.curXi = n.nextXi;
+          n.curZi = n.nextZi;
+          const nxt = pickNextNode(n.curXi, n.curZi, n.prevXi, n.prevZi);
+          n.nextXi = nxt.xi;
+          n.nextZi = nxt.zi;
+          n.targetX = CORR_XS[nxt.xi] + n.laneOffX;
+          n.targetZ = CORR_ZS[nxt.zi] + n.laneOffZ;
+          n.desiredYaw = Math.atan2(n.targetX - n.mesh.position.x, n.targetZ - n.mesh.position.z);
+          // 교차로/점포 앞에서 32% 확률로 잠시 멈춰 가게 구경 후 이동
+          if (Math.random() < 0.32) {
+            n.pauseTimer = 1.6 + Math.random() * 2.4;
           }
-          n.mesh.rotation.y = n.dir > 0 ? 0 : Math.PI;
         } else {
-          n.mesh.position.x += n.dir * n.speed * 0.62 * dt;
-          if (n.mesh.position.x > n.max) {
-            n.mesh.position.x = n.max;
-            n.dir = -1;
-          } else if (n.mesh.position.x < n.min) {
-            n.mesh.position.x = n.min;
-            n.dir = 1;
-          }
-          n.mesh.rotation.y = n.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+          const ux = dx / dist;
+          const uz = dz / dist;
+          n.mesh.position.x += ux * step;
+          n.mesh.position.z += uz * step;
+          n.desiredYaw = Math.atan2(ux, uz);
+          // 부드러운 코너 방향 회전 (Shortest-angle lerp)
+          let diffAng = n.desiredYaw - n.mesh.rotation.y;
+          while (diffAng > Math.PI) diffAng -= Math.PI * 2;
+          while (diffAng < -Math.PI) diffAng += Math.PI * 2;
+          n.mesh.rotation.y += diffAng * Math.min(1, dt * 6.5);
         }
         // 일반 성인 여유 산책 보폭 기준의 자연스러운 팔·다리 스윙
-        n.phase += dt * n.speed * 2.4;
+        n.phase += dt * n.speed * 3.4;
         if (anim) {
           const sw = Math.sin(n.phase) * 0.28;
           anim.leftLeg.rotation.x = sw;
           anim.rightLeg.rotation.x = -sw;
           anim.leftArm.rotation.x = -sw * 0.65;
           anim.rightArm.rotation.x = sw * 0.65;
-          anim.bodyGroup.position.y = Math.abs(Math.sin(n.phase)) * 0.03;
+          anim.bodyGroup.position.y = Math.abs(Math.sin(n.phase)) * 0.032;
         }
       });
 
