@@ -1736,52 +1736,116 @@
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    const scales = [0.95, 1.05, 1.0, 0.78, 1.08, 0.92, 1.02, 0.98];
-    const TOTAL_NPCS = 60;
+    const scales = [0.96, 1.05, 1.0, 0.92, 1.08, 0.94, 1.02, 0.98];
+    // 60명을 실제 가락시장 방문 패턴(연인 2인 × 8팀, 4인 가족 × 4팀, 4인 친구 × 3팀, 솔로 10명, 산타 6명)으로 구성!
+    const GROUP_PRESETS = [
+      // 연인 / 부부 2인 (8팀 = 16명)
+      ...Array.from({ length: 8 }, () => ({
+        kind: "couple",
+        members: [
+          { scale: 1.04, relSide: -0.34, relBack: 0.0, hasBag: true },
+          { scale: 0.94, relSide: 0.36, relBack: 0.14, hasHat: true },
+        ],
+      })),
+      // 4인 가족 (아빠·엄마·아이2 × 4팀 = 16명)
+      ...Array.from({ length: 4 }, () => ({
+        kind: "family",
+        members: [
+          { scale: 1.07, relSide: -0.42, relBack: 0.0, hasBag: true },
+          { scale: 0.96, relSide: 0.42, relBack: 0.16, hasBag: true },
+          { scale: 0.66, relSide: -0.28, relBack: 0.88, hasCapBrim: true },
+          { scale: 0.73, relSide: 0.34, relBack: 0.94, hasHat: true },
+        ],
+      })),
+      // 4인 친구 / 회식 모임 (3팀 = 12명)
+      ...Array.from({ length: 3 }, () => ({
+        kind: "friends",
+        members: [
+          { scale: 1.03, relSide: -0.45, relBack: 0.0, hasCapBrim: true },
+          { scale: 0.99, relSide: 0.45, relBack: 0.12, hasBag: true },
+          { scale: 1.05, relSide: -0.40, relBack: 0.95, hasHat: true },
+          { scale: 0.95, relSide: 0.44, relBack: 1.05, hasBag: true },
+        ],
+      })),
+      // 솔로 방문객 (10명)
+      ...Array.from({ length: 10 }, (_, si) => ({
+        kind: "solo",
+        members: [{ scale: scales[si % scales.length], relSide: 0, relBack: 0, hasBag: si % 2 === 0, hasHat: si % 3 === 0 }],
+      })),
+      // 산타 할아버지 (6명)
+      ...Array.from({ length: 6 }, () => ({
+        kind: "santa",
+        members: [{ scale: 1.12, relSide: 0, relBack: 0, isSanta: true }],
+      })),
+    ];
+
     const npcs = [];
-    for (let i = 0; i < TOTAL_NPCS; i++) {
-      const isSanta = i >= TOTAL_NPCS - 6; // 마지막 6명은 산타 할아버지!
+    let avatarIdx = 1;
+    GROUP_PRESETS.forEach((grp, gIdx) => {
       const xi = Math.floor(Math.random() * CORR_XS.length);
       const zi = Math.floor(Math.random() * CORR_ZS.length);
-      let sx = CORR_XS[xi] + (Math.random() - 0.5) * 3.0;
-      let sz = CORR_ZS[zi] + (Math.random() - 0.5) * 3.0;
-      if (isBlockedPoint(sx, sz)) {
-        sx = CORR_XS[xi];
-        sz = CORR_ZS[zi];
+      let baseX = CORR_XS[xi] + (Math.random() - 0.5) * 2.4;
+      let baseZ = CORR_ZS[zi] + (Math.random() - 0.5) * 2.4;
+      if (isBlockedPoint(baseX, baseZ)) {
+        baseX = CORR_XS[xi];
+        baseZ = CORR_ZS[zi];
       }
-      const m = isSanta
-        ? makeSantaAvatar(1.12)
-        : makeVisitorAvatar({
-            idx: i + 1,
-            scale: scales[i % scales.length],
-            hasHat: i % 3 === 0,
-            hasCapBrim: i % 5 === 0,
-            hasBag: i % 2 === 0,
-          });
-      m.position.set(sx, 0, sz);
-      scene.add(m);
+      const first = pickNaturalTarget(baseX, baseZ, xi, zi, -1, -1);
+      const initYaw = Math.atan2(first.tx - baseX, first.tz - baseZ);
+      const grpSpeed = grp.kind === "santa" ? 0.98 : grp.kind === "family" ? 0.72 + Math.random() * 0.24 : 0.76 + Math.random() * 0.46;
 
-      const first = pickNaturalTarget(sx, sz, xi, zi, -1, -1);
-      m.rotation.y = Math.atan2(first.tx - sx, first.tz - sz);
+      let leaderNpc = null;
+      grp.members.forEach((mem, mIdx) => {
+        const isLeader = mIdx === 0;
+        const m = mem.isSanta
+          ? makeSantaAvatar(mem.scale)
+          : makeVisitorAvatar({
+              idx: avatarIdx++,
+              scale: mem.scale,
+              hasHat: !!mem.hasHat,
+              hasCapBrim: !!mem.hasCapBrim,
+              hasBag: !!mem.hasBag,
+            });
+        // 리더 기준 상대 위치 계산
+        const sinY = Math.sin(initYaw);
+        const cosY = Math.cos(initYaw);
+        let sx = baseX + cosY * mem.relSide - sinY * mem.relBack;
+        let sz = baseZ - sinY * mem.relSide - cosY * mem.relBack;
+        if (isBlockedPoint(sx, sz)) {
+          sx = baseX;
+          sz = baseZ;
+        }
+        m.position.set(sx, 0, sz);
+        m.rotation.y = initYaw;
+        scene.add(m);
 
-      npcs.push({
-        mesh: m,
-        isSanta,
-        curXi: xi,
-        curZi: zi,
-        prevXi: -1,
-        prevZi: -1,
-        nextXi: first.xi,
-        nextZi: first.zi,
-        targetX: first.tx,
-        targetZ: first.tz,
-        speed: isSanta ? 0.98 : 0.68 + Math.random() * 0.62,
-        phase: Math.random() * Math.PI * 2,
-        swayFreq: 0.9 + Math.random() * 0.9,
-        pauseTimer: Math.random() < 0.35 ? Math.random() * 2.5 : 0,
-        desiredYaw: m.rotation.y,
+        const npcObj = {
+          mesh: m,
+          isSanta: !!mem.isSanta,
+          groupId: gIdx,
+          groupKind: grp.kind,
+          isLeader,
+          leader: isLeader ? null : leaderNpc,
+          relSide: mem.relSide,
+          relBack: mem.relBack,
+          curXi: xi,
+          curZi: zi,
+          prevXi: -1,
+          prevZi: -1,
+          nextXi: first.xi,
+          nextZi: first.zi,
+          targetX: first.tx,
+          targetZ: first.tz,
+          speed: grpSpeed,
+          phase: Math.random() * Math.PI * 2,
+          swayFreq: 0.9 + Math.random() * 0.85,
+          pauseTimer: isLeader && Math.random() < 0.35 ? Math.random() * 2.4 : 0,
+          desiredYaw: initYaw,
+        };
+        if (isLeader) leaderNpc = npcObj;
+        npcs.push(npcObj);
       });
-    }
+    });
 
     // ===== 8. 카메라 컨트롤 + BFS 최단 복도 길찾기 + 목적지 마커 =====
     let isOverview = true;
@@ -2171,9 +2235,78 @@
         }
       });
 
-      // 60명 캐릭터 자연 군중 산책 AI (8방향 대각선·자유 오프셋 + 미세 S자 보행 + 서로 비켜가기 Separation)
+      // 60명 캐릭터 그룹 군중 AI (연인 2인 · 가족 4인 · 친구 4인 · 솔로 · 산타 자연 동행!)
       npcs.forEach((n, ni) => {
         const anim = n.mesh.userData && n.mesh.userData.anim;
+
+        // 팔로워(연인·가족·친구 동행자)는 리더의 위치·방향에 맞춰 나란히/옹기종기 자연 동행!
+        if (!n.isLeader && n.leader) {
+          const L = n.leader;
+          const ly = L.mesh.rotation.y;
+          const sinY = Math.sin(ly);
+          const cosY = Math.cos(ly);
+          const goalX = L.mesh.position.x + cosY * n.relSide - sinY * n.relBack;
+          const goalZ = L.mesh.position.z - sinY * n.relSide - cosY * n.relBack;
+          const curX = n.mesh.position.x;
+          const curZ = n.mesh.position.z;
+          const dx = goalX - curX;
+          const dz = goalZ - curZ;
+          const dist = Math.hypot(dx, dz);
+
+          if (L.pauseTimer > 0 && dist < 0.35) {
+            if (anim) {
+              anim.leftLeg.rotation.x *= 0.8;
+              anim.rightLeg.rotation.x *= 0.8;
+              anim.leftArm.rotation.x *= 0.8;
+              anim.rightArm.rotation.x *= 0.8;
+              anim.bodyGroup.position.y = 0;
+            }
+            n.mesh.rotation.y += Math.sin(t * 1.4 + n.phase) * 0.015;
+            return;
+          }
+
+          if (dist > 0.08) {
+            // 리더보다 너무 벌어지면 살짝 빠르게 따라잡고, 가까우면 자연 속도로 동행
+            const followSpeed = Math.min(L.speed * 1.45, Math.max(0.35, dist * 1.9));
+            const step = Math.min(dist, followSpeed * dt);
+            const ux = dx / dist;
+            const uz = dz / dist;
+            const nxPos = curX + ux * step;
+            const nzPos = curZ + uz * step;
+            if (!isBlockedPoint(nxPos, nzPos)) {
+              n.mesh.position.x = nxPos;
+              n.mesh.position.z = nzPos;
+            } else {
+              // 장애물에 걸리면 리더 위치 쪽으로 안전하게 붙음
+              const toLx = L.mesh.position.x - curX;
+              const toLz = L.mesh.position.z - curZ;
+              const toLd = Math.hypot(toLx, toLz) || 1;
+              const fx = curX + (toLx / toLd) * step;
+              const fz = curZ + (toLz / toLd) * step;
+              if (!isBlockedPoint(fx, fz)) {
+                n.mesh.position.x = fx;
+                n.mesh.position.z = fz;
+              }
+            }
+            const targetYaw = dist > 0.25 ? Math.atan2(ux, uz) : ly;
+            let diffAng = targetYaw - n.mesh.rotation.y;
+            while (diffAng > Math.PI) diffAng -= Math.PI * 2;
+            while (diffAng < -Math.PI) diffAng += Math.PI * 2;
+            n.mesh.rotation.y += diffAng * Math.min(1, dt * 5.8);
+
+            n.phase += dt * followSpeed * 3.4;
+            if (anim) {
+              const sw = Math.sin(n.phase) * 0.27;
+              anim.leftLeg.rotation.x = sw;
+              anim.rightLeg.rotation.x = -sw;
+              anim.leftArm.rotation.x = -sw * 0.65;
+              anim.rightArm.rotation.x = sw * 0.65;
+              anim.bodyGroup.position.y = Math.abs(Math.sin(n.phase)) * 0.03;
+            }
+          }
+          return;
+        }
+
         if (n.pauseTimer > 0) {
           n.pauseTimer -= dt;
           if (anim) {
@@ -2203,31 +2336,27 @@
           n.targetX = nxt.tx;
           n.targetZ = nxt.tz;
           n.desiredYaw = Math.atan2(n.targetX - curX, n.targetZ - curZ);
-          // 목적지 도착 시 36% 확률로 가게 앞을 둘러보며 자연스럽게 멈춤
-          if (Math.random() < 0.36) {
-            n.pauseTimer = 1.4 + Math.random() * 2.8;
+          if (Math.random() < 0.38) {
+            n.pauseTimer = 1.6 + Math.random() * 2.8;
           }
         } else {
           let ux = dx / dist;
           let uz = dz / dist;
-          // 1) 미세한 S자 산책 흔들림(직선 로봇 보행 탈피)
-          const sway = Math.sin(t * n.swayFreq + n.phase) * 0.16;
-          const perpX = -uz;
-          const perpZ = ux;
-          ux += perpX * sway;
-          uz += perpZ * sway;
+          const sway = Math.sin(t * n.swayFreq + n.phase) * 0.14;
+          ux += -uz * sway;
+          uz += (dx / dist) * sway;
 
-          // 2) 주변 캐릭터와 1.25m 이내로 가까워지면 자연스럽게 옆으로 비켜가기(Separation)
+          // 다른 그룹 리더/솔로와 1.55m 이내면 부드럽게 비켜가기 (같은 그룹끼리는 서로 안 밀어냄!)
           let sepX = 0;
           let sepZ = 0;
           for (let j = 0; j < npcs.length; j++) {
-            if (j === ni) continue;
+            if (j === ni || npcs[j].groupId === n.groupId || !npcs[j].isLeader) continue;
             const ox = curX - npcs[j].mesh.position.x;
             const oz = curZ - npcs[j].mesh.position.z;
             const d2 = ox * ox + oz * oz;
-            if (d2 > 0.001 && d2 < 1.56) {
+            if (d2 > 0.001 && d2 < 2.4) {
               const d = Math.sqrt(d2);
-              const push = (1.25 - d) * 0.65;
+              const push = (1.55 - d) * 0.65;
               sepX += (ox / d) * push;
               sepZ += (oz / d) * push;
             }
@@ -2244,14 +2373,12 @@
             n.mesh.position.x = nxPos;
             n.mesh.position.z = nzPos;
           } else {
-            // 비켜가다가 장애물에 닿으면 순수 목표 방향으로만 안전 이동
             const rawX = curX + (dx / dist) * step;
             const rawZ = curZ + (dz / dist) * step;
             if (!isBlockedPoint(rawX, rawZ)) {
               n.mesh.position.x = rawX;
               n.mesh.position.z = rawZ;
             } else {
-              // 완전히 막히면 새 목적지 즉시 재탐색
               const nxt = pickNaturalTarget(curX, curZ, n.curXi, n.curZi, n.prevXi, n.prevZi);
               n.nextXi = nxt.xi;
               n.nextZi = nxt.zi;
@@ -2265,7 +2392,6 @@
           while (diffAng < -Math.PI) diffAng += Math.PI * 2;
           n.mesh.rotation.y += diffAng * Math.min(1, dt * 5.2);
         }
-        // 일반 성인 여유 산책 보폭 기준의 자연스러운 팔·다리 스윙
         n.phase += dt * n.speed * 3.4;
         if (anim) {
           const sw = Math.sin(n.phase) * 0.28;
