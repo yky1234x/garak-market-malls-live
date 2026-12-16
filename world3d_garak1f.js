@@ -1854,15 +1854,15 @@
           }
           n.mesh.rotation.y = n.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
         }
-        // 생동감 있는 팔·다리 스윙 + 경쾌한 보행 바운스
-        n.phase += dt * n.speed * 4.4;
+        // 일반 성인 보폭 기준의 자연스러운 팔·다리 스윙 + 경쾌한 보행 바운스
+        n.phase += dt * n.speed * 3.4;
         if (anim) {
-          const sw = Math.sin(n.phase) * 0.42;
+          const sw = Math.sin(n.phase) * 0.36;
           anim.leftLeg.rotation.x = sw;
           anim.rightLeg.rotation.x = -sw;
-          anim.leftArm.rotation.x = -sw * 0.8;
-          anim.rightArm.rotation.x = sw * 0.8;
-          anim.bodyGroup.position.y = Math.abs(Math.sin(n.phase)) * 0.07;
+          anim.leftArm.rotation.x = -sw * 0.72;
+          anim.rightArm.rotation.x = sw * 0.72;
+          anim.bodyGroup.position.y = Math.abs(Math.sin(n.phase)) * 0.045;
         }
       });
 
@@ -1870,10 +1870,11 @@
         const dx = playerTarget.x - player.position.x;
         const dz = playerTarget.z - player.position.z;
         const dist = Math.hypot(dx, dz);
-        const step = 11.5 * dt;
+        // 일반 성인 시장 산책 보폭 기준 (약 3.4 m/s · 자연스러운 걸음)
+        const step = 3.4 * dt;
         const pAnim = player.userData && player.userData.anim;
 
-        if (dist <= Math.max(0.28, step)) {
+        if (dist <= Math.max(0.22, step)) {
           player.position.set(playerTarget.x, 0, playerTarget.z);
           playerPath.shift();
           playerTarget = playerPath.length ? playerPath[0] : null;
@@ -1893,14 +1894,14 @@
           player.position.x += ux * step;
           player.position.z += uz * step;
           player.rotation.y = Math.atan2(ux, uz);
-          playerWalkPhase += dt * 10.5;
+          playerWalkPhase += dt * 6.0;
           if (pAnim) {
-            const sw = Math.sin(playerWalkPhase) * 0.45;
+            const sw = Math.sin(playerWalkPhase) * 0.36;
             pAnim.leftLeg.rotation.x = sw;
             pAnim.rightLeg.rotation.x = -sw;
-            pAnim.leftArm.rotation.x = -sw * 0.85;
-            pAnim.rightArm.rotation.x = sw * 0.85;
-            pAnim.bodyGroup.position.y = Math.abs(Math.sin(playerWalkPhase)) * 0.08;
+            pAnim.leftArm.rotation.x = -sw * 0.72;
+            pAnim.rightArm.rotation.x = sw * 0.72;
+            pAnim.bodyGroup.position.y = Math.abs(Math.sin(playerWalkPhase)) * 0.045;
           }
         }
         if (destMarker.visible) {
