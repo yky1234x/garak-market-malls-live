@@ -2010,8 +2010,8 @@
       bodyGrp.add(tail);
 
       const badge = isDog
-        ? makeNameSprite("🐶 강아지 복실이", "rgba(120,53,15,0.92)", "#fbbf24", "#fef3c7")
-        : makeNameSprite("🐱 고양이 나비", "rgba(30,41,59,0.92)", "#38bdf8", "#e0f2fe");
+        ? makeNameSprite("🐶 강아지 겨울이", "rgba(120,53,15,0.92)", "#fbbf24", "#fef3c7")
+        : makeNameSprite("🐱 고양이 노을이", "rgba(30,41,59,0.92)", "#38bdf8", "#e0f2fe");
       badge.position.set(0, 1.32, 0);
       g.add(badge);
 
@@ -2036,11 +2036,11 @@
         xi: 5,
         zi: 5,
         speed: 0.94,
-        greet: "🌸 안녕! 나는 단비야~ 복실이·나비랑 같이 장 보러 나왔어!",
+        greet: "🌸 안녕! 나는 단비야~ 겨울이·노을이랑 같이 장 보러 나왔어!",
       },
       {
         id: "mascot_dog",
-        name: "강아지 복실이",
+        name: "강아지 겨울이",
         mesh: makePetMascot("dog"),
         xi: 5,
         zi: 5,
@@ -2049,11 +2049,11 @@
         followDanbi: true,
         relSide: -0.82,
         relBack: -0.18,
-        greet: "🐶 멍멍! 단비랑 산책 중인 강아지 복실이를 찾으셨어요!",
+        greet: "🐶 멍멍! 단비랑 산책 중인 강아지 겨울이를 찾으셨어요!",
       },
       {
         id: "mascot_cat",
-        name: "고양이 나비",
+        name: "고양이 노을이",
         mesh: makePetMascot("cat"),
         xi: 5,
         zi: 5,
@@ -2062,7 +2062,7 @@
         followDanbi: true,
         relSide: 0.82,
         relBack: 0.26,
-        greet: "🐱 야옹~ 단비 옆을 따라다니는 고양이 나비를 찾으셨어요!",
+        greet: "🐱 야옹~ 단비 옆을 따라다니는 고양이 노을이를 찾으셨어요!",
       },
     ];
 
@@ -2333,7 +2333,7 @@
           if (mObj) mObj.jumpTimer = 0.85;
           const toastMsg =
             foundCnt >= 4
-              ? `🎉 축하합니다! 유박사·단비·강아지·고양이 4마리 모두 찾으셨어요! (이벤트 4/4 완료)`
+              ? `🎉 축하합니다! 유박사·단비·겨울이·노을이 4마리 모두 찾으셨어요! (이벤트 4/4 완료)`
               : `${em.greet} [이벤트 스탬프 ${foundCnt}/4]`;
           const toastEl = document.getElementById("toast");
           if (toastEl) {
