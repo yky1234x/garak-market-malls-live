@@ -9,11 +9,11 @@ window.MALL_CONFIG = {
   "signEmblems": [
     {
       "emoji": "🐟",
-      "sub": "수산동 10곳"
+      "sub": "수산동 37칸"
     },
     {
       "emoji": "🥩",
-      "sub": "축산동 3곳"
+      "sub": "축산동 37칸"
     }
   ],
   "theme": {
@@ -160,6 +160,45 @@ window.MALL_CONFIG = {
       "newCount": 3
     },
     {
+      "id": "shop_olle",
+      "name": "올레마당 (A23호)",
+      "shortName": "올레마당",
+      "icon": "🥩",
+      "mallType": "chuksan",
+      "shopNo": "A23호",
+      "desc": "가락몰 1층 축산동 A23호 · 친환경 무항생제 한우 1++(9)·보성녹돈 · 평점 5.0",
+      "shopPhoto": "images/shops/shop_olle_shop.jpg",
+      "ownerPhoto": "images/shops/shop_olle_owner.jpg",
+      "count": 25,
+      "newCount": 7
+    },
+    {
+      "id": "shop_gyeonggi",
+      "name": "경기축산 (B59호)",
+      "shortName": "경기축산",
+      "icon": "🐄",
+      "mallType": "chuksan",
+      "shopNo": "B59호",
+      "desc": "가락몰 1층 축산동 B59호 · 1++(9) 한우 선물세트·구이류 전문 · 방문 5.0(348)",
+      "shopPhoto": "images/shops/shop_gyeonggi_shop.jpg",
+      "ownerPhoto": "images/shops/shop_gyeonggi_owner.jpg",
+      "count": 9,
+      "newCount": 9
+    },
+    {
+      "id": "shop_milal",
+      "name": "밀알유통 (C71호)",
+      "shortName": "밀알유통",
+      "icon": "🐖",
+      "mallType": "chuksan",
+      "shopNo": "C71호",
+      "desc": "가락몰 1층 축산동 C71호 · 한우 1++ 등심·채끝·안심·한돈 삼겹·목살 오늘시세",
+      "shopPhoto": "images/shops/shop_milal_shop.jpg",
+      "ownerPhoto": "images/shops/shop_milal_owner.jpg",
+      "count": 15,
+      "newCount": 10
+    },
+    {
       "id": "shop_namseong",
       "name": "남성유통 (A15)",
       "shortName": "남성유통",
@@ -180,19 +219,6 @@ window.MALL_CONFIG = {
       "mallType": "chuksan",
       "shopNo": "A30호",
       "desc": "축산동 A30호 · 1++ 한우·정육 전문",
-      "shopPhoto": "",
-      "ownerPhoto": "",
-      "count": 2,
-      "newCount": 0
-    },
-    {
-      "id": "shop_gyeonggi",
-      "name": "경기축산 (B59)",
-      "shortName": "경기축산",
-      "icon": "🐖",
-      "mallType": "chuksan",
-      "shopNo": "B59호",
-      "desc": "축산동 B59호 · 1++ 한우·암돼지 한돈 전문",
       "shopPhoto": "",
       "ownerPhoto": "",
       "count": 2,

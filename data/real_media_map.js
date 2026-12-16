@@ -8534,6 +8534,432 @@ window.GARAK_REAL_MEDIA = {
       "images/shops/shop_badanara_owner.jpg"
     ],
     "ksSummary": "🏪 바다나라 (C27호) · [해물&패류]\n• 구성/설명: * 자연산 멍게 1kg구성\n• 옵션/가격: 자연산멍게 1kg 25,000원\n• 이용 안내: 배달·퀵 / 점포 방문 픽업 / 3층 차림식당 바로 식사 가능"
+  },
+  "tp_olle_001": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8129/s3_20260331112601697738_f7241e6c-8286-44e5-abf8-4576fe0ace98.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8129/s3_20260331112601697738_f7241e6c-8286-44e5-abf8-4576fe0ace98.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [선물세트]\n• 구성/등급: * 친환경 무항생제 1++9 한우 선물세트\n* 구성 : 꽃등심, 업진살, 치마살\n* 각 품목당 200g씩, 총 600g 구성\n• 옵션/가격: 꽃등심+업진살+치마살 600g 146,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_002": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8077/s3_20260331112643217166_c719789f-982e-4e28-8268-f536a65c96c0.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8077/s3_20260331112643217166_c719789f-982e-4e28-8268-f536a65c96c0.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [선물세트]\n• 구성/등급: * 친환경 무항생제 1++9 한우 선물세트\n* 구성 : 꽃등심, 새우살등심, 채끝등심, 살치살\n* 각 품목당 200g씩, 총 800g 구성\n• 옵션/가격: 꽃등심, 새우살등심, 채끝등심, 살치 204,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_003": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8068/s3_20260331112735284819_f6775bc1-6a76-4a7e-8826-419bebe232fd.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8068/s3_20260331112735284819_f6775bc1-6a76-4a7e-8826-419bebe232fd.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [선물세트]\n• 구성/등급: * 친환경 무항생제 1++9 한우 선물세트\n* 구성 : 치마살,업진살,부채살,살치살,새우살등심\n* 각 품목당 200g씩, 총 1kg 구성\n• 옵션/가격: 새우살등심, 부채살, 살치살, 치마살, 업진살 248,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_004": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/1162/s3_20260331113036884024_06ec4f90-9b41-49a7-8be8-b5843f70bf4c.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/1162/s3_20260331113036884024_06ec4f90-9b41-49a7-8be8-b5843f70bf4c.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [선물세트]\n• 구성/등급: * 7가지 부위 중 원하시는 부위 선택가능\n* 최소 3가지~최대 5가지까지 선택가능\n• 옵션/가격: 꽃등심(한우1++) 200g 41,800원 / 채끝등심(한우1++) 200g 43,800원 / 갈비살(한우1++) 200g 37,800원 / 안심살(한우1++) 200g 49,800원 / 치마살(한우1++) 200g 51,800원 / 살치살(한우1++) 200g 55,800원 / 부채살(한우1++) 200g 39,800원 / 안창살(한우1++) 200g 59,800원 / 업진살(한우1++) 200g 37,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_005": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2018/0906/10fd52b21d5354b025b8b67f62425bc0_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2018/0906/10fd52b21d5354b025b8b67f62425bc0_FThumb.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [선물세트]\n• 구성/등급: * 미국산(블랙앵거스) LA갈비 구성(100g당 가격)\n* 3kg이상 구매가능\n• 옵션/가격: 선물세트 3kg 165,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_006": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2018/0906/d6a569ea395386d4d7cf4deba614a910_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2018/0906/d6a569ea395386d4d7cf4deba614a910_FThumb.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [선물세트]\n• 구성/등급: * 미국산(블랙앵거스) LA갈비 구성(100g당 가격)\n* 3kg이상 구매가능\n• 옵션/가격: 선물세트 3kg 181,500원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_007": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2019/0117/524a7a460b6bb4d431ee5fa59aaf2ee0_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2019/0117/524a7a460b6bb4d431ee5fa59aaf2ee0_FThumb.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [선물세트]\n• 구성/등급: * 손질 한우 꼬리(1++ 9) 10kg 구성\n• 옵션/가격: 선물세트 10kg 150,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_008": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8146/s3_20260403132338168021_9a5c70ea-950c-4dd7-ba7e-088da98d46c5.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8146/s3_20260403132338168021_9a5c70ea-950c-4dd7-ba7e-088da98d46c5.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 갈빗살 구성\n• 옵션/가격: 한우 갈빗살 200g 37,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_009": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8147/s3_20260403132407713416_9d3ae001-45bd-47d1-a151-bb17a0f0ef05.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8147/s3_20260403132407713416_9d3ae001-45bd-47d1-a151-bb17a0f0ef05.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 꽃등심 구성\n• 옵션/가격: 한우 꽃등심 200g 41,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_010": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8148/s3_20260403132349700642_73917e93-5840-44ee-ad65-457af61b46e5.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8148/s3_20260403132349700642_73917e93-5840-44ee-ad65-457af61b46e5.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 부채살 구성\n• 옵션/가격: 한우 부채살 200g 39,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_011": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8149/s3_20260403132426097259_ac3be250-d40a-4b1a-bff5-7b9f51f2afde.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8149/s3_20260403132426097259_ac3be250-d40a-4b1a-bff5-7b9f51f2afde.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 살치살 구성\n• 옵션/가격: 한우 살치살 200g 55,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_012": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8150/s3_20260403132444058264_fe98f29f-3c29-4b95-a1c7-86ed5339505e.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8150/s3_20260403132444058264_fe98f29f-3c29-4b95-a1c7-86ed5339505e.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 새우등심 구성\n• 옵션/가격: 한우 새우등심 200g 47,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_013": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8151/s3_20260403132511728031_1a2f09ae-c428-46fb-8391-1276438fcfe2.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8151/s3_20260403132511728031_1a2f09ae-c428-46fb-8391-1276438fcfe2.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 안심 구성\n• 옵션/가격: 한우 안심살 200g 49,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_014": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8152/s3_20260403132535241325_f04b73b6-6521-4cde-ae34-5044d89a18fa.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8152/s3_20260403132535241325_f04b73b6-6521-4cde-ae34-5044d89a18fa.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 안창살 구성\n• 옵션/가격: 한우 안창살 200g 59,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_015": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8153/s3_20260403132552740157_cc324062-3bc1-4216-ac31-1400378bafb7.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8153/s3_20260403132552740157_cc324062-3bc1-4216-ac31-1400378bafb7.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 업진살 구성\n• 옵션/가격: 한우 업진살 200g 37,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_016": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8154/s3_20260403132605177916_e22fa3c7-8ac7-4818-887b-1192ad175248.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8154/s3_20260403132605177916_e22fa3c7-8ac7-4818-887b-1192ad175248.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 채끝등심 구성\n• 옵션/가격: 한우 채끝등심 200g 43,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_017": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8155/s3_20260403132625010942_31e098db-9d0d-496c-9425-268246a7b287.jpg",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8155/s3_20260403132625010942_31e098db-9d0d-496c-9425-268246a7b287.jpg",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 한우 치마살 구성\n• 옵션/가격: 한우 치마살 200g 51,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_018": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8156/s3_20260330142348062012_9e4a4c84-faa8-47db-8b3e-a1f36be996df.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8156/s3_20260330142348062012_9e4a4c84-faa8-47db-8b3e-a1f36be996df.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 암돼지 꽃목살 구성\n• 옵션/가격: 암돼지 꽃목살 300g 9,900원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_019": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8157/s3_20260330142408004896_ebc6e4f7-75cb-4b21-a9d9-b6b96396162a.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8157/s3_20260330142408004896_ebc6e4f7-75cb-4b21-a9d9-b6b96396162a.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 암돼지 삼겹살 구성\n• 옵션/가격: 암돼지 삼겹살 300g 11,100원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_020": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8158/s3_20260330142418818312_c2e26811-8852-4e2d-8eef-8d78ff7365fb.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8158/s3_20260330142418818312_c2e26811-8852-4e2d-8eef-8d78ff7365fb.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 암돼지 오겹살 구성\n• 옵션/가격: 암돼지 오겹살 300g 11,100원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_021": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8159/s3_20260330142441842180_7b4f7588-e705-429b-95bd-6d92bba1eba3.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8159/s3_20260330142441842180_7b4f7588-e705-429b-95bd-6d92bba1eba3.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 암돼지 항정살 구성\n• 옵션/가격: 암돼지 항정살 300g 22,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_022": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8160/s3_20260330142509621865_0974158b-4a36-47b3-acbb-527144eb081c.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8160/s3_20260330142509621865_0974158b-4a36-47b3-acbb-527144eb081c.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 미국산 살치살 구성\n• 옵션/가격: 살치살(프라임) 250g 24,900원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_023": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8161/s3_20260330142522671408_0cd2ceac-a5aa-486e-a4a2-82fa05b65d53.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8161/s3_20260330142522671408_0cd2ceac-a5aa-486e-a4a2-82fa05b65d53.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 호주산 와규 등심\n• 옵션/가격: 와규 등심 250g 21,900원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_024": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8162/s3_20260330142542506144_3bba8111-20b2-4bdc-9f9d-71ab22b6201f.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8162/s3_20260330142542506144_3bba8111-20b2-4bdc-9f9d-71ab22b6201f.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 호누산 와규 안창살\n• 옵션/가격: 와규 안창살 250g 33,900원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_olle_025": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000423/8163/s3_20260330142556386730_9c5eb7ca-8f2f-42c1-922c-09610a858865.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000423/8163/s3_20260330142556386730_9c5eb7ca-8f2f-42c1-922c-09610a858865.png",
+      "images/shops/shop_olle_shop.jpg",
+      "images/shops/shop_olle_owner.jpg"
+    ],
+    "ksSummary": "🥩 올레마당 (A23호) · [육류]\n• 구성/등급: * 호주산 와규 치마살\n• 옵션/가격: 와규 치마살 250g 26,900원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_001": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000206/2222/s3_20260824124227398937_c204ed4c-193a-4fbf-8be6-680d867fc8a0.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000206/2222/s3_20260824124227398937_c204ed4c-193a-4fbf-8be6-680d867fc8a0.png",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 11가지 부위 중 원하시는 부위 선택가능\n* 최소 2가지 ~ 최대 5가지까지 선택가능\n• 옵션/가격: 갈빗살 300g 52,300원 / 등심 300g 49,000원 / 부채살 300g 52,300원 / 살치살 300g 65,400원 / 안심 300g 65,400원 / 업진살 300g 52,300원 / 제비추리 300g 52,300원 / 채끝등심 300g 55,500원 / 치마살 300g 58,800원 / 불고기 600g 29,400원 / 양지 600g 42,500원 / 일반포장 5,000원 / 고급포장(3구) 15,000원 / 고급포장(4구) 16,000원 / 고급포장(5구) 17,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_002": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2020/0111/707679498d11fabd6ee898ffca7f403b_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2020/0111/707679498d11fabd6ee898ffca7f403b_FThumb.jpg",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 1++ No.9 등심 1,200g / 불고기 600g / 양지 600g\n* 방문 2시간 전 예약 필수\n• 옵션/가격: 등심(1,200g)+불고기(600g)+양지(600g) 276,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_003": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000206/10042/s3_20260825143014992201_258ea573-72fc-49f1-a6d6-0325e508121f.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000206/10042/s3_20260825143014992201_258ea573-72fc-49f1-a6d6-0325e508121f.png",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 1++ No.9 등심 1,800g / 채끝 600g\n* 방문 2시간 전 예약 필수입니다.\n• 옵션/가격: 등심(1,800g)+채끝(600g) 414,200원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_004": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000206/1104/s3_20260828100252551258_3290df8a-94d0-452a-9665-9935225b4157.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000206/1104/s3_20260828100252551258_3290df8a-94d0-452a-9665-9935225b4157.png",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 1++ No.9  등심(600g) + 불고기(600g) + 양지(600g) 구성\n* 방문 2시간 전 예약 필수\n• 옵션/가격: 등심(600g)+불고기(600g)+양지(600g) 175,400원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_005": {
+    "osImg": "https://resrc.tpirates.com/product-images/0000000206/10044/s3_20260825144631928676_09ec5060-43e1-4135-9eee-98d443f1c62d.png",
+    "ksGallery": [
+      "https://resrc.tpirates.com/product-images/0000000206/10044/s3_20260825144631928676_09ec5060-43e1-4135-9eee-98d443f1c62d.png",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 1++ No.9 등심 600g + 등심 600g + 양지 600g 구성\n* 방문 2시간 전 예약 필수입니다.\n• 옵션/가격: 등심(600g)+등심(600g)+양지(600g) 244,100원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_006": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2018/0905/20835c398694e32dc0d23cd71d13f2b6_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2018/0905/20835c398694e32dc0d23cd71d13f2b6_FThumb.jpg",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 미국산 LA갈비 구성\n• 옵션/가격: 선물세트 3kg 140,000원 / 선물세트 4kg 185,000원 / 선물세트 5kg 230,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_007": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2018/0905/73000bf7c5b0352352199cfd4eaba00e_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2018/0905/73000bf7c5b0352352199cfd4eaba00e_FThumb.jpg",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 미국산 LA갈비 구성\n• 옵션/가격: 선물세트 3kg 140,000원 / 선물세트 4kg 185,000원 / 선물세트 5kg 230,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_008": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2018/0905/a7d34941b6b7c41e5d3e88e4000b9e64_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2018/0905/a7d34941b6b7c41e5d3e88e4000b9e64_FThumb.jpg",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 사골 1벌 + 양지(600g) 구성\n• 옵션/가격: 선물세트 75,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_gyeonggi_009": {
+    "osImg": "https://cdn.tpirates.com/files/etc/2018/0905/27335fd27005af17bb5e11b4f6f9776f_FThumb.jpg",
+    "ksGallery": [
+      "https://cdn.tpirates.com/files/etc/2018/0905/27335fd27005af17bb5e11b4f6f9776f_FThumb.jpg",
+      "images/shops/shop_gyeonggi_shop.jpg",
+      "images/shops/shop_gyeonggi_owner.jpg"
+    ],
+    "ksSummary": "🥩 경기축산 (B59호) · [선물세트]\n• 구성/등급: * 우족 1벌 + 양지(600g) 구성\n• 옵션/가격: 선물세트 75,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_001": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 15,000원) 45,000원 / 600g (1근 · 100g당 15,000원) 90,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_002": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 17,000원) 51,000원 / 600g (1근 · 100g당 17,000원) 102,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_003": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 17,000원) 51,000원 / 600g (1근 · 100g당 17,000원) 102,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_004": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 14,000원) 42,000원 / 600g (1근 · 100g당 14,000원) 84,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_005": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 17,000원) 51,000원 / 600g (1근 · 100g당 17,000원) 102,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_006": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 8,500원) 25,500원 / 600g (1근 · 100g당 8,500원) 51,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_007": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 6,500원) 19,500원 / 600g (1근 · 100g당 6,500원) 39,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_008": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 5,000원) 15,000원 / 600g (1근 · 100g당 5,000원) 30,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_009": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 미국/냉동 · 100g당 · CAB\n• 옵션/가격: 300g (100g당 4,000원) 12,000원 / 600g (1근 · 100g당 4,000원) 24,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_010": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 개당 · 1++\n• 옵션/가격: 개당 35,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_011": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당 · 1++\n• 옵션/가격: 300g (100g당 5,000원) 15,000원 / 600g (1근 · 100g당 5,000원) 30,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_012": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당\n• 옵션/가격: 300g (100g당 1,300원) 3,900원 / 600g (1근 · 100g당 1,300원) 7,800원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_013": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당\n• 옵션/가격: 300g (100g당 2,500원) 7,500원 / 600g (1근 · 100g당 2,500원) 15,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_014": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당\n• 옵션/가격: 300g (100g당 2,700원) 8,100원 / 600g (1근 · 100g당 2,700원) 16,200원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
+  },
+  "tp_milal_015": {
+    "osImg": "images/shops/shop_milal_shop.jpg",
+    "ksGallery": [
+      "images/shops/shop_milal_shop.jpg",
+      "images/shops/shop_milal_owner.jpg"
+    ],
+    "ksSummary": "🥩 밀알유통 (C71호) · [오늘시세]\n• 구성/등급: 국산/냉장 · 100g당\n• 옵션/가격: 300g (100g당 3,000원) 9,000원 / 600g (1근 · 100g당 3,000원) 18,000원\n• 이용 안내: 냉장 진공 포장 · 배달/택배 · 점포 픽업 · 3층 숯불 차림식당 바로 식사 가능"
   }
 };
 window.GARAK_REAL_MEDIA_MAP = window.GARAK_REAL_MEDIA;

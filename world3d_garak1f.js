@@ -431,7 +431,15 @@
     const zoneRingMap = {};
     const zonePosMap = {};
     const waterMeshes = [];
+    const tankFishes = [];
     const texLoader = new THREE.TextureLoader();
+    // 어항 속 헤엄치는 다양한 어종 공유 지오메트리·재질 (대방어·참돔·연어·능성어·고등어·활어)
+    const fishBodyGeo = new THREE.SphereGeometry(0.14, 8, 6);
+    const fishTailGeo = new THREE.ConeGeometry(0.11, 0.22, 5);
+    const fishPalette = [0xf8fafc, 0xf87171, 0xfbbf24, 0xfb923c, 0x60a5fa, 0x34d399];
+    const fishMatCache = fishPalette.map(
+      (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.25, metalness: 0.25 })
+    );
     // 캐릭터(방문객·NPC)가 벽/점포/벤치를 통과하지 못하도록 충돌 영역 등록
     const obstacleBoxes = [
       { minX: -1.6, maxX: 1.6, minZ: -23.2, maxZ: -20.8 },
@@ -699,13 +707,38 @@
           g.add(tankWater);
           waterMeshes.push(tankWater);
 
-          const fishMat = new THREE.MeshStandardMaterial({ color: 0xf0f9ff, roughness: 0.3 });
-          [-1.5, -0.5, 0.5, 1.5].forEach((fx, i) => {
-            const fish = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), fishMat);
-            fish.scale.set(1.6, 0.65, 0.45);
-            fish.position.set(fx, 1.15 + (i % 2) * 0.26, D / 2 - 0.72);
-            g.add(fish);
-          });
+          // 다양한 어종 6마리(대방어·참돔·능성어·연어·고등어 등)가 수조 안에서 유유히 헤엄치는 3D 애니메이션
+          const tankZ = D / 2 - 0.72;
+          for (let fi = 0; fi < 6; fi++) {
+            const fGrp = new THREE.Group();
+            const fMat = fishMatCache[(fi + Math.abs(Math.round(slot.x))) % fishMatCache.length];
+            const fSize = 0.78 + (fi % 3) * 0.22;
+            const body = new THREE.Mesh(fishBodyGeo, fMat);
+            body.scale.set(1.75 * fSize, 0.72 * fSize, 0.45 * fSize);
+            fGrp.add(body);
+            const tail = new THREE.Mesh(fishTailGeo, fMat);
+            tail.rotation.z = Math.PI / 2;
+            tail.position.x = -0.25 * fSize;
+            tail.scale.set(fSize, fSize, fSize * 0.7);
+            fGrp.add(tail);
+            const startX = -1.7 + fi * 0.68;
+            const baseY = 0.92 + (fi % 3) * 0.30;
+            const laneZ = tankZ + (fi % 2 === 0 ? -0.22 : 0.22);
+            const dir = fi % 2 === 0 ? 1 : -1;
+            fGrp.position.set(startX, baseY, laneZ);
+            fGrp.rotation.y = dir > 0 ? 0 : Math.PI;
+            g.add(fGrp);
+            tankFishes.push({
+              mesh: fGrp,
+              tail,
+              minX: -1.95,
+              maxX: 1.95,
+              baseY,
+              dir,
+              speed: 0.65 + (fi % 4) * 0.22,
+              phase: fi * 1.15,
+            });
+          }
         } else {
           const caseBase = new THREE.Mesh(
             new THREE.BoxGeometry(W - 0.5, 0.72, 1.25),
@@ -1501,6 +1534,24 @@
 
       waterMeshes.forEach((w, idx) => {
         w.material.emissiveIntensity = 0.48 + Math.sin(t * 2.0 + idx) * 0.12;
+      });
+
+      // 수산동 입점 어항 속 60마리 다양한 물고기 유영 + 꼬리 살랑임
+      tankFishes.forEach((f) => {
+        f.mesh.position.x += f.dir * f.speed * dt;
+        if (f.mesh.position.x > f.maxX) {
+          f.mesh.position.x = f.maxX;
+          f.dir = -1;
+          f.mesh.rotation.y = Math.PI;
+        } else if (f.mesh.position.x < f.minX) {
+          f.mesh.position.x = f.minX;
+          f.dir = 1;
+          f.mesh.rotation.y = 0;
+        }
+        f.mesh.position.y = f.baseY + Math.sin(t * 2.4 + f.phase) * 0.08;
+        if (f.tail) {
+          f.tail.rotation.y = Math.sin(t * 9.5 + f.phase) * 0.35;
+        }
       });
 
       npcs.forEach((n) => {
