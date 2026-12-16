@@ -22,9 +22,9 @@
     // ===== 1. 씬 · 프리미엄 아트리움 조명 · 경량 렌더러 =====
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4efe6);
-    scene.fog = new THREE.Fog(0xf4efe6, 52, 124);
+    scene.fog = new THREE.Fog(0xf4efe6, 78, 175);
 
-    const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 210);
+    const camera = new THREE.PerspectiveCamera(43, container.clientWidth / container.clientHeight, 0.2, 260);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -84,13 +84,13 @@
     }
 
     const floorMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(86, 62),
+      new THREE.PlaneGeometry(118, 86),
       new THREE.MeshStandardMaterial({ map: makeTerrazzoTex(), roughness: 0.48, metalness: 0.06 })
     );
     floorMesh.rotation.x = -Math.PI / 2;
     scene.add(floorMesh);
 
-    // 구역별 프리미엄 컬러 카펫/유도 라인 (좌: 수산동 아쿠아 / 우: 축산동 버건디)
+    // 구역별 프리미엄 컬러 카펫/유도 라인 (좌: 수산동 아쿠아 / 우: 축산동 버건디 — 넓은 간격 확보)
     function addFloorZone(x, z, w, d, fillHex, borderHex) {
       const pad = new THREE.Mesh(
         new THREE.PlaneGeometry(w, d),
@@ -109,21 +109,21 @@
       scene.add(border);
     }
 
-    addFloorZone(-16.5, -1.5, 25.0, 34.0, 0x0ea5e9, 0x0284c7);
-    addFloorZone(16.5, -1.5, 25.0, 34.0, 0xe11d48, 0xbe123c);
+    addFloorZone(-24.5, -1.5, 38.0, 50.0, 0x0ea5e9, 0x0284c7);
+    addFloorZone(24.5, -1.5, 38.0, 50.0, 0xe11d48, 0xbe123c);
 
     // 중앙 프리미엄 대리석 산책 통로 + 골드 사이드 라인 + 휴게 플랜터 벤치
     const corridor = new THREE.Mesh(
-      new THREE.PlaneGeometry(7.6, 42.0),
+      new THREE.PlaneGeometry(9.6, 56.0),
       new THREE.MeshStandardMaterial({ color: 0xfbf8f1, roughness: 0.35 })
     );
     corridor.rotation.x = -Math.PI / 2;
     corridor.position.set(0, 0.024, 0);
     scene.add(corridor);
 
-    [-3.7, 3.7].forEach((lx) => {
+    [-4.7, 4.7].forEach((lx) => {
       const goldLine = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.18, 40.0),
+        new THREE.PlaneGeometry(0.22, 54.0),
         new THREE.MeshBasicMaterial({ color: 0xd4a24c })
       );
       goldLine.rotation.x = -Math.PI / 2;
@@ -132,7 +132,7 @@
     });
 
     // 중앙 아케이드 실내 플랜터 벤치 2개 (고급 백화점 푸드홀 감성)
-    [-5.5, 4.5].forEach((bz) => {
+    [-8.5, 7.5].forEach((bz) => {
       const bg = new THREE.Group();
       bg.position.set(0, 0, bz);
       const bench = new THREE.Mesh(
@@ -151,24 +151,24 @@
       scene.add(bg);
     });
 
-    // 아트리움 우드 루버 천장 아치 프레임 (따뜻하고 고급스러운 현대식 복합몰 느낌)
+    // 아트리움 외벽 및 뒷벽 상단 몰딩 (확장된 넓은 평면에 맞춤)
     const woodArchMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.55 });
     const glassBeamMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 0.72 });
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xe7dfd1, roughness: 0.65 });
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(68, 10.5, 0.8), wallMat);
-    backWall.position.set(0, 5.25, -22.5);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(104, 11.0, 0.8), wallMat);
+    backWall.position.set(0, 5.5, -34.5);
     scene.add(backWall);
 
-    [-34, 34].forEach((wx) => {
-      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 10.5, 45), wallMat);
-      sideWall.position.set(wx, 5.25, 0);
+    [-52, 52].forEach((wx) => {
+      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 11.0, 70), wallMat);
+      sideWall.position.set(wx, 5.5, 0);
       scene.add(sideWall);
     });
 
     // 시야를 가리고 계단 깨짐을 유발하던 상부 천장 가로 빔 제거 → 뒷벽 상단 우드 몰딩으로 깔끔하게 마감
-    const backCrown = new THREE.Mesh(new THREE.BoxGeometry(68, 0.55, 0.9), woodArchMat);
-    backCrown.position.set(0, 10.2, -22.2);
+    const backCrown = new THREE.Mesh(new THREE.BoxGeometry(104, 0.6, 0.9), woodArchMat);
+    backCrown.position.set(0, 10.7, -34.2);
     scene.add(backCrown);
 
     // ===== 3. 프리미엄 간판 캔버스 헬퍼 =====
@@ -246,8 +246,8 @@
 
     buildOverheadGate(
       0,
-      19.2,
-      16.2,
+      27.5,
+      18.0,
       "#1c1917",
       "#292524",
       "#f5b95b",
@@ -257,9 +257,9 @@
     );
 
     buildOverheadGate(
-      -16.5,
-      15.2,
-      13.5,
+      -24.5,
+      23.5,
+      16.0,
       "#082f49",
       "#0369a1",
       "#38bdf8",
@@ -268,9 +268,9 @@
       "좌측 구역 · 대형 활어 수조"
     );
     buildOverheadGate(
-      16.5,
-      15.2,
-      13.5,
+      24.5,
+      23.5,
+      16.0,
       "#450a0a",
       "#991b1b",
       "#fda4af",
@@ -287,11 +287,11 @@
     const texLoader = new THREE.TextureLoader();
     // 캐릭터(방문객·NPC)가 벽/점포/벤치를 통과하지 못하도록 충돌 영역 등록
     const obstacleBoxes = [
-      { minX: -1.6, maxX: 1.6, minZ: -6.7, maxZ: -4.3 }, // 중앙 플랜터 벤치 1
-      { minX: -1.6, maxX: 1.6, minZ: 3.3, maxZ: 5.7 },   // 중앙 플랜터 벤치 2
+      { minX: -1.6, maxX: 1.6, minZ: -9.7, maxZ: -7.3 }, // 중앙 플랜터 벤치 1
+      { minX: -1.6, maxX: 1.6, minZ: 6.3, maxZ: 8.7 },   // 중앙 플랜터 벤치 2
     ];
     function isBlockedPoint(x, z) {
-      if (x < -31.5 || x > 31.5 || z < -20.0 || z > 17.5) return true;
+      if (x < -49.5 || x > 49.5 || z < -31.5 || z > 25.5) return true;
       for (let i = 0; i < obstacleBoxes.length; i++) {
         const b = obstacleBoxes[i];
         if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) return true;
@@ -308,10 +308,11 @@
     const chuksanZones = allZones.filter((z) => z.id.startsWith("shop_") && !susanZones.includes(z));
     const charimZone = allZones.find((z) => z.id === "charim_hall");
 
+    // 점포들이 서로 가리지 않고 한눈에 시원하게 보이도록 가로·세로 간격 대폭 확대
     function makeGridSlots(baseX, mallType, lineNames) {
       const slots = [];
-      const colOffsets = [-7.6, 0, 7.6];
-      const rowZs = [9.0, 2.0, -5.0, -12.0];
+      const colOffsets = [-11.5, 0, 11.5];
+      const rowZs = [15.5, 4.0, -7.5, -19.0];
       for (let r = 0; r < rowZs.length; r++) {
         for (let c = 0; c < colOffsets.length; c++) {
           slots.push({
@@ -325,8 +326,8 @@
       return slots;
     }
 
-    const susanSlots = makeGridSlots(-16.5, "susan", ["A", "B", "C"]);
-    const chuksanSlots = makeGridSlots(16.5, "chuksan", ["A", "B", "C"]);
+    const susanSlots = makeGridSlots(-24.5, "susan", ["A", "B", "C"]);
+    const chuksanSlots = makeGridSlots(24.5, "chuksan", ["A", "B", "C"]);
 
     function makeShopSignTex(title, sub, isSusan, isOccupied) {
       const c = document.createElement("canvas");
@@ -607,9 +608,9 @@
     // ===== 6. 후방 중앙 3층 차림식당가 라운지 (에스컬레이터 오브젝트 제거) =====
     if (charimZone) {
       const cg = new THREE.Group();
-      cg.position.set(0, 0, -17.5);
+      cg.position.set(0, 0, -27.5);
       const desk = new THREE.Mesh(
-        new THREE.BoxGeometry(8.0, 1.25, 2.4),
+        new THREE.BoxGeometry(8.6, 1.25, 2.4),
         new THREE.MeshStandardMaterial({ color: 0x312e81, roughness: 0.4 })
       );
       desk.position.y = 0.62;
@@ -624,15 +625,15 @@
         "1층 수산·축산 점포에서 구매 후 바로 올라가서 식사!",
         "3층 식사 안내"
       );
-      const board = new THREE.Mesh(new THREE.BoxGeometry(8.4, 2.0, 0.3), new THREE.MeshBasicMaterial({ map: tex }));
+      const board = new THREE.Mesh(new THREE.BoxGeometry(8.8, 2.0, 0.3), new THREE.MeshBasicMaterial({ map: tex }));
       board.position.set(0, 3.65, 0);
       cg.add(board);
       cg.traverse((o) => {
         o.userData = { zoneId: charimZone.id };
       });
-      zonePosMap[charimZone.id] = { x: 0, z: -17.5 };
+      zonePosMap[charimZone.id] = { x: 0, z: -27.5 };
       clickableZones.push(cg);
-      obstacleBoxes.push({ minX: -4.5, maxX: 4.5, minZ: -19.2, maxZ: -15.8 });
+      obstacleBoxes.push({ minX: -4.8, maxX: 4.8, minZ: -29.2, maxZ: -25.8 });
       scene.add(cg);
     }
 
@@ -662,15 +663,15 @@
     }
 
     const player = makeVisitorAvatar(0x0284c7, "나 · 방문객");
-    player.position.set(0, 0, 14.5);
+    player.position.set(0, 0, 21.0);
     scene.add(player);
 
     // NPC는 벽·점포를 절대 통과하지 않도록 중앙 복도 및 점포 앞 가로 복도 레인으로만 이동
     const npcRoutes = [
-      { col: 0x0ea5e9, axis: "z", fixed: -2.4, min: -12.5, max: 13.5, pos: -4.0, dir: 1, speed: 0.9 },
-      { col: 0xe11d48, axis: "z", fixed: 2.4, min: -12.5, max: 13.5, pos: 6.0, dir: -1, speed: 0.85 },
-      { col: 0x10b981, axis: "x", fixed: 12.4, min: -25.0, max: -4.5, pos: -16.0, dir: 1, speed: 0.95 },
-      { col: 0xf59e0b, axis: "x", fixed: 12.4, min: 4.5, max: 25.0, pos: 16.0, dir: -1, speed: 0.95 },
+      { col: 0x0ea5e9, axis: "z", fixed: -3.0, min: -21.0, max: 21.0, pos: -6.0, dir: 1, speed: 1.0 },
+      { col: 0xe11d48, axis: "z", fixed: 3.0, min: -21.0, max: 21.0, pos: 8.0, dir: -1, speed: 0.95 },
+      { col: 0x10b981, axis: "x", fixed: 20.5, min: -38.0, max: -6.0, pos: -22.0, dir: 1, speed: 1.05 },
+      { col: 0xf59e0b, axis: "x", fixed: 20.5, min: 6.0, max: 38.0, pos: 22.0, dir: -1, speed: 1.05 },
     ];
     const npcs = npcRoutes.map((r) => {
       const m = makeVisitorAvatar(r.col, "");
@@ -686,8 +687,8 @@
     // ===== 8. 카메라 컨트롤 =====
     let isOverview = true;
     let camYaw = 0;
-    let camPitch = 0.6;
-    let camDist = 34;
+    let camPitch = 0.62;
+    let camDist = 52;
     let targetFocus = new THREE.Vector3(0, 1.0, 0);
     let currentFocus = new THREE.Vector3(0, 1.0, 0);
     let playerTarget = null;
@@ -740,8 +741,8 @@
       const fHits = raycaster.intersectObject(floorMesh);
       if (fHits.length) {
         const pt = fHits[0].point;
-        const tx = Math.max(-30, Math.min(30, pt.x));
-        const tz = Math.max(-18, Math.min(16.5, pt.z));
+        const tx = Math.max(-48, Math.min(48, pt.x));
+        const tz = Math.max(-30, Math.min(24.5, pt.z));
         if (!isBlockedPoint(tx, tz)) {
           playerTarget = new THREE.Vector3(tx, 0, tz);
           requestWake();
@@ -751,8 +752,8 @@
 
     function onWheel(e) {
       e.preventDefault();
-      camDist = Math.max(12, Math.min(54, camDist + e.deltaY * 0.03));
-      needsInstantRender = true;
+      camDist = Math.max(12, Math.min(84, camDist + e.deltaY * 0.035));
+      requestWake();
     }
 
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
@@ -775,7 +776,7 @@
     function enterOverview() {
       isOverview = true;
       targetFocus.set(0, 1.0, 0);
-      camDist = 35;
+      camDist = 52;
       camPitch = 0.62;
       camYaw = 0;
       requestWake();
@@ -784,15 +785,15 @@
     function focusWing(wing) {
       isOverview = false;
       if (wing === "susan") {
-        targetFocus.set(-16.5, 1.0, 1.0);
-        camDist = 24;
-        camPitch = 0.56;
-        camYaw = 0.08;
+        targetFocus.set(-24.5, 1.0, 2.0);
+        camDist = 36;
+        camPitch = 0.58;
+        camYaw = 0.06;
       } else if (wing === "chuksan") {
-        targetFocus.set(16.5, 1.0, 1.0);
-        camDist = 24;
-        camPitch = 0.56;
-        camYaw = -0.08;
+        targetFocus.set(24.5, 1.0, 2.0);
+        camDist = 36;
+        camPitch = 0.58;
+        camYaw = -0.06;
       } else {
         enterOverview();
         return;
@@ -802,13 +803,13 @@
 
     function enterWalkView() {
       isOverview = false;
-      camDist = 13;
+      camDist = 14;
       camPitch = 0.34;
       requestWake();
     }
 
     function zoomBy(delta) {
-      camDist = Math.max(12, Math.min(54, camDist + delta));
+      camDist = Math.max(12, Math.min(84, camDist + delta));
       requestWake();
     }
 

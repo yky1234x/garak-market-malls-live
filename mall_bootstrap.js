@@ -75,9 +75,98 @@
     const entSub = document.querySelector("#entranceOverlay .entrance-sub");
     if (entSub) entSub.textContent = cfg.entranceSub;
 
-    // 하단 상점 리스트 독(.hud-bottom)이 3D 화면을 가리지 않도록 숨김 (상단 '전체 상점' 및 3D 점포 직접 클릭으로 이용)
+    // 하단 상점 리스트 독(.hud-bottom)은 숨기고, 그 자리에 화면을 가리지 않는 슬림 1줄 '🔍 점포 찾기' 바 배치
     const hudBottom = document.querySelector(".hud-bottom");
     if (hudBottom) hudBottom.style.display = "none";
+
+    if (!document.getElementById("shopQuickFinder")) {
+      const finder = document.createElement("div");
+      finder.id = "shopQuickFinder";
+      finder.style.cssText =
+        "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:45;" +
+        "width:min(92vw,390px);font-family:inherit;";
+      finder.innerHTML =
+        `<div id="shopFinderDropdown" style="display:none;margin-bottom:8px;max-height:240px;overflow-y:auto;` +
+        `border-radius:14px;background:rgba(15,23,42,0.95);border:1px solid rgba(56,189,248,0.45);` +
+        `box-shadow:0 12px 32px rgba(0,0,0,0.5);padding:6px;"></div>` +
+        `<div style="display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:999px;` +
+        `background:rgba(15,23,42,0.9);border:1px solid rgba(245,185,91,0.55);box-shadow:0 8px 24px rgba(0,0,0,0.42);">` +
+        `<span style="font-size:14px;flex-shrink:0;">🔍</span>` +
+        `<input id="shopFinderInput" type="search" placeholder="점포 찾기 (예: 다해수산, 온달, B12, 한우)" ` +
+        `style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#f8fafc;font-size:13px;font-weight:600;" />` +
+        `<button id="shopFinderToggle" type="button" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(245,185,91,0.5);` +
+        `background:rgba(245,185,91,0.18);color:#fde68a;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;">점포 목록</button>` +
+        `</div>`;
+      document.body.appendChild(finder);
+
+      const fInput = document.getElementById("shopFinderInput");
+      const fDrop = document.getElementById("shopFinderDropdown");
+      const fToggle = document.getElementById("shopFinderToggle");
+
+      const jumpToZone = (zoneId) => {
+        fDrop.style.display = "none";
+        if (fInput) fInput.blur();
+        const dockBtn = document.querySelector(`#zoneDock [data-zone="${zoneId}"]`);
+        if (dockBtn) {
+          dockBtn.click();
+        } else if (window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.focusZone) {
+          window.__GARAK_WORLD3D.focusZone(zoneId);
+        }
+      };
+
+      const renderFinderList = (q) => {
+        const zones = (window.MALL_CONFIG && window.MALL_CONFIG.zones) || [];
+        const kw = (q || "").trim().toLowerCase();
+        const hits = zones.filter((z) => {
+          if (!kw) return true;
+          const hay = `${z.name || ""} ${z.shortName || ""} ${z.shopNo || ""} ${z.desc || ""}`.toLowerCase();
+          return hay.includes(kw);
+        });
+        if (!hits.length) {
+          fDrop.innerHTML = `<div style="padding:10px;text-align:center;font-size:12px;color:#94a3b8;">일치하는 점포가 없습니다.</div>`;
+        } else {
+          fDrop.innerHTML = hits
+            .map(
+              (z) =>
+                `<button type="button" data-fz="${z.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;` +
+                `gap:8px;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:#f8fafc;cursor:pointer;text-align:left;font-size:12.5px;">` +
+                `<span style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${z.icon || "🏪"} ${z.name}</span>` +
+                `<span style="font-size:11px;color:#7dd3fc;flex-shrink:0;">${z.mallType === "chuksan" ? "축산동" : z.mallType === "charim" ? "3층" : "수산동"} →</span>` +
+                `</button>`
+            )
+            .join("");
+          fDrop.querySelectorAll("[data-fz]").forEach((btn) => {
+            btn.addEventListener("mouseenter", () => (btn.style.background = "rgba(56,189,248,0.16)"));
+            btn.addEventListener("mouseleave", () => (btn.style.background = "transparent"));
+            btn.addEventListener("click", () => jumpToZone(btn.dataset.fz));
+          });
+        }
+        fDrop.style.display = "block";
+      };
+
+      fInput.addEventListener("input", (e) => renderFinderList(e.target.value));
+      fInput.addEventListener("focus", () => renderFinderList(fInput.value));
+      fInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const first = fDrop.querySelector("[data-fz]");
+          if (first) jumpToZone(first.dataset.fz);
+        } else if (e.key === "Escape") {
+          fDrop.style.display = "none";
+          fInput.blur();
+        }
+      });
+      fToggle.addEventListener("click", () => {
+        if (fDrop.style.display === "block") {
+          fDrop.style.display = "none";
+        } else {
+          renderFinderList(fInput.value);
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!finder.contains(e.target)) fDrop.style.display = "none";
+      });
+    }
 
     // 매대 드로어 상단에 선택한 점포의 실제 매장 전경 + 사장님 인물 사진 카드 자동 표시
     const stallTitleEl = document.getElementById("stallTitle");
