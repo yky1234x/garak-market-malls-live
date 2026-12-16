@@ -282,7 +282,6 @@
           `<div style="display:flex;gap:6px;padding:0 12px 10px;">` +
           `<button type="button" id="btnShopCardVoice" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">🎙️ 유박사 매장 홍보</button>` +
           `<button type="button" id="btnShopCardVoiceStop" title="음성 정지" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,23,42,0.7);color:#f8fafc;font-size:11.5px;font-weight:800;cursor:pointer;">⏹️</button>` +
-          `<a href="proposal.html" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.5);background:rgba(14,165,233,0.16);color:#bae6fd;font-size:11.5px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;">📄 입점·광고 안내</a>` +
           `</div>`;
         const vBtn = card.querySelector("#btnShopCardVoice");
         const vStopBtn = card.querySelector("#btnShopCardVoiceStop");
