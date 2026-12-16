@@ -109,8 +109,24 @@
       scene.add(border);
     }
 
-    addFloorZone(-38.0, -0.5, 62.0, 92.0, 0x0ea5e9, 0x0284c7);
-    addFloorZone(38.0, -0.5, 62.0, 92.0, 0xe11d48, 0xbe123c);
+    addFloorZone(-38.0, -0.5, 62.0, 92.0, 0x0284c7, 0x38bdf8);
+    addFloorZone(38.0, -0.5, 62.0, 92.0, 0xbe123c, 0xfb7185);
+    // 수산동/축산동 바닥 대비 강화 (축산동은 고급 버건디·월넛 타일감, 수산동은 청량한 아쿠아 타일감)
+    const susanFloorOverlay = new THREE.Mesh(
+      new THREE.PlaneGeometry(61.6, 91.6),
+      new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.14 })
+    );
+    susanFloorOverlay.rotation.x = -Math.PI / 2;
+    susanFloorOverlay.position.set(-38.0, 0.025, -0.5);
+    scene.add(susanFloorOverlay);
+
+    const chuksanFloorOverlay = new THREE.Mesh(
+      new THREE.PlaneGeometry(61.6, 91.6),
+      new THREE.MeshBasicMaterial({ color: 0xe11d48, transparent: true, opacity: 0.16 })
+    );
+    chuksanFloorOverlay.rotation.x = -Math.PI / 2;
+    chuksanFloorOverlay.position.set(38.0, 0.025, -0.5);
+    scene.add(chuksanFloorOverlay);
 
     // 중앙 프리미엄 대리석 산책 통로 + 골드 사이드 라인 + 휴게 플랜터 벤치
     const corridor = new THREE.Mesh(
@@ -151,68 +167,88 @@
       scene.add(bg);
     });
 
-    // 프리미엄 다크 슬레이트 + 세로 우드 루버 건축 벽면 텍스처 (앞쪽 매장과 실사 사진이 확 돋보이는 대비)
-    function makeArchitecturalWallTex() {
+    // 프리미엄 건축 벽면 텍스처 (수산동: 딥 네이비·아쿠아 / 축산동: 딥 버건디·월넛 골드)
+    function makeArchitecturalWallTex(topC, midC, botC, accentRgba) {
       const c = document.createElement("canvas");
       c.width = 512;
       c.height = 256;
       const ctx = c.getContext("2d");
       const g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0, "#0f172a");
-      g.addColorStop(0.55, "#1e293b");
-      g.addColorStop(1, "#111827");
+      g.addColorStop(0, topC);
+      g.addColorStop(0.55, midC);
+      g.addColorStop(1, botC);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 512, 256);
-      // 세로 우드 슬랫(루버) + 건축 기둥 리듬감
       for (let x = 0; x < 512; x += 32) {
-        ctx.fillStyle = x % 128 === 0 ? "rgba(180, 130, 70, 0.28)" : "rgba(255, 255, 255, 0.04)";
+        ctx.fillStyle = x % 128 === 0 ? accentRgba : "rgba(255, 255, 255, 0.045)";
         ctx.fillRect(x, 0, x % 128 === 0 ? 10 : 3, 256);
       }
-      // 상·하단 골드 트림 라인
-      ctx.fillStyle = "rgba(245, 185, 91, 0.55)";
+      ctx.fillStyle = "rgba(245, 185, 91, 0.65)";
       ctx.fillRect(0, 14, 512, 4);
       ctx.fillRect(0, 236, 512, 5);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.repeat.set(10, 1);
+      tex.repeat.set(8, 1);
       tex.anisotropy = maxAniso;
       tex.encoding = THREE.sRGBEncoding;
       return tex;
     }
 
     const woodArchMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.55 });
-    const wallMat = new THREE.MeshStandardMaterial({ map: makeArchitecturalWallTex(), roughness: 0.6, metalness: 0.12 });
-
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(156, 13.0, 0.8), wallMat);
-    backWall.position.set(0, 6.5, -54.5);
-    scene.add(backWall);
-
-    [-78, 78].forEach((wx) => {
-      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 13.0, 112), wallMat);
-      sideWall.position.set(wx, 6.5, 0);
-      scene.add(sideWall);
+    const susanWallMat = new THREE.MeshStandardMaterial({
+      map: makeArchitecturalWallTex("#082f49", "#0f172a", "#0c4a6e", "rgba(56, 189, 248, 0.25)"),
+      roughness: 0.58,
+      metalness: 0.14,
     });
+    const chuksanWallMat = new THREE.MeshStandardMaterial({
+      map: makeArchitecturalWallTex("#450a0a", "#2a0a10", "#5c1420", "rgba(245, 185, 91, 0.30)"),
+      roughness: 0.58,
+      metalness: 0.14,
+    });
+
+    // 뒷벽 좌측(수산동 딥 네이비) + 뒷벽 우측(축산동 딥 버건디) 분할 시공
+    const backWallLeft = new THREE.Mesh(new THREE.BoxGeometry(78, 13.0, 0.8), susanWallMat);
+    backWallLeft.position.set(-39, 6.5, -54.5);
+    scene.add(backWallLeft);
+
+    const backWallRight = new THREE.Mesh(new THREE.BoxGeometry(78, 13.0, 0.8), chuksanWallMat);
+    backWallRight.position.set(39, 6.5, -54.5);
+    scene.add(backWallRight);
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 13.0, 112), susanWallMat);
+    leftWall.position.set(-78, 6.5, 0);
+    scene.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 13.0, 112), chuksanWallMat);
+    rightWall.position.set(78, 6.5, 0);
+    scene.add(rightWall);
 
     const backCrown = new THREE.Mesh(new THREE.BoxGeometry(156, 0.65, 1.0), woodArchMat);
     backCrown.position.set(0, 12.8, -54.1);
     scene.add(backCrown);
 
-    // 구역별 벽면 간접 LED 네온 라인 (좌 수산: 아쿠아 / 우 축산: 버건디 / 뒷벽: 골드)
+    // 구역별 벽면 간접 LED 네온 라인 (좌 수산: 아쿠아 / 우 축산: 버건디 / 뒷벽: 좌 아쿠아 · 우 로즈골드)
     const ledSusanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
     const ledChuksanMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
     const ledGoldMat = new THREE.MeshBasicMaterial({ color: 0xf5b95b });
 
     [1.1, 11.9].forEach((ly) => {
-      const lStrip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 106), ledSusanMat);
+      const lStrip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 106), ledSusanMat);
       lStrip.position.set(-77.5, ly, 0);
       scene.add(lStrip);
-      const rStrip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 106), ledChuksanMat);
+      const rStrip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 106), ledChuksanMat);
       rStrip.position.set(77.5, ly, 0);
       scene.add(rStrip);
-      const bStrip = new THREE.Mesh(new THREE.BoxGeometry(150, 0.18, 0.16), ledGoldMat);
-      bStrip.position.set(0, ly, -54.0);
-      scene.add(bStrip);
+      const bStripL = new THREE.Mesh(new THREE.BoxGeometry(74, 0.18, 0.16), ledSusanMat);
+      bStripL.position.set(-39, ly, -54.0);
+      scene.add(bStripL);
+      const bStripR = new THREE.Mesh(new THREE.BoxGeometry(74, 0.18, 0.16), ledChuksanMat);
+      bStripR.position.set(39, ly, -54.0);
+      scene.add(bStripR);
+      const bStripC = new THREE.Mesh(new THREE.BoxGeometry(8, 0.22, 0.18), ledGoldMat);
+      bStripC.position.set(0, ly, -54.0);
+      scene.add(bStripC);
     });
 
     // ===== 3. 프리미엄 간판 캔버스 헬퍼 =====
@@ -340,27 +376,13 @@
       scene.add(grp);
     }
 
-    // 뒷벽 중앙 초대형 실시간 시세·특가 전광판 + 좌·우 구역 대형 배너
+    // 뒷벽 중앙 안내 보드 (좌 수산동 / 우 축산동 대형 롤링 점포 홍보 전광판은 5절에서 동적 연결)
     addWallLightbox(
-      0, 7.6, -53.9, 0, 42, 5.6,
+      0, 7.8, -53.9, 0, 26, 4.6,
       "#0b1120", "#1e293b", "#f5b95b",
-      "🔥 오늘의 실시간 시세 · 특가 전광판",
-      "특대방어·모둠회 최대 20%↓  |  러시아 대게 kg당 60,000원~  |  1++ 한우 등심  |  3층 차림식당",
-      "GARAK MALL 1F LIVE BOARD · 371개 메뉴 실시간 연동"
-    );
-    addWallLightbox(
-      -46, 7.6, -53.9, 0, 34, 5.2,
-      "#082f49", "#0369a1", "#38bdf8",
-      "🌊 GARAK SEAFOOD MARKET",
-      "새벽 경매 활어 · 대방어 · 킹크랩 · 실제 37개 수산 점포 구역",
-      "수산동 아케이드 · 10개 인기 점포 실사 오픈"
-    );
-    addWallLightbox(
-      46, 7.6, -53.9, 0, 34, 5.2,
-      "#450a0a", "#991b1b", "#fda4af",
-      "🥩 GARAK MEAT MARKET",
-      "1++ No.9 한우 · 암돼지 한돈 · 실제 37개 축산 점포 구역",
-      "축산동 아케이드 · 1층 구매 후 3층 숯불 직화 식사"
+      "🔄 30분 공정 로테이션 마켓",
+      "매 30분마다 1열 명당 자동 순환 · 모든 점포 공정 노출!",
+      "GARAK MALL 1F · ONLINE FAIR ROTATION"
     );
 
     // 좌측 수산동 외벽 대형 라이트박스 3종
@@ -745,11 +767,183 @@
         maxZ: slot.z + D / 2 + 0.55,
       });
       scene.add(g);
+      return g;
+    }
+
+    // ===== 5-2. 30분 단위 행(5개 점포) 자동 공정 로테이션 시스템 =====
+    // 1열(5개)이 뒤로 가고 2열(5개)이 1열 명당으로 전진! (30분마다 자동 + 수동 테스트 지원)
+    const ROTATION_MS = 30 * 60 * 1000;
+    const COLS_PER_ROW = 5;
+    let manualRotOffset = 0;
+    const susanShopGroups = [];
+    const chuksanShopGroups = [];
+
+    function getRotationStep() {
+      return Math.floor(Date.now() / ROTATION_MS) + manualRotOffset;
+    }
+
+    function applyRowRotation() {
+      const step = getRotationStep();
+      [
+        { groups: susanShopGroups, slots: susanSlots, zones: susanZones },
+        { groups: chuksanShopGroups, slots: chuksanSlots, zones: chuksanZones },
+      ].forEach(({ groups, slots, zones }) => {
+        if (!groups.length || !zones.length) return;
+        const activeRows = Math.max(2, Math.ceil(zones.length / COLS_PER_ROW));
+        const shiftRows = ((step % activeRows) + activeRows) % activeRows;
+        const activeCount = Math.min(slots.length, activeRows * COLS_PER_ROW);
+        for (let i = 0; i < activeCount; i++) {
+          const g = groups[i];
+          if (!g) continue;
+          const origRow = Math.floor(i / COLS_PER_ROW);
+          const col = i % COLS_PER_ROW;
+          // 1열(origRow=0)이 뒤로 가고 2열(origRow=1)이 1열(newRow=0)로 전진
+          const newRow = (origRow - shiftRows + activeRows) % activeRows;
+          const targetIdx = newRow * COLS_PER_ROW + col;
+          const slot = slots[targetIdx] || slots[i];
+          g.position.set(slot.x, 0, slot.z);
+          if (g.userData && g.userData.zoneId) {
+            zonePosMap[g.userData.zoneId] = { x: slot.x, z: slot.z };
+          }
+        }
+      });
+      if (typeof requestWake === "function") requestWake();
+      window.dispatchEvent(new CustomEvent("garak-rotation-changed", { detail: { step } }));
     }
 
     // 인어교주해적단 가락 수산 등록 수(37개)만큼 수산동 37칸 + 축산동 37칸 동일 배치 (미등록 부스는 간판 없음)
-    susanSlots.forEach((slot, i) => buildBoutiqueShop(slot, susanZones[i] || null));
-    chuksanSlots.forEach((slot, i) => buildBoutiqueShop(slot, chuksanZones[i] || null));
+    susanSlots.forEach((slot, i) => {
+      const grp = buildBoutiqueShop(slot, susanZones[i] || null);
+      susanShopGroups.push(grp);
+    });
+    chuksanSlots.forEach((slot, i) => {
+      const grp = buildBoutiqueShop(slot, chuksanZones[i] || null);
+      chuksanShopGroups.push(grp);
+    });
+    applyRowRotation();
+
+    // 30초마다 30분 슬롯 변경 감지 → 자동 로테이션 실행
+    let lastAutoRotSlot = Math.floor(Date.now() / ROTATION_MS);
+    setInterval(() => {
+      const curSlot = Math.floor(Date.now() / ROTATION_MS);
+      if (curSlot !== lastAutoRotSlot) {
+        lastAutoRotSlot = curSlot;
+        applyRowRotation();
+      }
+    }, 30000);
+
+    // ===== 5-3. 수산동 · 축산동 맨 뒤 벽면 대형 점포 홍보 롤링 전광판 (5초마다 자동 순환 + 클릭 시 해당 점포 이동) =====
+    function buildRollingPromoBoard(x, y, z, zonesList, isSusan) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = 300;
+      const ctx = canvas.getContext("2d");
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = maxAniso;
+      tex.encoding = THREE.sRGBEncoding;
+
+      const grp = new THREE.Group();
+      grp.position.set(x, y, z);
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(44.8, 7.2, 0.35),
+        new THREE.MeshStandardMaterial({ color: isSusan ? 0x0c4a6e : 0x5c1420, roughness: 0.35, metalness: 0.5 })
+      );
+      grp.add(frame);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(44.0, 6.4), new THREE.MeshBasicMaterial({ map: tex }));
+      face.position.z = 0.22;
+      grp.add(face);
+      scene.add(grp);
+
+      const allProds = data.products || [];
+      let curIdx = 0;
+
+      function drawSlide() {
+        const zObj = zonesList[curIdx % Math.max(1, zonesList.length)];
+        const shopProds = zObj ? allProds.filter((p) => p.zone === zObj.id && p.minPrice > 0) : [];
+        const topProd = shopProds[0];
+
+        const bg = ctx.createLinearGradient(0, 0, 1024, 300);
+        if (isSusan) {
+          bg.addColorStop(0, "#041c2c");
+          bg.addColorStop(0.5, "#082f49");
+          bg.addColorStop(1, "#0369a1");
+        } else {
+          bg.addColorStop(0, "#2a0710");
+          bg.addColorStop(0.5, "#5c1122");
+          bg.addColorStop(1, "#991b1b");
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 1024, 300);
+        ctx.strokeStyle = isSusan ? "#38bdf8" : "#f5b95b";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(8, 8, 1008, 284);
+
+        // 상단 배지 + 롤링 페이지 표시
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.beginPath();
+        ctx.roundRect(36, 26, 460, 42, 21);
+        ctx.fill();
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "800 22px 'Malgun Gothic', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          isSusan ? "📺 수산동 점포 홍보 전광판 · LIVE ROLLING" : "📺 축산동 점포 홍보 전광판 · LIVE ROLLING",
+          56,
+          47
+        );
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "800 22px 'Malgun Gothic', sans-serif";
+        ctx.fillText(`점포 ${(curIdx % Math.max(1, zonesList.length)) + 1} / ${zonesList.length}  ·  클릭 시 바로 이동 →`, 986, 47);
+
+        // 점포명 + 호수
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 54px 'Malgun Gothic', sans-serif";
+        const titleTxt = zObj ? `${zObj.icon || "🏪"} ${zObj.name}` : isSusan ? "🐟 가락몰 수산동" : "🥩 가락몰 축산동";
+        ctx.fillText(titleTxt, 40, 128);
+
+        // 점포 설명
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "700 24px 'Malgun Gothic', sans-serif";
+        ctx.fillText((zObj && zObj.desc ? zObj.desc : "").slice(0, 56), 40, 184);
+
+        // 대표 메뉴 및 가격 하이라이트 바
+        ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        ctx.beginPath();
+        ctx.roundRect(36, 214, 952, 62, 14);
+        ctx.fill();
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "900 28px 'Malgun Gothic', sans-serif";
+        const promoLine = topProd
+          ? `🔥 대표 인기: ${topProd.name}  |  ${Number(topProd.minPrice).toLocaleString()}원~  (총 ${shopProds.length}개 메뉴 판매 중)`
+          : isSusan
+            ? "🔥 제철 활어·대방어·모둠회·대게 당일 손질 · 배달/픽업/3층 차림식당"
+            : "🔥 1++ 투뿔 한우 · 암돼지 한돈 도매가 직거래 · 3층 숯불 차림식당 바로 식사";
+        ctx.fillText(promoLine.slice(0, 62), 56, 246);
+
+        tex.needsUpdate = true;
+        if (zObj) {
+          grp.traverse((o) => {
+            o.userData = { zoneId: zObj.id };
+          });
+        }
+        if (typeof requestWake === "function") requestWake();
+      }
+
+      drawSlide();
+      clickableZones.push(grp);
+      setInterval(() => {
+        if (document.hidden || (typeof document.hasFocus === "function" && !document.hasFocus())) return;
+        curIdx = (curIdx + 1) % Math.max(1, zonesList.length);
+        drawSlide();
+      }, 5000);
+    }
+
+    buildRollingPromoBoard(-42.0, 7.6, -53.9, susanZones, true);
+    buildRollingPromoBoard(42.0, 7.6, -53.9, chuksanZones, false);
 
     // ===== 6. 후방 중앙 3층 차림식당가 라운지 (에스컬레이터 오브젝트 제거) =====
     if (charimZone) {
@@ -1263,6 +1457,15 @@
       zoomBy,
       setMood,
       setPaused,
+      rotateRowsNow: () => {
+        manualRotOffset += 1;
+        applyRowRotation();
+        return getRotationStep();
+      },
+      getNextRotationRemainSec: () => {
+        const remMs = ROTATION_MS - (Date.now() % ROTATION_MS);
+        return Math.ceil(remMs / 1000);
+      },
       setPlayerLabel: () => {},
       triggerGreeting: () => {},
     };

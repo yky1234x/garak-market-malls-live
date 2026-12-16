@@ -60,6 +60,32 @@
       bC.textContent = "🥩 축산동";
       bC.addEventListener("click", () => window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.focusWing && window.__GARAK_WORLD3D.focusWing("chuksan"));
 
+      const bRot = document.createElement("button");
+      bRot.id = "btnHudRotate";
+      bRot.type = "button";
+      bRot.className = "glass-pill accent-pill";
+      bRot.title = "매 30분마다 1열↔2열 공정 자동 로테이션 · 클릭 시 즉시 순환 테스트";
+      bRot.textContent = "🔄 30분 로테이션";
+      bRot.addEventListener("click", () => {
+        if (window.__GARAK_WORLD3D && window.__GARAK_WORLD3D.rotateRowsNow) {
+          window.__GARAK_WORLD3D.rotateRowsNow();
+        }
+      });
+
+      const updateRotLabel = () => {
+        const w = window.__GARAK_WORLD3D;
+        if (!w || !w.getNextRotationRemainSec) return;
+        const sec = w.getNextRotationRemainSec();
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        bRot.textContent = `🔄 열 순환 (${m}:${s})`;
+      };
+      setInterval(() => {
+        if (!document.hidden) updateRotLabel();
+      }, 1000);
+      setTimeout(updateRotLabel, 600);
+
+      allDrawerBtn.insertAdjacentElement("afterend", bRot);
       allDrawerBtn.insertAdjacentElement("afterend", bC);
       allDrawerBtn.insertAdjacentElement("afterend", bS);
     }
