@@ -130,7 +130,7 @@
     addFloorZone(38.0, -0.5, 62.0, 92.0, 0x9f1239, 0xfb7185, 0.26);
 
     // 톤 맞춘 고급 웜 스톤 걷는 복도 (하얗게 날아가지 않고 캐릭터·산타·트리가 선명히 돋보이는 미드 톤)
-    function makeWalkwayTex() {
+    function makeWalkwayTex(repX, repY) {
       const c = document.createElement("canvas");
       c.width = 256;
       c.height = 256;
@@ -152,13 +152,13 @@
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 24);
+      tex.repeat.set(repX || 3, repY || 24);
       tex.anisotropy = maxAniso;
       tex.encoding = THREE.sRGBEncoding;
       return tex;
     }
     const walkwayMat = new THREE.MeshStandardMaterial({
-      map: makeWalkwayTex(),
+      map: makeWalkwayTex(3, 24),
       roughness: 0.55,
       polygonOffset: true,
       polygonOffsetFactor: -3,
@@ -168,22 +168,29 @@
     corridor.position.set(0, 0.05, 0);
     scene.add(corridor);
 
-    // 전면 가로 산책 복도 (수산동 앞 + 축산동 앞 — 동일 웜 스톤 톤)
+    // 전면 가로 산책 복도 (수산동 앞 + 축산동 앞 — 중앙 복도 x=±5.2와 0% 겹침으로 좌·우 분할하여 Z-fighting 원천 제거)
     const frontWalkwayMat = new THREE.MeshStandardMaterial({
-      color: 0x524c44,
+      map: makeWalkwayTex(16, 1.6),
       roughness: 0.55,
       polygonOffset: true,
       polygonOffsetFactor: -3,
     });
-    const frontWalkway = new THREE.Mesh(new THREE.PlaneGeometry(132.0, 6.2), frontWalkwayMat);
-    frontWalkway.rotation.x = -Math.PI / 2;
-    frontWalkway.position.set(0, 0.05, 42.5);
-    scene.add(frontWalkway);
+    [-35.6, 35.6].forEach((fx) => {
+      const sideWalk = new THREE.Mesh(new THREE.PlaneGeometry(60.8, 6.2), frontWalkwayMat);
+      sideWalk.rotation.x = -Math.PI / 2;
+      sideWalk.position.set(fx, 0.05, 42.5);
+      scene.add(sideWalk);
+    });
 
     [-5.1, 5.1].forEach((lx) => {
       const goldLine = new THREE.Mesh(
         new THREE.PlaneGeometry(0.26, 96.0),
-        new THREE.MeshBasicMaterial({ color: 0xf5b95b, depthWrite: false })
+        new THREE.MeshBasicMaterial({
+          color: 0xf5b95b,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+        })
       );
       goldLine.rotation.x = -Math.PI / 2;
       goldLine.position.set(lx, 0.07, 0);
