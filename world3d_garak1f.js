@@ -19,7 +19,7 @@
     const THREE = window.THREE;
     const MALL = window.MALL_CONFIG || {};
 
-    // 렌더 루프 상태 변수를 최상단에 선언 (초기 빌드 중 requestWake 호출 시 TDZ ReferenceError 원천 방지)
+    // 렌더 루프·충돌 상태 변수를 최상단에 선언 (TDZ ReferenceError 원천 방지)
     let firstFrameFired = false;
     let lastRenderTs = 0;
     let needsInstantRender = true;
@@ -27,6 +27,7 @@
     let isWindowBlurred = typeof document.hasFocus === "function" ? !document.hasFocus() : false;
     let rafId = 0;
     const IDLE_INTERVAL = 1000 / 12;
+    const obstacleBoxes = [];
 
     // ===== 1. 씬 · 프리미엄 아트리움 조명 · 경량 렌더러 =====
     const scene = new THREE.Scene();
@@ -222,25 +223,101 @@
     addFloorSign(-38.0, 42.5, 16.0, 2.6, "rgba(8,47,73,0.9)", "#bae6fd", "🐟 수산동 아케이드 · A~E라인 (37칸)");
     addFloorSign(38.0, 42.5, 16.0, 2.6, "rgba(69,10,10,0.9)", "#fecdd3", "🥩 축산동 아케이드 · A~E라인 (37칸)");
 
-    // 중앙 아케이드 실내 플랜터 벤치 2개 (정중앙 z=0은 초대형 크리스마스 트리 랜드마크 자리로 비움)
-    [-22.0, 22.0].forEach((bz) => {
-      const bg = new THREE.Group();
-      bg.position.set(0, 0, bz);
-      const bench = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 0.55, 1.3),
-        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.55 })
-      );
-      bench.position.y = 0.28;
-      bg.add(bench);
-      const bush = new THREE.Mesh(
-        new THREE.SphereGeometry(0.55, 10, 8),
-        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 })
-      );
-      bush.scale.set(1.3, 0.75, 0.9);
-      bush.position.y = 0.82;
-      bg.add(bush);
-      scene.add(bg);
-    });
+    // 중앙 아케이드 라운지 카페 키오스크 + 카페 테이블 세트 4곳 (양옆 산책 통로 x=±2.6~±4.8 확보, 동선 방해 0%)
+    const cafeWoodMat = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.5 });
+    const cafeDarkMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.4 });
+    const cafeCreamMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45 });
+    const cafeGoldMat = new THREE.MeshStandardMaterial({ color: 0xf5b95b, emissive: 0xd97706, emissiveIntensity: 0.35, roughness: 0.25 });
+    const cafeGreenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+
+    // 1) 중앙 카페 키오스크 바 (x=0, z=16.5)
+    function buildCafeKiosk(x, z) {
+      const kg = new THREE.Group();
+      kg.position.set(x, 0, z);
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 5.2), cafeWoodMat);
+      deck.position.y = 0.08;
+      kg.add(deck);
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 4.2), cafeDarkMat);
+      counter.position.y = 0.65;
+      kg.add(counter);
+      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 4.4), cafeWoodMat);
+      topBoard.position.y = 1.22;
+      kg.add(topBoard);
+      // 에스프레소 머신 & 디저트 쇼케이스
+      const espresso = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.62, 0.9), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 }));
+      espresso.position.set(0, 1.58, -0.7);
+      kg.add(espresso);
+      const pastryCase = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.52, 1.1), new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.55, roughness: 0.15 }));
+      pastryCase.position.set(0, 1.54, 0.8);
+      kg.add(pastryCase);
+      // 기둥 4개 + 카페 캐노피 지붕 + 간판
+      [[-1.3, -2.0], [1.3, -2.0], [-1.3, 2.0], [1.3, 2.0]].forEach(([px, pz]) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.0, 8), cafeDarkMat);
+        p.position.set(px, 1.65, pz);
+        kg.add(p);
+      });
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 4.8), cafeWoodMat);
+      roof.position.y = 3.2;
+      kg.add(roof);
+      const signTex = makeBannerTexture(512, 120, "#291810", "#451a03", "#f5b95b", "☕ GARAK LOUNGE CAFE", "아메리카노 · 에이드 · 휴게 라운지", "");
+      [2.42, -2.42].forEach((sz, si) => {
+        const sb = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.72), new THREE.MeshBasicMaterial({ map: signTex }));
+        sb.position.set(0, 3.62, sz);
+        if (si === 1) sb.rotation.y = Math.PI;
+        kg.add(sb);
+      });
+      scene.add(kg);
+      obstacleBoxes.push({ minX: x - 1.9, maxX: x + 1.9, minZ: z - 2.9, maxZ: z + 2.9 });
+    }
+    buildCafeKiosk(0, 16.5);
+
+    // 2) 카페 원형 테이블 + 의자 + 스탠드 램프 + 플랜터 라운지 세트 4곳
+    const tableTopGeo = new THREE.CylinderGeometry(0.78, 0.78, 0.08, 14);
+    const tableLegGeo = new THREE.CylinderGeometry(0.09, 0.14, 0.76, 8);
+    const chairSeatGeo = new THREE.CylinderGeometry(0.28, 0.25, 0.08, 10);
+    const chairLegGeo = new THREE.CylinderGeometry(0.05, 0.06, 0.44, 6);
+    const cupGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.12, 7);
+
+    function buildCafeTableSet(x, z) {
+      const tg = new THREE.Group();
+      tg.position.set(x, 0, z);
+      // 원형 우드 테이블
+      const leg = new THREE.Mesh(tableLegGeo, cafeDarkMat);
+      leg.position.y = 0.40;
+      tg.add(leg);
+      const top = new THREE.Mesh(tableTopGeo, cafeWoodMat);
+      top.position.y = 0.80;
+      tg.add(top);
+      // 테이블 위 커피잔 2개 + 중앙 웜 골드 미니 램프
+      [[-0.28, 0.18], [0.28, -0.18]].forEach(([cx, cz]) => {
+        const cup = new THREE.Mesh(cupGeo, cafeCreamMat);
+        cup.position.set(cx, 0.90, cz);
+        tg.add(cup);
+      });
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), cafeGoldMat);
+      lamp.position.y = 0.95;
+      tg.add(lamp);
+      // 의자 4개
+      [[0, 1.1], [0, -1.1], [1.1, 0], [-1.1, 0]].forEach(([cx, cz]) => {
+        const cLeg = new THREE.Mesh(chairLegGeo, cafeDarkMat);
+        cLeg.position.set(cx, 0.24, cz);
+        tg.add(cLeg);
+        const cSeat = new THREE.Mesh(chairSeatGeo, cafeCreamMat);
+        cSeat.position.set(cx, 0.48, cz);
+        tg.add(cSeat);
+      });
+      // 옆 미니 플랜터 화분
+      const pot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.7), cafeDarkMat);
+      pot.position.set(0, 0.24, 2.0);
+      tg.add(pot);
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 6), cafeGreenMat);
+      bush.position.set(0, 0.65, 2.0);
+      tg.add(bush);
+      scene.add(tg);
+      obstacleBoxes.push({ minX: x - 1.55, maxX: x + 1.55, minZ: z - 1.55, maxZ: z + 2.45 });
+    }
+
+    [26.5, 9.5, -10.5, -24.5].forEach((cz) => buildCafeTableSet(0, cz));
 
     // 프리미엄 건축 벽면 텍스처 (수산동: 딥 네이비·아쿠아 / 축산동: 딥 버건디·월넛 골드)
     function makeArchitecturalWallTex(topC, midC, botC, accentRgba) {
@@ -611,12 +688,7 @@
       }
       return { grp, tail };
     }
-    // 캐릭터(방문객·NPC)가 벽/점포/벤치를 통과하지 못하도록 충돌 영역 등록
-    const obstacleBoxes = [
-      { minX: -1.6, maxX: 1.6, minZ: -23.2, maxZ: -20.8 },
-      { minX: -1.6, maxX: 1.6, minZ: -1.2, maxZ: 1.2 },
-      { minX: -1.6, maxX: 1.6, minZ: 20.8, maxZ: 23.2 },
-    ];
+    // 캐릭터(방문객·NPC)가 벽/점포/카페/트리를 통과하지 못하도록 충돌 판정
     function isBlockedPoint(x, z) {
       if (x < -74.0 || x > 74.0 || z < -51.0 || z > 46.5) return true;
       for (let i = 0; i < obstacleBoxes.length; i++) {
@@ -1467,46 +1539,70 @@
     player.position.set(0, 0, 42.0);
     scene.add(player);
 
-    // 30명 방문객: 중앙 메인 복도(8) + 수산동 세로/가로 복도(12) + 축산동 세로/가로 복도(10) — 점포 충돌 0%
+    // 60명 방문객(일반 54명 + 산타 6명): 중앙 카페 복도(12) + 수산동(25) + 축산동(23) — 점포·카페 충돌 0%
     const npcSpecs = [
-      // 중앙 대리석 메인 복도 8명
-      { axis: "z", fixed: -3.4, min: -40, max: 40, pos: 34, dir: -1, speed: 1.55 },
-      { axis: "z", fixed: -2.0, min: -40, max: 40, pos: 14, dir: 1, speed: 1.35 },
-      { axis: "z", fixed: -3.2, min: -40, max: 40, pos: -10, dir: 1, speed: 1.7 },
-      { axis: "z", fixed: -1.8, min: -40, max: 40, pos: -30, dir: 1, speed: 1.25 },
-      { axis: "z", fixed: 3.4, min: -40, max: 40, pos: -32, dir: 1, speed: 1.5 },
-      { axis: "z", fixed: 2.0, min: -40, max: 40, pos: -8, dir: -1, speed: 1.4 },
-      { axis: "z", fixed: 3.2, min: -40, max: 40, pos: 18, dir: -1, speed: 1.65 },
-      { axis: "z", fixed: 1.8, min: -40, max: 40, pos: 36, dir: -1, speed: 1.3 },
-      // 수산동 세로 통로 8명 (x = -54.5, -43.5, -32.5, -21.5)
+      // 중앙 대리석 메인 복도 10명 (카페·트리 바깥쪽 x = ±3.0, ±3.9)
+      { axis: "z", fixed: -3.8, min: -40, max: 40, pos: 34, dir: -1, speed: 1.55 },
+      { axis: "z", fixed: -3.0, min: -40, max: 40, pos: 14, dir: 1, speed: 1.35 },
+      { axis: "z", fixed: -3.6, min: -40, max: 40, pos: -10, dir: 1, speed: 1.7 },
+      { axis: "z", fixed: -2.9, min: -40, max: 40, pos: -30, dir: 1, speed: 1.25 },
+      { axis: "z", fixed: -3.4, min: -40, max: 40, pos: 2, dir: -1, speed: 1.4 },
+      { axis: "z", fixed: 3.8, min: -40, max: 40, pos: -32, dir: 1, speed: 1.5 },
+      { axis: "z", fixed: 3.0, min: -40, max: 40, pos: -8, dir: -1, speed: 1.4 },
+      { axis: "z", fixed: 3.6, min: -40, max: 40, pos: 18, dir: -1, speed: 1.65 },
+      { axis: "z", fixed: 2.9, min: -40, max: 40, pos: 36, dir: -1, speed: 1.3 },
+      { axis: "z", fixed: 3.4, min: -40, max: 40, pos: -20, dir: 1, speed: 1.45 },
+      // 수산동 세로 통로 14명 (x = -54.5, -43.5, -32.5, -21.5)
       { axis: "z", fixed: -54.5, min: -38, max: 40, pos: 28, dir: -1, speed: 1.4 },
       { axis: "z", fixed: -54.5, min: -38, max: 40, pos: -16, dir: 1, speed: 1.25 },
+      { axis: "z", fixed: -54.5, min: -38, max: 40, pos: 4, dir: 1, speed: 1.5 },
       { axis: "z", fixed: -43.5, min: -38, max: 40, pos: 32, dir: -1, speed: 1.6 },
       { axis: "z", fixed: -43.5, min: -38, max: 40, pos: -4, dir: 1, speed: 1.35 },
+      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: -28, dir: 1, speed: 1.45 },
+      { axis: "z", fixed: -43.5, min: -38, max: 40, pos: 16, dir: -1, speed: 1.3 },
       { axis: "z", fixed: -32.5, min: -38, max: 40, pos: 22, dir: 1, speed: 1.5 },
       { axis: "z", fixed: -32.5, min: -38, max: 40, pos: -22, dir: 1, speed: 1.45 },
+      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: 36, dir: -1, speed: 1.35 },
+      { axis: "z", fixed: -32.5, min: -38, max: 40, pos: -6, dir: -1, speed: 1.55 },
       { axis: "z", fixed: -21.5, min: -38, max: 40, pos: 35, dir: -1, speed: 1.3 },
       { axis: "z", fixed: -21.5, min: -38, max: 40, pos: 4, dir: -1, speed: 1.6 },
-      // 수산동 가로 통로 4명 (z = 42.5, 32.5, 21.5, 10.5)
+      { axis: "z", fixed: -21.5, min: -38, max: 40, pos: -24, dir: 1, speed: 1.4 },
+      // 수산동 가로 통로 9명 (z = 42.5, 32.5, 21.5, 10.5, -0.5, -11.5, -22.5, -33.5)
       { axis: "x", fixed: 42.5, min: -62, max: -8, pos: -50, dir: 1, speed: 1.5 },
+      { axis: "x", fixed: 42.5, min: -62, max: -8, pos: -18, dir: -1, speed: 1.35 },
       { axis: "x", fixed: 32.5, min: -62, max: -8, pos: -20, dir: -1, speed: 1.35 },
+      { axis: "x", fixed: 32.5, min: -62, max: -8, pos: -54, dir: 1, speed: 1.5 },
       { axis: "x", fixed: 21.5, min: -62, max: -8, pos: -42, dir: 1, speed: 1.6 },
       { axis: "x", fixed: 10.5, min: -62, max: -8, pos: -14, dir: -1, speed: 1.4 },
-      // 축산동 세로 통로 6명 (x = 21.5, 32.5, 43.5, 54.5)
+      { axis: "x", fixed: -0.5, min: -62, max: -8, pos: -36, dir: 1, speed: 1.45 },
+      { axis: "x", fixed: -11.5, min: -62, max: -8, pos: -24, dir: -1, speed: 1.3 },
+      { axis: "x", fixed: -22.5, min: -62, max: -8, pos: -48, dir: 1, speed: 1.5 },
+      // 축산동 세로 통로 12명 (x = 21.5, 32.5, 43.5, 54.5)
       { axis: "z", fixed: 21.5, min: -38, max: 40, pos: 30, dir: -1, speed: 1.45 },
       { axis: "z", fixed: 21.5, min: -38, max: 40, pos: -12, dir: 1, speed: 1.3 },
+      { axis: "z", fixed: 21.5, min: -38, max: 40, pos: 8, dir: -1, speed: 1.5 },
       { axis: "z", fixed: 32.5, min: -38, max: 40, pos: 24, dir: 1, speed: 1.55 },
+      { axis: "z", fixed: 32.5, min: -38, max: 40, pos: -18, dir: 1, speed: 1.35 },
+      { axis: "z", fixed: 32.5, min: -38, max: 40, pos: 36, dir: -1, speed: 1.45 },
       { axis: "z", fixed: 43.5, min: -38, max: 40, pos: 34, dir: -1, speed: 1.4 },
       { axis: "z", fixed: 43.5, min: -38, max: 40, pos: -20, dir: 1, speed: 1.6 },
+      { axis: "z", fixed: 43.5, min: -38, max: 40, pos: 6, dir: -1, speed: 1.3 },
       { axis: "z", fixed: 54.5, min: -38, max: 40, pos: 10, dir: -1, speed: 1.35 },
-      // 축산동 가로 통로 4명 (z = 42.5, 32.5, 21.5, 10.5)
+      { axis: "z", fixed: 54.5, min: -38, max: 40, pos: -26, dir: 1, speed: 1.5 },
+      { axis: "z", fixed: 54.5, min: -38, max: 40, pos: 32, dir: -1, speed: 1.4 },
+      // 축산동 가로 통로 9명 (z = 42.5, 32.5, 21.5, 10.5, -0.5, -11.5, -22.5)
       { axis: "x", fixed: 42.5, min: 8, max: 62, pos: 18, dir: 1, speed: 1.5 },
+      { axis: "x", fixed: 42.5, min: 8, max: 62, pos: 50, dir: -1, speed: 1.4 },
       { axis: "x", fixed: 32.5, min: 8, max: 62, pos: 48, dir: -1, speed: 1.4 },
+      { axis: "x", fixed: 32.5, min: 8, max: 62, pos: 16, dir: 1, speed: 1.55 },
       { axis: "x", fixed: 21.5, min: 8, max: 62, pos: 26, dir: 1, speed: 1.6 },
       { axis: "x", fixed: 10.5, min: 8, max: 62, pos: 52, dir: -1, speed: 1.35 },
-      // 🎅 산타 할아버지 6명 (중앙 메인 복도 2 + 수산동 복도 2 + 축산동 복도 2)
-      { axis: "z", fixed: -2.6, min: -38, max: 38, pos: 26, dir: -1, speed: 1.35, isSanta: true },
-      { axis: "z", fixed: 2.6, min: -38, max: 38, pos: -22, dir: 1, speed: 1.3, isSanta: true },
+      { axis: "x", fixed: -0.5, min: 8, max: 62, pos: 34, dir: 1, speed: 1.45 },
+      { axis: "x", fixed: -11.5, min: 8, max: 62, pos: 22, dir: -1, speed: 1.35 },
+      { axis: "x", fixed: -22.5, min: 8, max: 62, pos: 46, dir: 1, speed: 1.5 },
+      // 🎅 산타 할아버지 6명 (중앙 카페 복도 2 + 수산동 복도 2 + 축산동 복도 2)
+      { axis: "z", fixed: -3.3, min: -38, max: 38, pos: 26, dir: -1, speed: 1.35, isSanta: true },
+      { axis: "z", fixed: 3.3, min: -38, max: 38, pos: -22, dir: 1, speed: 1.3, isSanta: true },
       { axis: "x", fixed: 42.5, min: -58, max: -10, pos: -32, dir: 1, speed: 1.35, isSanta: true },
       { axis: "z", fixed: -32.5, min: -36, max: 38, pos: 14, dir: -1, speed: 1.3, isSanta: true },
       { axis: "x", fixed: 42.5, min: 10, max: 58, pos: 32, dir: -1, speed: 1.35, isSanta: true },
