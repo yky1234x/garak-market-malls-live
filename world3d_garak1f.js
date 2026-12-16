@@ -1685,31 +1685,70 @@
       return true;
     }
 
-    function pickNextNode(xi, zi, prevXi, prevZi) {
+    function canWalkStraight(x1, z1, x2, z2) {
+      if (isBlockedPoint(x2, z2)) return false;
+      const dist = Math.hypot(x2 - x1, z2 - z1);
+      const steps = Math.max(8, Math.ceil(dist / 1.4));
+      for (let s = 1; s < steps; s++) {
+        const u = s / steps;
+        if (isBlockedPoint(x1 + (x2 - x1) * u, z1 + (z2 - z1) * u)) return false;
+      }
+      return true;
+    }
+
+    function pickNaturalTarget(curX, curZ, xi, zi, prevXi, prevZi) {
+      // 상하좌우 + 대각선 8방향 후보를 모두 열어 직각 바둑판(일렬) 패턴 제거!
+      const dirs = [
+        [1, 0], [-1, 0], [0, 1], [0, -1],
+        [1, 1], [1, -1], [-1, 1], [-1, -1],
+      ];
       const cands = [];
-      [
-        [xi + 1, zi], [xi - 1, zi], [xi, zi + 1], [xi, zi - 1],
-      ].forEach(([nx, nz]) => {
+      dirs.forEach(([dx, dz]) => {
+        const nx = xi + dx;
+        const nz = zi + dz;
         if (nx < 0 || nx >= CORR_XS.length || nz < 0 || nz >= CORR_ZS.length) return;
-        if (!canConnectNodes(xi, zi, nx, nz)) return;
-        cands.push({ xi: nx, zi: nz });
+        // 중앙 카페/트리 가로 횡단 시 트인 구간 우선
+        const baseTx = CORR_XS[nx];
+        const baseTz = CORR_ZS[nz];
+        // 매번 새로운 자연 오프셋(±1.45m) 부여 → 절대 일렬로 걷지 않음!
+        let tx = baseTx + (Math.random() - 0.5) * 2.9;
+        let tz = baseTz + (Math.random() - 0.5) * 2.9;
+        if (isBlockedPoint(tx, tz)) {
+          tx = baseTx + (Math.random() - 0.5) * 1.1;
+          tz = baseTz + (Math.random() - 0.5) * 1.1;
+        }
+        if (!canWalkStraight(curX, curZ, tx, tz)) {
+          // 오프셋 지점이 막히면 기본 교차점 기준 재시도
+          if (!canWalkStraight(curX, curZ, baseTx, baseTz)) return;
+          tx = baseTx;
+          tz = baseTz;
+        }
+        cands.push({ xi: nx, zi: nz, tx, tz, isDiag: dx !== 0 && dz !== 0 });
       });
-      if (!cands.length) return { xi, zi };
-      // 방금 온 방향(유턴)은 가급적 피해서 자연스럽게 코너를 돌거나 직진
+      if (!cands.length) return { xi, zi, tx: CORR_XS[xi], tz: CORR_ZS[zi] };
       const nonBack = cands.filter((c) => !(c.xi === prevXi && c.zi === prevZi));
       const pool = nonBack.length ? nonBack : cands;
+      // 대각선·회전 후보에 가중치를 주어 더욱 자유로운 시장 산책 동선 연출
+      const diagPool = pool.filter((c) => c.isDiag);
+      if (diagPool.length && Math.random() < 0.45) {
+        return diagPool[Math.floor(Math.random() * diagPool.length)];
+      }
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    const scales = [0.96, 1.04, 1.0, 0.78, 1.08, 0.94, 1.02, 0.98];
+    const scales = [0.95, 1.05, 1.0, 0.78, 1.08, 0.92, 1.02, 0.98];
     const TOTAL_NPCS = 60;
     const npcs = [];
     for (let i = 0; i < TOTAL_NPCS; i++) {
       const isSanta = i >= TOTAL_NPCS - 6; // 마지막 6명은 산타 할아버지!
-      const xi = i % CORR_XS.length;
-      const zi = Math.floor(i / CORR_XS.length) % CORR_ZS.length;
-      const laneOffX = ((i % 3) - 1) * 0.52;
-      const laneOffZ = (((i * 7) % 3) - 1) * 0.52;
+      const xi = Math.floor(Math.random() * CORR_XS.length);
+      const zi = Math.floor(Math.random() * CORR_ZS.length);
+      let sx = CORR_XS[xi] + (Math.random() - 0.5) * 3.0;
+      let sz = CORR_ZS[zi] + (Math.random() - 0.5) * 3.0;
+      if (isBlockedPoint(sx, sz)) {
+        sx = CORR_XS[xi];
+        sz = CORR_ZS[zi];
+      }
       const m = isSanta
         ? makeSantaAvatar(1.12)
         : makeVisitorAvatar({
@@ -1719,15 +1758,11 @@
             hasCapBrim: i % 5 === 0,
             hasBag: i % 2 === 0,
           });
-      const sx = CORR_XS[xi] + laneOffX;
-      const sz = CORR_ZS[zi] + laneOffZ;
       m.position.set(sx, 0, sz);
       scene.add(m);
 
-      const firstNext = pickNextNode(xi, zi, -1, -1);
-      const tx = CORR_XS[firstNext.xi] + laneOffX;
-      const tz = CORR_ZS[firstNext.zi] + laneOffZ;
-      m.rotation.y = Math.atan2(tx - sx, tz - sz);
+      const first = pickNaturalTarget(sx, sz, xi, zi, -1, -1);
+      m.rotation.y = Math.atan2(first.tx - sx, first.tz - sz);
 
       npcs.push({
         mesh: m,
@@ -1736,15 +1771,14 @@
         curZi: zi,
         prevXi: -1,
         prevZi: -1,
-        nextXi: firstNext.xi,
-        nextZi: firstNext.zi,
-        laneOffX,
-        laneOffZ,
-        targetX: tx,
-        targetZ: tz,
-        speed: isSanta ? 1.05 : 0.85 + (i % 5) * 0.14,
-        phase: (i * 1.37) % (Math.PI * 2),
-        pauseTimer: (i % 4 === 0) ? 1.2 : 0,
+        nextXi: first.xi,
+        nextZi: first.zi,
+        targetX: first.tx,
+        targetZ: first.tz,
+        speed: isSanta ? 0.98 : 0.68 + Math.random() * 0.62,
+        phase: Math.random() * Math.PI * 2,
+        swayFreq: 0.9 + Math.random() * 0.9,
+        pauseTimer: Math.random() < 0.35 ? Math.random() * 2.5 : 0,
         desiredYaw: m.rotation.y,
       });
     }
@@ -2137,8 +2171,8 @@
         }
       });
 
-      // 60명 캐릭터 교차로 자유 순회 + 부드러운 코너 회전 + 가게 앞 구경 모션
-      npcs.forEach((n) => {
+      // 60명 캐릭터 자연 군중 산책 AI (8방향 대각선·자유 오프셋 + 미세 S자 보행 + 서로 비켜가기 Separation)
+      npcs.forEach((n, ni) => {
         const anim = n.mesh.userData && n.mesh.userData.anim;
         if (n.pauseTimer > 0) {
           n.pauseTimer -= dt;
@@ -2149,40 +2183,87 @@
             anim.rightArm.rotation.x *= 0.8;
             anim.bodyGroup.position.y = 0;
           }
-          n.mesh.rotation.y += Math.sin(t * 1.6 + n.phase) * 0.014;
+          n.mesh.rotation.y += Math.sin(t * 1.5 + n.phase) * 0.016;
           return;
         }
-        const dx = n.targetX - n.mesh.position.x;
-        const dz = n.targetZ - n.mesh.position.z;
+        const curX = n.mesh.position.x;
+        const curZ = n.mesh.position.z;
+        const dx = n.targetX - curX;
+        const dz = n.targetZ - curZ;
         const dist = Math.hypot(dx, dz);
         const step = n.speed * dt;
-        if (dist <= Math.max(0.25, step)) {
-          n.mesh.position.set(n.targetX, 0, n.targetZ);
+        if (dist <= Math.max(0.45, step)) {
           n.prevXi = n.curXi;
           n.prevZi = n.curZi;
           n.curXi = n.nextXi;
           n.curZi = n.nextZi;
-          const nxt = pickNextNode(n.curXi, n.curZi, n.prevXi, n.prevZi);
+          const nxt = pickNaturalTarget(curX, curZ, n.curXi, n.curZi, n.prevXi, n.prevZi);
           n.nextXi = nxt.xi;
           n.nextZi = nxt.zi;
-          n.targetX = CORR_XS[nxt.xi] + n.laneOffX;
-          n.targetZ = CORR_ZS[nxt.zi] + n.laneOffZ;
-          n.desiredYaw = Math.atan2(n.targetX - n.mesh.position.x, n.targetZ - n.mesh.position.z);
-          // 교차로/점포 앞에서 32% 확률로 잠시 멈춰 가게 구경 후 이동
-          if (Math.random() < 0.32) {
-            n.pauseTimer = 1.6 + Math.random() * 2.4;
+          n.targetX = nxt.tx;
+          n.targetZ = nxt.tz;
+          n.desiredYaw = Math.atan2(n.targetX - curX, n.targetZ - curZ);
+          // 목적지 도착 시 36% 확률로 가게 앞을 둘러보며 자연스럽게 멈춤
+          if (Math.random() < 0.36) {
+            n.pauseTimer = 1.4 + Math.random() * 2.8;
           }
         } else {
-          const ux = dx / dist;
-          const uz = dz / dist;
-          n.mesh.position.x += ux * step;
-          n.mesh.position.z += uz * step;
+          let ux = dx / dist;
+          let uz = dz / dist;
+          // 1) 미세한 S자 산책 흔들림(직선 로봇 보행 탈피)
+          const sway = Math.sin(t * n.swayFreq + n.phase) * 0.16;
+          const perpX = -uz;
+          const perpZ = ux;
+          ux += perpX * sway;
+          uz += perpZ * sway;
+
+          // 2) 주변 캐릭터와 1.25m 이내로 가까워지면 자연스럽게 옆으로 비켜가기(Separation)
+          let sepX = 0;
+          let sepZ = 0;
+          for (let j = 0; j < npcs.length; j++) {
+            if (j === ni) continue;
+            const ox = curX - npcs[j].mesh.position.x;
+            const oz = curZ - npcs[j].mesh.position.z;
+            const d2 = ox * ox + oz * oz;
+            if (d2 > 0.001 && d2 < 1.56) {
+              const d = Math.sqrt(d2);
+              const push = (1.25 - d) * 0.65;
+              sepX += (ox / d) * push;
+              sepZ += (oz / d) * push;
+            }
+          }
+          ux += sepX;
+          uz += sepZ;
+          const mag = Math.hypot(ux, uz) || 1;
+          ux /= mag;
+          uz /= mag;
+
+          const nxPos = curX + ux * step;
+          const nzPos = curZ + uz * step;
+          if (!isBlockedPoint(nxPos, nzPos)) {
+            n.mesh.position.x = nxPos;
+            n.mesh.position.z = nzPos;
+          } else {
+            // 비켜가다가 장애물에 닿으면 순수 목표 방향으로만 안전 이동
+            const rawX = curX + (dx / dist) * step;
+            const rawZ = curZ + (dz / dist) * step;
+            if (!isBlockedPoint(rawX, rawZ)) {
+              n.mesh.position.x = rawX;
+              n.mesh.position.z = rawZ;
+            } else {
+              // 완전히 막히면 새 목적지 즉시 재탐색
+              const nxt = pickNaturalTarget(curX, curZ, n.curXi, n.curZi, n.prevXi, n.prevZi);
+              n.nextXi = nxt.xi;
+              n.nextZi = nxt.zi;
+              n.targetX = nxt.tx;
+              n.targetZ = nxt.tz;
+            }
+          }
           n.desiredYaw = Math.atan2(ux, uz);
-          // 부드러운 코너 방향 회전 (Shortest-angle lerp)
           let diffAng = n.desiredYaw - n.mesh.rotation.y;
           while (diffAng > Math.PI) diffAng -= Math.PI * 2;
           while (diffAng < -Math.PI) diffAng += Math.PI * 2;
-          n.mesh.rotation.y += diffAng * Math.min(1, dt * 6.5);
+          n.mesh.rotation.y += diffAng * Math.min(1, dt * 5.2);
         }
         // 일반 성인 여유 산책 보폭 기준의 자연스러운 팔·다리 스윙
         n.phase += dt * n.speed * 3.4;
