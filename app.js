@@ -1257,23 +1257,84 @@
           ? `<div class="taste-note">👍 지난번 주문서에 담으셨던 상품이에요. 입에 맞으셨다면 이번엔 <strong>${p.options[stepUp.idx].label}</strong> 어떠세요? kg당 ${fmt(stepUp.diff)} 더 저렴해요.</div>`
           : "";
       const curImgSrc = (gal && gal[slideIdx]) || shopPhotoUrl || "";
+      // 상품명·구성(origin/memo)에서 실제 생선 어종 또는 정육 부위 자동 추출 (3D 접시 호버 안내용)
+      const dishParts = (() => {
+        const hay = `${p.name || ""} ${p.origin || ""} ${p.memo || ""}`;
+        const fishCatalog = [
+          { re: /돼지방어|대방어|방어/, name: "대방어", desc: "겨울 제철 고소한 기름기와 찰진 식감" },
+          { re: /대광어|광어/, name: "대광어", desc: "담백하고 쫄깃한 국민 활어 · 지느러미 별미" },
+          { re: /대참돔|참돔|도미/, name: "참돔 (유비끼)", desc: "껍질의 고소함과 탄력 있는 단맛" },
+          { re: /연어/, name: "생연어", desc: "부드럽게 녹는 풍미와 고소한 뱃살" },
+          { re: /능성어/, name: "능성어", desc: "다금바리 사촌격 고급 백색육 활어" },
+          { re: /대농어|농어/, name: "대농어", desc: "깔끔하고 담백한 식감의 고급 활어" },
+          { re: /숭어/, name: "제철 숭어", desc: "오독오독 씹히는 찰진 단맛" },
+          { re: /참치|혼마구로/, name: "참치 (뱃살)", desc: "입안에서 녹아내리는 진한 풍미" },
+          { re: /감성돔/, name: "감성돔", desc: "쫄깃하고 깊은 감칠맛의 고급 돔" },
+          { re: /우럭/, name: "활 우럭", desc: "탱글탱글한 육질과 고소한 매운탕 별미" },
+          { re: /도다리/, name: "도다리", desc: "고소하고 담백한 세꼬시·막회 인기 어종" },
+          { re: /줄무늬전갱이|시마아지/, name: "줄무늬전갱이", desc: "오마카세 최상급 고소한 등푸른 활어" },
+          { re: /대게|킹크랩|랍스터/, name: "갑각류 (대게·킹크랩)", desc: "달콤하고 꽉 찬 다리살과 고소한 내장" },
+          { re: /전복|해삼|멍게|개불|낙지/, name: "제철 해산물", desc: "바다 향 가득한 신선한 곁들임" },
+        ];
+        const meatCatalog = [
+          { re: /꽃등심|등심/, name: "한우 등심", desc: "풍부한 마블링과 고소한 육즙" },
+          { re: /채끝/, name: "한우 채끝", desc: "담백하면서 부드러운 스테이크·구이 인기 부위" },
+          { re: /안심/, name: "한우 안심", desc: "기름기 적고 가장 연한 프리미엄 부위" },
+          { re: /살치살/, name: "한우 살치살", desc: "눈꽃 마블링이 입안에서 살살 녹는 특수부위" },
+          { re: /갈비살|LA갈비|갈비/, name: "갈비·갈비살", desc: "씹을수록 진한 고소함과 육향" },
+          { re: /차돌박이|차돌/, name: "한우 차돌박이", desc: "얇게 썰어 고소하게 즐기는 별미" },
+          { re: /삼겹살|삼겹/, name: "한돈 삼겹살", desc: "고소한 지방과 쫄깃한 살코기 황금 비율" },
+          { re: /목살/, name: "한돈 목살", desc: "담백하고 육즙 가득한 두툼한 구이 부위" },
+          { re: /항정살/, name: "한돈 항정살", desc: "아삭아삭한 특유의 식감" },
+        ];
+        const src = isMeatZone ? meatCatalog : fishCatalog;
+        const found = src.filter((x) => x.re.test(hay));
+        if (found.length) return found.slice(0, 5);
+        return isMeatZone
+          ? [
+              { name: "1++ 한우 등심", desc: "고소한 마블링과 진한 육즙" },
+              { name: "한우 특수부위", desc: "부드럽고 풍미 깊은 구이 부위" },
+              { name: "신선 정육 손질", desc: "주문 즉시 신선 정형" },
+            ]
+          : [
+              { name: "제철 활어회", desc: "당일 수조에서 바로 뜬 신선한 활어" },
+              { name: "뱃살 · 지느러미", desc: "고소하고 쫄깃한 별미 부위" },
+              { name: "모듬회 구성", desc: "가락몰 1층 점포 엄선 구성" },
+            ];
+      })();
+
+      const dishPinCoords = [
+        { left: 32, top: 34 },
+        { left: 66, top: 36 },
+        { left: 50, top: 52 },
+        { left: 34, top: 68 },
+        { left: 66, top: 66 },
+      ];
+
       const galHtml = gal.length
         ? `<div class="detail-gallery">
             ${
               is3DView
-                ? `<div class="pd-3d-stage" id="pd3dStage" style="height:310px;padding-bottom:34px;">
+                ? `<div class="pd-3d-stage" id="pd3dStage" style="height:358px;padding-bottom:34px;">
                     <button type="button" class="btn-3d-toggle is-active" id="btnToggle3D">📷 사진 보기</button>
-                    <div id="pd3dDishWrap" style="position:relative;width:236px;height:236px;margin-top:-12px;transform-style:preserve-3d;transform:perspective(860px) rotateX(50deg);">
-                      <div style="position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(245,185,91,0.38) 0%,rgba(15,23,42,0.85) 68%,rgba(2,6,23,0) 76%);transform:translateZ(-18px);box-shadow:0 22px 34px rgba(0,0,0,0.72);"></div>
+                    <div id="pd3dFishTip" style="display:none;position:absolute;top:12px;left:12px;z-index:8;max-width:calc(100% - 120px);padding:7px 11px;border-radius:11px;background:rgba(15,23,42,0.94);border:1.5px solid #f5b95b;color:#f8fafc;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,0.5);pointer-events:none;"></div>
+                    <div id="pd3dDishWrap" style="position:relative;width:286px;height:286px;margin-top:-6px;transform-style:preserve-3d;transform:perspective(920px) rotateX(46deg);">
+                      <div style="position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,rgba(245,185,91,0.38) 0%,rgba(15,23,42,0.85) 68%,rgba(2,6,23,0) 76%);transform:translateZ(-18px);box-shadow:0 24px 36px rgba(0,0,0,0.72);"></div>
                       <div style="position:absolute;inset:-4px;border-radius:50%;background:linear-gradient(145deg,#334155,#0f172a);border:4px solid #d97706;transform:translateZ(-10px);"></div>
                       <div style="position:absolute;inset:-2px;border-radius:50%;background:#1e293b;border:3px solid #f5b95b;transform:translateZ(-5px);"></div>
-                      <div id="pd3dSpinDisc" style="position:absolute;inset:0;border-radius:50%;overflow:hidden;border:4px solid #fde68a;background:#0f172a;box-shadow:inset 0 0 26px rgba(0,0,0,0.65),0 10px 24px rgba(0,0,0,0.55);transform:translateZ(0px);">
+                      <div id="pd3dSpinDisc" style="position:absolute;inset:0;border-radius:50%;overflow:hidden;border:4px solid #fde68a;background:#0f172a;box-shadow:inset 0 0 26px rgba(0,0,0,0.62),0 10px 24px rgba(0,0,0,0.55);transform:translateZ(0px);">
                         <img src="${curImgSrc}" alt="${p.name} 3D 입체 접시" style="width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);pointer-events:none;" />
-                        <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 28%,rgba(255,255,255,0.28) 0%,rgba(255,255,255,0.04) 36%,rgba(0,0,0,0.0) 58%,rgba(0,0,0,0.42) 100%);pointer-events:none;"></div>
+                        <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 28%,rgba(255,255,255,0.26) 0%,rgba(255,255,255,0.04) 36%,rgba(0,0,0,0.0) 58%,rgba(0,0,0,0.40) 100%);pointer-events:none;"></div>
+                        ${dishParts
+                          .map((part, pi) => {
+                            const pt = dishPinCoords[pi % dishPinCoords.length];
+                            return `<button type="button" class="pd-dish-pin" data-part-name="${part.name}" data-part-desc="${part.desc}" style="position:absolute;left:${pt.left}%;top:${pt.top}%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fde68a;background:rgba(15,23,42,0.72);color:#fde68a;font-size:11px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.6);" title="${part.name}">${isMeatZone ? "🥩" : "🐟"}</button>`;
+                          })
+                          .join("")}
                       </div>
                     </div>
                     <div class="pd-3d-hud">
-                      <span class="pd-3d-angle" id="pd3dAngle">🍽️ 3D 입체 접시 · 좌측 회전 0°</span>
+                      <span class="pd-3d-angle" id="pd3dAngle">🍽️ 3D 입체 접시 · 생선에 커서를 대보세요</span>
                       <button type="button" class="pd-3d-spin-btn" id="btn3dSpin">${spinAuto ? "⏸️ 회전 멈춤" : "▶️ 자동 회전"}</button>
                     </div>
                   </div>`
@@ -1468,10 +1529,6 @@
           ${shipBenefitHtml}
           <button class="btn-gold pd-main-cta" id="btnAddCart" type="button">🧺 주문서에 담기 · ${fmt(opt.totalPrice)}</button>
           <button id="btnBuyNow" type="button" class="hidden" aria-hidden="true"></button>
-          <div class="pd-sub-actions">
-            <span class="pd-half-hint">이웃과 반반 나누면 1가구 약 ${fmt(halfPrice)}</span>
-            <button class="pd-link-btn" id="btnSplitNow" type="button">🏢 반반 나누기 →</button>
-          </div>
           ${twoBoxSavingHtml}
         </section>
 
@@ -1518,31 +1575,76 @@
         const wrap = $("pd3dDishWrap");
         const st = $("pd3dStage");
         const angEl = $("pd3dAngle");
-        let tiltX = 48;
+        const tipEl = $("pd3dFishTip");
+        let tiltX = 46;
         let dragging3D = false;
+        let hoveringPart = false;
         let lastX = 0;
         let lastY = 0;
 
         const applyDish = () => {
-          wrap.style.transform = `perspective(860px) rotateX(${tiltX.toFixed(1)}deg)`;
+          wrap.style.transform = `perspective(920px) rotateX(${tiltX.toFixed(1)}deg)`;
           disc.style.transform = `translateZ(0px) rotateZ(${rotY.toFixed(1)}deg)`;
-          if (angEl) {
+          if (angEl && !hoveringPart) {
             const deg = ((Math.round(-rotY) % 360) + 360) % 360;
-            angEl.textContent = `🍽️ 3D 입체 접시 · 좌측 회전 ${deg}°`;
+            angEl.textContent = `🍽️ 3D 입체 접시 · ${deg}° (생선 포인트에 커서 올려보세요)`;
           }
         };
 
         const tick3D = () => {
           if (!is3DView || !disc.isConnected) return stop3DSpin();
-          if (spinAuto && !dragging3D) {
-            // 바닥에 놓인 원형 접시가 좌측 방향으로 부드럽게 360° 회전!
-            rotY = (rotY - 0.55) % 360;
+          if (spinAuto && !dragging3D && !hoveringPart) {
+            // 우아하고 느긋한 오마카세 턴테이블 속도 (좌측 회전)
+            rotY = (rotY - 0.26) % 360;
             applyDish();
           }
           spinRafId = requestAnimationFrame(tick3D);
         };
         applyDish();
         spinRafId = requestAnimationFrame(tick3D);
+
+        // 생선/부위 포인트에 마우스 커서를 올리거나 터치하면 어종 이름·식감 말풍선 표시 + 잠깐 회전 멈춤!
+        disc.querySelectorAll(".pd-dish-pin").forEach((pin) => {
+          const showPart = (ev) => {
+            if (ev) ev.stopPropagation();
+            hoveringPart = true;
+            const nm = pin.dataset.partName || "";
+            const ds = pin.dataset.partDesc || "";
+            if (tipEl) {
+              tipEl.innerHTML = `<strong style="color:#fde68a;">${isMeatZone ? "🥩" : "🐟"} ${nm}</strong><div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${ds}</div>`;
+              tipEl.style.display = "block";
+            }
+            if (angEl) angEl.textContent = `🔎 지금 보는 부위: ${nm}`;
+          };
+          const hidePart = () => {
+            hoveringPart = false;
+            if (tipEl) tipEl.style.display = "none";
+          };
+          pin.addEventListener("mouseenter", showPart);
+          pin.addEventListener("mouseleave", hidePart);
+          pin.addEventListener("click", showPart);
+        });
+
+        // 접시 아무 곳에나 커서를 올려도 가장 가까운 어종을 실시간 안내
+        disc.addEventListener("mousemove", (e) => {
+          if (dragging3D || e.target.classList.contains("pd-dish-pin")) return;
+          const pins = Array.from(disc.querySelectorAll(".pd-dish-pin"));
+          if (!pins.length) return;
+          let best = null, bestD = Infinity;
+          pins.forEach((pin) => {
+            const r = pin.getBoundingClientRect();
+            const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+            if (d < bestD) { bestD = d; best = pin; }
+          });
+          if (best && bestD < 82 && tipEl) {
+            tipEl.innerHTML = `<strong style="color:#fde68a;">${isMeatZone ? "🥩" : "🐟"} ${best.dataset.partName}</strong><div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${best.dataset.partDesc}</div>`;
+            tipEl.style.display = "block";
+          }
+        });
+        disc.addEventListener("mouseleave", () => {
+          hoveringPart = false;
+          if (tipEl) tipEl.style.display = "none";
+        });
 
         st.addEventListener("pointerdown", (e) => {
           if (e.target.closest("button")) return;
@@ -1740,7 +1842,7 @@
       $("btnAddCart").addEventListener("click", () => addCurrentToCart(false));
       $("btnBuyNow").addEventListener("click", () => addCurrentToCart(true));
 
-      $("btnSplitNow").addEventListener("click", () => {
+      if ($("btnSplitNow")) $("btnSplitNow").addEventListener("click", () => {
         stop3DSpin();
         stopGalleryAuto();
         stopAllVoice();
