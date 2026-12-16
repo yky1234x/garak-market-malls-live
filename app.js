@@ -2593,30 +2593,65 @@
   let socialFeedTimer = null;
   function startSocialFeed() {
     if (IS_REAL_LIVE_MODE) return;
-    pushLiveFeed(`👋 <strong>전국 각지 고객님</strong>이 ${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"}을 함께 둘러보고 있습니다.`);
+    pushLiveFeed(`👋 <strong>가락몰 인근 고객님</strong>들이 ${(window.MALL_CONFIG && window.MALL_CONFIG.brandName) || "가락시장 수산·축산몰"}을 함께 둘러보고 있습니다.`);
     if (socialFeedTimer) clearInterval(socialFeedTimer);
-    const regions = ["송파구", "강남구", "서초구", "분당", "판교", "위례", "하남", "강동구", "수원", "일산", "인천", "용인", "부산", "대전", "광진구"];
-    const actions = [
-      { ico: "👀", verb: "구경 중" },
-      { ico: "🧺", verb: "주문서에 담음" },
-      { ico: "🍽️", verb: "3층 차림식당 확인 중" },
-      { ico: "🚚", verb: "당일 배달 조회 중" },
-      { ico: "🔥", verb: "실시간 인기 상품 확인" },
+
+    // 가락몰 핵심 상권 각 구별 실제 동명 (85% 오프라인 방문·픽업·3층 차림·당일 퀵)
+    const localDongs = [
+      "송파구 가락동", "송파구 문정동", "송파구 장지동", "송파구 방이동", "송파구 석촌동", "송파구 잠실동", "송파구 오금동", "송파구 거여동", "송파구 삼전동", "송파구 풍납동",
+      "강남구 수서동", "강남구 일원동", "강남구 개포동", "강남구 대치동", "강남구 도곡동", "강남구 역삼동", "강남구 삼성동", "강남구 청담동", "강남구 세곡동", "강남구 자곡동",
+      "서초구 양재동", "서초구 서초동", "서초구 반포동", "서초구 잠원동", "서초구 방배동", "서초구 우면동",
+      "강동구 천호동", "강동구 둔촌동", "강동구 명일동", "강동구 고덕동", "강동구 암사동", "강동구 길동", "강동구 상일동",
+      "광진구 자양동", "광진구 구의동", "광진구 광장동", "광진구 화양동",
+      "성남 위례동", "분당 야탑동", "분당 서현동", "분당 정자동", "분당 수내동", "분당 이매동", "분당 판교동", "분당 백현동",
+      "하남 미사동", "하남 감일동", "하남 덕풍동", "하남 신장동",
     ];
+    const offlineActions = [
+      { badge: "방문·픽업", ico: "🚶", verb: "픽업 조회 중" },
+      { badge: "3층 차림", ico: "🍽️", verb: "3층 차림식당 확인 중" },
+      { badge: "당일 퀵", ico: "🛵", verb: "당일 퀵배송 조회 중" },
+      { badge: "현장 구경", ico: "👀", verb: "매대 구경 중" },
+      { badge: "주문 담기", ico: "🧺", verb: "주문서에 담음" },
+    ];
+
+    // 온라인 전국·수도권 택배권 (15% — 축산·선물세트·택배 적합 상품 중심)
+    const onlineDongs = [
+      "수원 영통동", "수원 광교동", "용인 수지동", "용인 기흥동",
+      "고양 일산동", "인천 송도동", "안양 평촌동", "과천 별양동",
+    ];
+
     socialFeedTimer = setInterval(() => {
       if (document.hidden || document.body.classList.contains("modal-open") || document.body.classList.contains("typing-active")) return;
       const products = (DATA && DATA.products) || [];
       if (!products.length) return;
-      const p = products[Math.floor(Math.random() * products.length)];
+
+      const isOnline = Math.random() < 0.15;
+      let pool = products;
+      if (isOnline) {
+        const meatOrGift = products.filter((x) => {
+          const z = (DATA.zones || []).find((it) => it.id === x.zone);
+          return (z && z.mallType === "chuksan") || /선물|세트|한우|한돈|등심|갈비/.test(x.name || "");
+        });
+        if (meatOrGift.length) pool = meatOrGift;
+      }
+      const p = pool[Math.floor(Math.random() * pool.length)];
       const z = (DATA.zones || []).find((it) => it.id === p.zone);
       const shopTag = z ? (z.shortName || z.name) : "가락몰 1F";
-      const reg = regions[Math.floor(Math.random() * regions.length)];
-      const act = actions[Math.floor(Math.random() * actions.length)];
-      pushLiveFeed(
-        `${act.ico} <strong>${reg}</strong> 고객님 · [${shopTag}] <strong>${p.name}</strong> ${act.verb}`,
-        () => openProductModal(p)
-      );
-      // 실시간 구경 인원 숫자도 자연스럽게 미세 변동
+
+      if (isOnline) {
+        const dong = onlineDongs[Math.floor(Math.random() * onlineDongs.length)];
+        pushLiveFeed(
+          `📦 <span style="color:#7dd3fc;font-weight:800;">[온라인 택배]</span> <strong>${dong}</strong> · [${shopTag}] <strong>${p.name}</strong> 택배 확인`,
+          () => openProductModal(p)
+        );
+      } else {
+        const dong = localDongs[Math.floor(Math.random() * localDongs.length)];
+        const act = offlineActions[Math.floor(Math.random() * offlineActions.length)];
+        pushLiveFeed(
+          `${act.ico} <span style="color:#fde68a;font-weight:800;">[${act.badge}]</span> <strong>${dong}</strong> · [${shopTag}] <strong>${p.name}</strong> ${act.verb}`,
+          () => openProductModal(p)
+        );
+      }
       const lcEl = $("liveCount");
       if (lcEl) {
         const cur = parseInt(lcEl.textContent, 10) || 19;
