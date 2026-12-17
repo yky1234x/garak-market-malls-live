@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>가락몰 1F 파트너스 &amp; 쿠팡파트너스 SNS 링크 생성기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: #070d19; color: #f8fafc; line-height: 1.5; padding: 16px 12px 60px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #451a03 100%);
+    border: 1.5px solid rgba(245,185,91,0.65); border-radius: 18px; padding: 18px; margin-bottom: 14px;
+  }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: rgba(245,185,91,0.22); border: 1px solid #f5b95b; color: #fde68a;
+    font-size: 11px; font-weight: 900; margin-bottom: 8px;
+  }
+  h1 { font-size: 20px; font-weight: 900; margin-bottom: 6px; word-break: keep-all; }
+  .hero p { font-size: 12.5px; color: #cbd5e1; word-break: keep-all; }
+  .card {
+    background: rgba(15,23,42,0.94); border: 1px solid rgba(148,163,184,0.28);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 15.5px; color: #fde68a; margin-bottom: 10px; border-bottom: 1px solid rgba(245,185,91,0.25); padding-bottom: 7px; }
+  .field { margin-bottom: 11px; }
+  label { display: block; font-size: 12.5px; font-weight: 800; color: #e2e8f0; margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid rgba(148,163,184,0.38); background: #0b1120; color: #f8fafc;
+    font-size: 14px; font-family: inherit;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .out-box {
+    background: #020617; border: 1px solid rgba(52,211,153,0.45); border-radius: 12px;
+    padding: 12px; font-size: 12.5px; color: #d1fae5; white-space: pre-wrap; word-break: break-all; margin: 10px 0;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, a.btn {
+    flex: 1; min-width: 130px; padding: 11px 12px; border-radius: 10px; border: 1px solid #f5b95b;
+    background: #1e293b; color: #fde68a; font-size: 13px; font-weight: 900; cursor: pointer;
+    text-align: center; text-decoration: none;
+  }
+  button.gold { background: #f5b95b; color: #191600; }
+  .legal-tip {
+    font-size: 11.5px; color: #94a3b8; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(245,185,91,0.08); border: 1px solid rgba(245,185,91,0.25);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">가락몰 1F 큐레이터 · 합법 제휴 수익화 도구</span>
+    <h1>🤝 가락몰 파트너스(?ref=) &amp; 쿠팡파트너스 SNS 생성기</h1>
+    <p>내 추천인 코드가 담긴 직행 링크와 <strong>표시광고법(공정위 대가성 문구)</strong>이 자동 포함된 SNS 홍보 문구를 3초 만에 만드세요.</p>
+  </div>
+
+  <div class="card">
+    <h2>1. 가락몰 1F 자체 파트너스 링크 &amp; 쇼츠 고정댓글 생성</h2>
+    <div class="field">
+      <label for="refCode">내 파트너스(추천인) 코드</label>
+      <input type="text" id="refCode" value="yoobaksa" placeholder="예: yoobaksa, kim01" />
+    </div>
+    <div class="field">
+      <label for="shopSelect">홍보할 점포 선택</label>
+      <select id="shopSelect"></select>
+    </div>
+    <div class="field">
+      <label for="hookLine">한 줄 추천 멘트</label>
+      <input type="text" id="hookLine" value="오늘 가락시장 1층에서 바로 뜬 신선한 활어회·한우, 3D 매장으로 보고 바로 주문하세요!" />
+    </div>
+    <div class="out-box" id="garakOut"></div>
+    <div class="row">
+      <button type="button" class="gold" id="btnCopyGarak">📋 가락몰 SNS 문구+링크 복사</button>
+      <a class="btn" id="btnTestGarak" href="./" target="_blank">🔗 생성된 링크 테스트</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 쿠팡파트너스 연관 상품 SNS 문구 생성 (법정 문구 자동 삽입)</h2>
+    <div class="field">
+      <label for="cpTitle">추천 상품명 (회칼·보냉백·캠핑그릴 등)</label>
+      <input type="text" id="cpTitle" value="가락시장 회·고기 신선 보관용 대용량 보냉백" />
+    </div>
+    <div class="field">
+      <label for="cpUrl">내 쿠팡파트너스 단축 URL (link.coupang.com/...)</label>
+      <input type="text" id="cpUrl" placeholder="https://link.coupang.com/a/..." />
+    </div>
+    <div class="out-box" id="cpOut"></div>
+    <div class="row">
+      <button type="button" class="gold" id="btnCopyCp">📋 쿠팡파트너스 문구 복사</button>
+    </div>
+    <div class="legal-tip">⚖️ <strong>4팀장(법무) 안내:</strong> 표시광고법 준수를 위해 공정위 대가성 안내 문구가 자동 삽입됩니다. 직접 확인하지 않은 가짜 리뷰나 다계정 도배는 절대 금지입니다.</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const LIVE = "https://yky1234x.github.io/garak-market-malls-live/";
+  const SHOPS = [{"id": "shop_ondal", "name": "온달수산", "wing": "susan"}, {"id": "shop_cheonghae", "name": "청해수산", "wing": "susan"}, {"id": "shop_hyeongje", "name": "형제수산", "wing": "susan"}, {"id": "shop_yonggi", "name": "용기수산", "wing": "susan"}, {"id": "shop_singsing", "name": "싱싱해수산", "wing": "susan"}, {"id": "shop_myungga", "name": "명가수산", "wing": "susan"}, {"id": "shop_dahae", "name": "다해수산", "wing": "susan"}, {"id": "shop_yeongheung", "name": "영흥수산", "wing": "susan"}, {"id": "shop_gwangyang", "name": "광양수산", "wing": "susan"}, {"id": "shop_badanara", "name": "바다나라", "wing": "susan"}, {"id": "shop_olle", "name": "올레마당", "wing": "chuksan"}, {"id": "shop_gyeonggi", "name": "경기축산", "wing": "chuksan"}, {"id": "shop_milal", "name": "밀알유통", "wing": "chuksan"}, {"id": "shop_namseong", "name": "남성유통", "wing": "chuksan"}, {"id": "shop_yangji", "name": "양지축산", "wing": "chuksan"}, {"id": "charim_hall", "name": "3층 차림식당", "wing": "charim"}];
+  const sel = document.getElementById("shopSelect");
+  const optAll = document.createElement("option");
+  optAll.value = "";
+  optAll.textContent = "🏪 가락몰 1F 전체 3D 통합몰";
+  sel.appendChild(optAll);
+  SHOPS.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.id;
+    o.textContent = (s.wing === "chuksan" ? "🥩 " : "🐟 ") + s.name;
+    sel.appendChild(o);
+  });
+
+  function updateGarak() {
+    const ref = (document.getElementById("refCode").value.trim() || "yoobaksa");
+    const shopId = sel.value;
+    const shopLabel = sel.options[sel.selectedIndex]?.textContent || "가락몰 1F";
+    const hook = document.getElementById("hookLine").value.trim();
+    const qs = new URLSearchParams();
+    if (shopId) qs.set("shop", shopId);
+    qs.set("ref", ref);
+    const url = LIVE + "?" + qs.toString();
+    const txt = `🐟🥩 [${shopLabel}]\n${hook}\n\n👉 3D 매장 바로 보기 & 주문:\n${url}\n\n※ 본 링크를 통한 주문 시 추천 파트너스(${ref})에게 소정의 제휴 수수료가 지급될 수 있습니다.`;
+    document.getElementById("garakOut").textContent = txt;
+    document.getElementById("btnTestGarak").href = url;
+  }
+
+  function updateCp() {
+    const title = document.getElementById("cpTitle").value.trim() || "추천 상품";
+    const url = document.getElementById("cpUrl").value.trim() || "https://link.coupang.com/a/여기에_본인_링크";
+    const txt = `✨ [가락시장 유박사 추천 살림템] ${title}\n\n👉 상품 자세히 보기: ${url}\n\n이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.`;
+    document.getElementById("cpOut").textContent = txt;
+  }
+
+  ["refCode", "shopSelect", "hookLine"].forEach(id => document.getElementById(id).addEventListener("input", updateGarak));
+  sel.addEventListener("change", updateGarak);
+  ["cpTitle", "cpUrl"].forEach(id => document.getElementById(id).addEventListener("input", updateCp));
+
+  document.getElementById("btnCopyGarak").onclick = async () => {
+    await navigator.clipboard.writeText(document.getElementById("garakOut").textContent);
+    alert("가락몰 파트너스 문구가 복사되었습니다!");
+  };
+  document.getElementById("btnCopyCp").onclick = async () => {
+    await navigator.clipboard.writeText(document.getElementById("cpOut").textContent);
+    alert("쿠팡파트너스 문구가 복사되었습니다!");
+  };
+
+  updateGarak();
+  updateCp();
+})();
+</script>
+</body>
+</html>

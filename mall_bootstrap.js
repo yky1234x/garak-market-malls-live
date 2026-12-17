@@ -809,5 +809,39 @@
         window.addEventListener(evName, startBgmOnFirstGesture, { once: true, capture: true });
       });
     }
+
+    // 9. 가락몰 자체 파트너스(?ref=코드) 자동 추적 엔진 (주문서·추천인 자동 기록)
+    try {
+      const refParams = new URLSearchParams(location.search);
+      const rawRef = (refParams.get("ref") || refParams.get("partner") || "").trim().slice(0, 32);
+      if (rawRef) {
+        localStorage.setItem("garak_ref_code", rawRef);
+        localStorage.setItem("garak_ref_at", new Date().toISOString());
+      }
+      const savedRef = localStorage.getItem("garak_ref_code") || "";
+      window.GARAK_REF_CODE = savedRef;
+
+      if (savedRef) {
+        const injectRefIntoOrder = () => {
+          const payBox = document.getElementById("shopDirectPayBox");
+          if (payBox && !document.getElementById("garakRefBadge")) {
+            const b = document.createElement("div");
+            b.id = "garakRefBadge";
+            b.style.cssText =
+              "margin-bottom:8px;padding:7px 11px;border-radius:10px;background:rgba(16,185,129,0.16);" +
+              "border:1px solid rgba(52,211,153,0.5);color:#a7f3d0;font-size:12px;font-weight:800;";
+            b.textContent = `🤝 가락몰 파트너스 추천 코드 [${savedRef}] 적용됨 (정산 자동 기록)`;
+            payBox.prepend(b);
+          }
+          const orderMemo = document.querySelector("#orderModal textarea, #cartModal textarea");
+          if (orderMemo && !orderMemo.value.includes(`[추천:${savedRef}]`)) {
+            orderMemo.value = (orderMemo.value ? orderMemo.value + "\n" : "") + `[추천:${savedRef}]`;
+          }
+        };
+        const refObs = new MutationObserver(() => injectRefIntoOrder());
+        refObs.observe(document.body, { childList: true, subtree: true });
+        setTimeout(injectRefIntoOrder, 800);
+      }
+    } catch {}
   });
 })();
