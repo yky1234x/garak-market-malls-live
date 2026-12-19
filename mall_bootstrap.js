@@ -450,7 +450,7 @@
             const zid = (prod && prod.zone) || "etc";
             const z = allZones.find((zz) => zz.id === zid) || {
               id: zid,
-              name: "가락몰 1F 입점점포",
+              name: "가락몰 입점점포",
               shortName: "가락몰 점포",
               paymentProvider: "payssam",
               paymentUrl: "",
@@ -585,7 +585,7 @@
         "border:1px solid rgba(245,185,91,0.55);box-shadow:0 16px 40px rgba(0,0,0,0.55);font-size:11.5px;line-height:1.65;";
       lPop.innerHTML =
         `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
-        `<strong style="color:#fde68a;font-size:12.5px;">📋 가락몰 1F 3D 통합몰 · 사업자 고지</strong>` +
+        `<strong style="color:#fde68a;font-size:12.5px;">📋 가락몰 3D 통합몰 · 사업자 고지</strong>` +
         `<button type="button" id="btnCloseLegalPop" style="background:transparent;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">✕</button>` +
         `</div>` +
         `<div>상호: 가락시장 유박사 | 대표자: 유박사<br/>` +

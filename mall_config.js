@@ -1,6 +1,6 @@
 window.MALL_CONFIG = {
   "id": "garak_1f",
-  "brandName": "가락몰 1F 수산·축산 통합몰",
+  "brandName": "가락몰 수산·축산 통합몰",
   "shortName": "🐟🥩 수산·축산",
   "tagline": "가락몰 1층 실제 점포 사진·사장님 소개 · 수산 10곳·축산 3곳 동시 주문",
   "signTopBadge": "🌊 가락몰 판매동 1F 실제 점포 실사 아케이드 · 수산동(좌) · 축산동(우)",
@@ -25,7 +25,7 @@ window.MALL_CONFIG = {
   },
   "entranceHeadline": "가락시장 수산·축산 실사 3D 통합몰에 오신 걸 환영해요!",
   "entranceSub": "가락몰 1층 실제 점포 전경과 사장님 사진을 확인하고, 수산 10곳·축산 3곳의 대표 메뉴를 한 번에 주문하세요.",
-  "domainNoticeTitle": "🚚🛍️🍽️ 가락몰 1F 실제 점포 통합 주문 안내",
+  "domainNoticeTitle": "🚚🛍️🍽️ 가락몰 실제 점포 통합 주문 안내",
   "domainNoticeBody": "원하는 상점을 눌러 실제 매장·사장님 소개와 메뉴를 확인하고, 주문서에서 ① 배달/택배 ② 점포 방문 픽업 ③ 3층 차림식당 식사 중 선택하세요.",
   "enableFulfillmentSelector": true,
   "zones": [
@@ -40,7 +40,8 @@ window.MALL_CONFIG = {
       "shopPhoto": "images/shops/shop_ondal_shop.jpg",
       "ownerPhoto": "images/shops/shop_ondal_owner.jpg",
       "count": 33,
-      "newCount": 1
+      "newCount": 1,
+      "yoobaksaVoiceFile": "audio/ondal/shop_ondal_intro.mp3"
     },
     {
       "id": "shop_cheonghae",

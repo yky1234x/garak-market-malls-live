@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>가락몰 1F 파트너스 &amp; 쿠팡파트너스 SNS 링크 생성기</title>
+<title>가락몰 파트너스 &amp; 쿠팡파트너스 SNS 링크 생성기</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -55,13 +55,13 @@
 <body>
 <div class="wrap">
   <div class="hero">
-    <span class="badge">가락몰 1F 큐레이터 · 합법 제휴 수익화 도구</span>
+    <span class="badge">가락몰 큐레이터 · 합법 제휴 수익화 도구</span>
     <h1>🤝 가락몰 파트너스(?ref=) &amp; 쿠팡파트너스 SNS 생성기</h1>
     <p>내 추천인 코드가 담긴 직행 링크와 <strong>표시광고법(공정위 대가성 문구)</strong>이 자동 포함된 SNS 홍보 문구를 3초 만에 만드세요.</p>
   </div>
 
   <div class="card">
-    <h2>1. 가락몰 1F 자체 파트너스 링크 &amp; 쇼츠 고정댓글 생성</h2>
+    <h2>1. 가락몰 자체 파트너스 링크 &amp; 쇼츠 고정댓글 생성</h2>
     <div class="field">
       <label for="refCode">내 파트너스(추천인) 코드</label>
       <input type="text" id="refCode" value="yoobaksa" placeholder="예: yoobaksa, kim01" />
@@ -106,7 +106,7 @@
   const sel = document.getElementById("shopSelect");
   const optAll = document.createElement("option");
   optAll.value = "";
-  optAll.textContent = "🏪 가락몰 1F 전체 3D 통합몰";
+  optAll.textContent = "🏪 가락몰 전체 3D 통합몰";
   sel.appendChild(optAll);
   SHOPS.forEach(s => {
     const o = document.createElement("option");
@@ -118,7 +118,7 @@
   function updateGarak() {
     const ref = (document.getElementById("refCode").value.trim() || "yoobaksa");
     const shopId = sel.value;
-    const shopLabel = sel.options[sel.selectedIndex]?.textContent || "가락몰 1F";
+    const shopLabel = sel.options[sel.selectedIndex]?.textContent || "가락몰";
     const hook = document.getElementById("hookLine").value.trim();
     const qs = new URLSearchParams();
     if (shopId) qs.set("shop", shopId);
