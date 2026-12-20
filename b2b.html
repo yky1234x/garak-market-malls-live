@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>가락시장 유박사 · B2B 단체·명절·식당 납품 맞춤 제안서</title>
+<meta property="og:title" content="가락시장 유박사 · 청과·수산·축산 B2B 맞춤 제안서" />
+<meta property="og:description" content="오늘 날짜 기준 시세 도장! 비파괴 당도 실측 과일 · 가락몰 활어/갑각류 · 1++ 한우 단체·명절·식당 납품 1페이지 제안서" />
+<style>
+  @page { size: A4; margin: 9mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, sans-serif;
+    background: #070d19;
+    color: #f8fafc;
+    line-height: 1.5;
+    padding: 14px 12px 56px;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  /* 상단 맞춤 링크 생성 바 (인쇄 시 숨김) */
+  .custom-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(245, 185, 91, 0.4);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+  }
+  .custom-bar input {
+    flex: 1; min-width: 120px; padding: 7px 10px; border-radius: 8px;
+    border: 1px solid rgba(148,163,184,0.35); background: #0b1120; color: #fff; font-size: 12.5px;
+  }
+  .custom-bar button {
+    padding: 7px 11px; border-radius: 8px; border: 1px solid #f5b95b;
+    background: #1e293b; color: #fde68a; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .custom-bar button.gold { background: #f5b95b; color: #191600; }
+
+  .sheet {
+    background: #0f172a;
+    border: 1.5px solid rgba(245, 185, 91, 0.65);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+  }
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, #0b1325 0%, #1e3a5f 58%, #451a03 100%);
+    padding: 22px 20px 18px;
+    border-bottom: 3px solid #f5b95b;
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .hero-left { flex: 1; min-width: 220px; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: rgba(245,185,91,0.22); border: 1px solid #f5b95b; color: #fde68a;
+    font-size: 11px; font-weight: 900; margin-bottom: 7px;
+  }
+  .hero h1 { font-size: 21px; font-weight: 900; color: #ffffff; line-height: 1.3; margin-bottom: 6px; }
+  .hero p { font-size: 12.8px; color: #cbd5e1; }
+
+  /* 오늘 날짜 자동 빨간 도장 */
+  .date-stamp {
+    flex-shrink: 0;
+    width: 118px; height: 118px;
+    border: 3.5px solid #ef4444;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.12);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    transform: rotate(-8deg);
+    box-shadow: inset 0 0 0 3px rgba(239,68,68,0.35);
+  }
+  .date-stamp .st-top { font-size: 10px; font-weight: 900; color: #fca5a5; letter-spacing: 0.5px; }
+  .date-stamp .st-date { font-size: 14px; font-weight: 900; color: #fecaca; margin: 2px 0; }
+  .date-stamp .st-bot { font-size: 10.5px; font-weight: 900; color: #f87171; border-top: 1px solid rgba(239,68,68,0.5); padding-top: 2px; }
+
+  .body { padding: 18px 18px 20px; }
+  .sec-title {
+    font-size: 15px; font-weight: 900; color: #fde68a;
+    border-left: 4px solid #f5b95b; padding-left: 9px; margin: 16px 0 10px;
+  }
+  .sec-title:first-child { margin-top: 0; }
+
+  .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 680px) { .pkg-grid { grid-template-columns: 1fr; } }
+
+  .pkg-card {
+    background: #0b1120;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 14px;
+    padding: 13px 13px 14px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .pkg-card.fruit { border-color: rgba(245, 185, 91, 0.6); }
+  .pkg-card.seafood { border-color: rgba(56, 189, 248, 0.6); }
+  .pkg-card.meat { border-color: rgba(248, 113, 113, 0.6); }
+  .pkg-tag {
+    display: inline-block; font-size: 11px; font-weight: 900;
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+  }
+  .pkg-card.fruit .pkg-tag { background: rgba(245,185,91,0.2); color: #fde68a; }
+  .pkg-card.seafood .pkg-tag { background: rgba(56,189,248,0.2); color: #bae6fd; }
+  .pkg-card.meat .pkg-tag { background: rgba(248,113,113,0.2); color: #fecaca; }
+  .pkg-card h3 { font-size: 15px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+  .pkg-card ul { padding-left: 16px; font-size: 12.2px; color: #cbd5e1; margin-bottom: 10px; }
+  .pkg-card li { margin-bottom: 4px; }
+  .pkg-price {
+    font-size: 13px; font-weight: 900; color: #6ee7b7;
+    padding-top: 8px; border-top: 1px dashed rgba(148,163,184,0.25);
+  }
+  .pkg-link {
+    display: block; margin-top: 8px; text-align: center; padding: 7px 8px;
+    border-radius: 8px; background: rgba(30,41,59,0.9); color: #fde68a;
+    text-decoration: none; font-size: 12px; font-weight: 800; border: 1px solid rgba(245,185,91,0.4);
+  }
+
+  .table-wrap { overflow-x: auto; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 520px; }
+  th, td { border: 1px solid rgba(148,163,184,0.26); padding: 8px 9px; text-align: left; }
+  th { background: rgba(30,41,59,0.92); color: #fde68a; font-weight: 900; }
+  td { background: #0b1120; color: #e2e8f0; }
+
+  .quote-box {
+    background: linear-gradient(145deg, rgba(16,185,129,0.12), rgba(15,23,42,0.95));
+    border: 1.5px solid rgba(52,211,153,0.55);
+    border-radius: 14px;
+    padding: 15px;
+    margin-top: 12px;
+  }
+  .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+  @media (max-width: 520px) { .q-grid { grid-template-columns: 1fr; } }
+  .quote-box input, .quote-box select, .quote-box textarea {
+    width: 100%; padding: 9px 11px; border-radius: 9px;
+    border: 1px solid rgba(148,163,184,0.38); background: #0b1120; color: #fff; font-size: 13px; font-family: inherit;
+  }
+  .quote-box textarea { min-height: 62px; resize: vertical; margin-bottom: 9px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-cta {
+    flex: 1; min-width: 150px; padding: 12px 14px; border-radius: 11px; border: none;
+    font-size: 13.5px; font-weight: 900; cursor: pointer; text-align: center; text-decoration: none;
+  }
+  .btn-cta.gold { background: #f5b95b; color: #191600; }
+  .btn-cta.green { background: #10b981; color: #ffffff; }
+  .q-status { margin-top: 8px; font-size: 12.5px; font-weight: 800; color: #6ee7b7; min-height: 18px; }
+
+  .foot {
+    padding: 12px 18px; background: #080f1d; border-top: 1px solid rgba(148,163,184,0.2);
+    font-size: 11.5px; color: #94a3b8; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  @media print {
+    body { background: #fff; color: #0f172a; padding: 0; }
+    .custom-bar, .quote-box { display: none !important; }
+    .sheet, .pkg-card, td { background: #fff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+    .hero h1, .pkg-card h3, .sec-title, th { color: #0f172a !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="custom-bar">
+    <input type="text" id="inTo" placeholder="수신 업체/단체명 (예: 송파구청 총무과)" />
+    <input type="text" id="inContact" placeholder="담당자명 (선택)" />
+    <button type="button" class="gold" id="btnApplyTo">🎯 맞춤 헤더 적용 &amp; 링크 복사</button>
+    <button type="button" onclick="window.print()">🖨️ PDF 저장</button>
+  </div>
+
+  <main class="sheet">
+    <header class="hero">
+      <div class="hero-left">
+        <span class="badge" id="targetBadge">기업 · 관공서 · 식당 · 명절 단체 납품 전용</span>
+        <h1 id="heroTitle">🍊🐟🥩 가락시장 유박사 B2B 맞춤 공급 제안서</h1>
+        <p id="heroSub">비파괴 당도 실측 청과 · 가락몰 당일 활어/갑각류 · 1++ 한우·한돈을 중간 유통 거품 없이 현장 기준으로 제안드립니다.</p>
+      </div>
+      <div class="date-stamp" aria-label="당일 기준 시세 도장">
+        <span class="st-top">당일 시세 확인</span>
+        <span class="st-date" id="stampDate">2026-12-20</span>
+        <span class="st-bot">가락시장 유박사</span>
+      </div>
+    </header>
+
+    <div class="body">
+      <h2 class="sec-title">1. 3대 핵심 카테고리 B2B 패키지 비교</h2>
+      <div class="pkg-grid">
+        <article class="pkg-card fruit">
+          <div>
+            <span class="pkg-tag">🍊 청과 · 당도 실측</span>
+            <h3>가락시장 유박사 마켓</h3>
+            <ul>
+              <li><strong>6년째 비파괴 당도계</strong> 농가별 8~15알 실측 (최고·평균 공개)</li>
+              <li>명절·거래처 <strong>선물 3만 원대 픽 박스</strong> 전국 택배 직송</li>
+              <li>단체·카페·복지관 <strong>5~100박스+</strong> 대량 견적 &amp; 수요일 정기 픽</li>
+              <li>수령 다음 날까지 이상 과일 <strong>100% 개당 적립 보상</strong> (도서 제외)</li>
+            </ul>
+          </div>
+          <div>
+            <div class="pkg-price">예산 맞춤: 3만 원대~ / 5~100박스+</div>
+            <a class="pkg-link" href="https://yky1234x.github.io/garak-live-market/" target="_blank" rel="noopener">🍊 청과 3D 장터 보기 →</a>
+          </div>
+        </article>
+
+        <article class="pkg-card seafood">
+          <div>
+            <span class="pkg-tag">🐟 수산 · 활어/갑각류</span>
+            <h3>가락몰 수산 3D 통합몰</h3>
+            <ul>
+              <li>가락몰 수산동 실제 입점 점포 <strong>당일 수조 대형 활어</strong> 작업</li>
+              <li><strong>대방어 · 대광어 · 킹크랩/대게</strong> 수율 확인 후 선별 출고</li>
+              <li><strong>회식 · 가족모임 4~6인</strong> 프리미엄 모둠 &amp; 3층 차림식당 연계</li>
+              <li>강남·서초·송파·위례·성남 <strong>당일 퀵·배달 &amp; 당일택배</strong></li>
+            </ul>
+          </div>
+          <div>
+            <div class="pkg-price">단체·회식: 10만 원~ / 맞춤 견적</div>
+            <a class="pkg-link" href="https://yky1234x.github.io/garak-market-malls-live/?wing=susan" target="_blank" rel="noopener">🐟 수산 3D 매장 보기 →</a>
+          </div>
+        </article>
+
+        <article class="pkg-card meat">
+          <div>
+            <span class="pkg-tag">🥩 축산 · 한우/한돈</span>
+            <h3>가락몰 축산 3D 통합몰</h3>
+            <ul>
+              <li><strong>1++ 한우 암소</strong> 꽃등심·살치살·갈비살·국거리 정형</li>
+              <li>명절·기업 임직원 <strong>프리미엄 한우 선물세트</strong> 맞춤 포장</li>
+              <li>식당·회식용 <strong>1+ 한돈 삼겹·목살·항정살</strong> 당일 신선 손질</li>
+              <li>수산+축산 <strong>복합 행사/홈파티 세트</strong> 원스톱 동시 출고</li>
+            </ul>
+          </div>
+          <div>
+            <div class="pkg-price">선물·단체: 10만 원대~ / 수량 협의</div>
+            <a class="pkg-link" href="https://yky1234x.github.io/garak-market-malls-live/?wing=chuksan" target="_blank" rel="noopener">🥩 축산 3D 매장 보기 →</a>
+          </div>
+        </article>
+      </div>
+
+      <h2 class="sec-title">2. 발주 조건 · 검수 기준 · 배송 안내</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">구분</th>
+              <th style="width:27%;">청과 (유박사 마켓)</th>
+              <th style="width:28%;">수산 (가락몰 수산동)</th>
+              <th style="width:27%;">축산 (가락몰 축산동)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>품질 검증 기준</strong></td>
+              <td>비파괴 당도계 8~15알 실측 표기</td>
+              <td>당일 수조 활어 · 갑각류 수율 검수</td>
+              <td>축산물 이력번호 · 등급(1++/1+) 확인</td>
+            </tr>
+            <tr>
+              <td><strong>결제 · 증빙</strong></td>
+              <td>내일 픽 확인 후 결제 (전액 무료취소)</td>
+              <td>점포 직접 결제(결제선생) · 세금계산서</td>
+              <td>카드·계좌이체 · 법인카드 · 세금계산서</td>
+            </tr>
+            <tr>
+              <td><strong>배송 · 수령</strong></td>
+              <td>전국 택배 직송 · 대량 용달 협의</td>
+              <td>당일 퀵/배달 · 오늘의픽업 · 3층 식사</td>
+              <td>보냉 택배 · 당일 퀵 · 점포 방문 픽업</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="sec-title">3. 비대면 30초 무료 견적 요청 (즉시 회신)</h2>
+      <div class="quote-box">
+        <div class="q-grid">
+          <input type="text" id="qOrg" placeholder="업체/단체명 또는 성함 *" />
+          <input type="tel" id="qPhone" placeholder="회신 받을 연락처 *" />
+        </div>
+        <div class="q-grid">
+          <select id="qCat">
+            <option value="청과+수산+축산 통합 견적">🍊🐟🥩 청과·수산·축산 통합 견적</option>
+            <option value="청과 (명절선물/단체 5~100박스+)">🍊 청과 (명절선물 / 단체 5~100박스+)</option>
+            <option value="수산 (회식/가족행사/3층 차림)">🐟 수산 (회식 / 가족행사 / 3층 차림)</option>
+            <option value="축산 (한우 선물세트/식당 납품)">🥩 축산 (한우 선물세트 / 식당 납품)</option>
+          </select>
+          <input type="text" id="qBudget" placeholder="예상 수량 및 예산 (예: 30박스 / 150만 원)" />
+        </div>
+        <textarea id="qMemo" placeholder="희망 납기일, 배송지, 요청사항을 편하게 적어주세요."></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn-cta gold" id="btnCopyQuote">📋 카톡 전송용 견적서 복사</button>
+          <a class="btn-cta green" href="https://yky1234x.github.io/garak-market-malls-live/apply.html" target="_blank" rel="noopener">🏪 상점 입점 신청 바로가기</a>
+        </div>
+        <div class="q-status" id="qStatus"></div>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <span>가락시장 유박사 운영 본부 · 서울 송파구 양재대로 932 가락몰</span>
+      <span>문의: yky1234x@gmail.com · 본 제안서는 당일 시세 기준으로 작성되었습니다.</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const todayStr = `${y}-${m}-${d}`;
+  document.getElementById("stampDate").textContent = todayStr;
+
+  const qs = new URLSearchParams(location.search);
+  const toVal = (qs.get("to") || "").trim();
+  const contactVal = (qs.get("contact") || "").trim();
+
+  function applyTarget(to, contact) {
+    if (to) {
+      document.getElementById("targetBadge").textContent = `🎯 ${to}${contact ? " " + contact + "님" : ""} 맞춤 B2B 제안서`;
+      document.getElementById("heroTitle").textContent = `🍊🐟🥩 [${to}] 전용 가락시장 유박사 공급 제안서`;
+      document.getElementById("qOrg").value = to + (contact ? " " + contact : "");
+    }
+  }
+  if (toVal) {
+    document.getElementById("inTo").value = toVal;
+    document.getElementById("inContact").value = contactVal;
+    applyTarget(toVal, contactVal);
+  }
+
+  document.getElementById("btnApplyTo").onclick = async () => {
+    const to = document.getElementById("inTo").value.trim();
+    const ct = document.getElementById("inContact").value.trim();
+    applyTarget(to, ct);
+    const u = new URL(location.href);
+    if (to) u.searchParams.set("to", to); else u.searchParams.delete("to");
+    if (ct) u.searchParams.set("contact", ct); else u.searchParams.delete("contact");
+    try {
+      await navigator.clipboard.writeText(u.toString());
+      alert("맞춤 제안서 링크가 복사되었습니다! 담당자 카톡에 바로 붙여넣어 보내세요.");
+    } catch (_) {}
+  };
+
+  document.getElementById("btnCopyQuote").onclick = async () => {
+    const org = document.getElementById("qOrg").value.trim() || "미입력";
+    const phone = document.getElementById("qPhone").value.trim() || "미입력";
+    const cat = document.getElementById("qCat").value;
+    const budget = document.getElementById("qBudget").value.trim() || "협의";
+    const memo = document.getElementById("qMemo").value.trim() || "없음";
+    const txt = [
+      `[가락시장 유박사 B2B 무료 견적 요청 · ${todayStr}]`,
+      `• 업체/성함: ${org}`,
+      `• 연락처: ${phone}`,
+      `• 희망 품목: ${cat}`,
+      `• 수량/예산: ${budget}`,
+      `• 요청사항: ${memo}`
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(txt);
+      document.getElementById("qStatus").textContent = "✅ 견적 요청서가 복사되었습니다! 유박사님 카톡방에 바로 붙여넣어 전송해 주세요.";
+    } catch (_) {
+      prompt("아래 견적 내용을 복사해 보내주세요:", txt);
+    }
+  };
+})();
+</script>
+</body>
+</html>
