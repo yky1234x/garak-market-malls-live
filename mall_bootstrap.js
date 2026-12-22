@@ -672,15 +672,15 @@
         `<strong style="color:#fde68a;font-size:12.5px;">📋 가락몰 3D 통합몰 · 사업자 고지</strong>` +
         `<button type="button" id="btnCloseLegalPop" style="background:transparent;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">✕</button>` +
         `</div>` +
-        `<div>상호: 가락시장 유박사 | 대표자: 유박사<br/>` +
-        `사업자등록번호: 000-00-00000 (심사 전 입력)<br/>` +
-        `통신판매업신고: 제 2026-서울송파-0000 호<br/>` +
-        `주소: 서울 송파구 양재대로 932 가락몰 판매동 1층<br/>` +
-        `고객센터: 010-0000-0000 | yky1234x@gmail.com</div>` +
+        `<div>상호: 아이디어컨설팅연구소 | 대표자: 유지환<br/>` +
+        `사업자등록번호: 526-20-00271<br/>` +
+        `주소: 서울특별시 송파구 성내천로 331(마천동, 3층)<br/>` +
+        `이메일: yky1234x@gmail.com</div>` +
         `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.22);">` +
         `<a href="terms.html" target="_blank" rel="noopener" style="color:#bae6fd;font-weight:800;text-decoration:none;">이용약관</a> · ` +
         `<a href="privacy.html" target="_blank" rel="noopener" style="color:#bae6fd;font-weight:800;text-decoration:none;">개인정보처리방침</a> · ` +
         `<a href="refund.html" target="_blank" rel="noopener" style="color:#bae6fd;font-weight:800;text-decoration:none;">교환·환불규정</a> · ` +
+        `<a href="guides.html" target="_blank" rel="noopener" style="color:#a7f3d0;font-weight:800;text-decoration:none;">구매가이드</a> · ` +
         `<a href="proposal.html" target="_blank" rel="noopener" style="color:#fde68a;font-weight:800;text-decoration:none;">무료입점</a> · ` +
         `<a href="apply.html" target="_blank" rel="noopener" style="color:#6ee7b7;font-weight:800;text-decoration:none;">3분입점신청</a>` +
         `</div>`;
