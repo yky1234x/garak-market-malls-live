@@ -1203,7 +1203,12 @@
             `안녕하세요, 가락시장 유박사입니다. 가락몰 1층 ${shopLabel}에서 오늘 자신 있게 추천드리는 ${p.name} 상품입니다.`
           );
         }, { once: true });
-        audio.play().catch(() => {});
+        audio.play().catch(() => {
+          if (activeVoiceAudio === audio) activeVoiceAudio = null;
+          speakYoobaksaPromo(
+            `안녕하세요, 가락시장 유박사입니다. 가락몰 ${shopLabel}에서 오늘 자신 있게 추천드리는 ${p.name} 상품입니다.`
+          );
+        });
         showToast(`🎙️ 유박사 음성 홍보 재생 중 (창 닫기·⏹️ 정지 가능)`);
         return;
       }
@@ -1331,11 +1336,13 @@
             p.name + " " + (p.category || "")
           ));
       const dishRadius = isFullPhotoTray ? "20px" : "50%";
-      const dishWrapW = isFullPhotoTray ? "318px" : "286px";
-      const dishWrapH = isSetMenu ? "268px" : isFullPhotoTray ? "248px" : "286px";
+      const dishWrapW = isFullPhotoTray ? "336px" : "316px";
+      const dishWrapH = isSetMenu ? "276px" : isFullPhotoTray ? "264px" : "316px";
       const dishImgStyle = effectiveTallTriple
         ? `width:100%;height:100%;object-fit:cover;object-position:50% ${tallPosY};display:block;transform:scale(1.55);pointer-events:none;`
-        : `width:100%;height:100%;object-fit:contain;background:#0b1120;display:block;pointer-events:none;`;
+        : isFullPhotoTray
+        ? `width:100%;height:100%;object-fit:contain;background:#0b1120;display:block;transform:scale(1.04);pointer-events:none;`
+        : `width:100%;height:100%;object-fit:cover;object-position:center center;background:#0b1120;display:block;transform:scale(1.18);pointer-events:none;`;
       const pinEmoji = isMeatZone ? "🥩" : isCrustacean ? "🦀" : "🐟";
 
       const sizeBarHtml = hasMultiSizeView
@@ -1355,11 +1362,11 @@
         ? `<div class="detail-gallery">
             ${
               is3DView
-                ? `<div class="pd-3d-stage" id="pd3dStage" style="height:358px;padding-bottom:34px;">
+                ? `<div class="pd-3d-stage" id="pd3dStage" style="height:376px;padding-bottom:34px;">
                     ${sizeBarHtml}
                     <button type="button" class="btn-3d-toggle is-active" id="btnToggle3D">📷 사진 보기</button>
                     <div id="pd3dFishTip" style="display:none;position:absolute;top:48px;left:12px;z-index:8;max-width:calc(100% - 120px);padding:7px 11px;border-radius:11px;background:rgba(15,23,42,0.94);border:1.5px solid #f5b95b;color:#f8fafc;font-size:12px;box-shadow:0 8px 20px rgba(0,0,0,0.5);pointer-events:none;"></div>
-                    <div id="pd3dDishWrap" style="position:relative;width:${dishWrapW};height:${dishWrapH};margin-top:-6px;transform-style:preserve-3d;transform:perspective(920px) rotateX(${isFullPhotoTray ? 34 : 46}deg);">
+                    <div id="pd3dDishWrap" style="position:relative;width:${dishWrapW};height:${dishWrapH};margin-top:-4px;transform-style:preserve-3d;transform:perspective(1050px) rotateX(${isFullPhotoTray ? 18 : 22}deg);">
                       <div style="position:absolute;inset:-10px;border-radius:${dishRadius};background:radial-gradient(circle,rgba(245,185,91,0.34) 0%,rgba(15,23,42,0.85) 68%,rgba(2,6,23,0) 76%);transform:translateZ(-18px);box-shadow:0 24px 36px rgba(0,0,0,0.72);"></div>
                       <div style="position:absolute;inset:-4px;border-radius:${dishRadius};background:linear-gradient(145deg,#334155,#0f172a);border:4px solid #d97706;transform:translateZ(-10px);"></div>
                       <div style="position:absolute;inset:-2px;border-radius:${dishRadius};background:#1e293b;border:3px solid #f5b95b;transform:translateZ(-5px);"></div>
@@ -1608,14 +1615,14 @@
         const st = $("pd3dStage");
         const angEl = $("pd3dAngle");
         const tipEl = $("pd3dFishTip");
-        let tiltX = isFullPhotoTray ? 34 : 46;
+        let tiltX = isFullPhotoTray ? 18 : 22;
         let dragging3D = false;
         let hoveringPart = false;
         let lastX = 0;
         let lastY = 0;
 
         const applyDish = () => {
-          wrap.style.transform = `perspective(920px) rotateX(${tiltX.toFixed(1)}deg)`;
+          wrap.style.transform = `perspective(1050px) rotateX(${tiltX.toFixed(1)}deg)`;
           disc.style.transform = `translateZ(0px) rotateZ(${rotY.toFixed(1)}deg)`;
           if (angEl && !hoveringPart) {
             const deg = ((Math.round(-rotY) % 360) + 360) % 360;
