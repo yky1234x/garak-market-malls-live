@@ -928,9 +928,9 @@
         g.add(sideP);
       });
 
-      // 어닝(차양) 포인트 (입점 점포는 선명한 시그니처 컬러 + 골드 백라이트, 빈 부스는 차분한 톤)
+      // 어닝(차양) 포인트 + 부티크 경사 캐노피 루프 + 브라스 처마 프레임
       const awning = new THREE.Mesh(
-        new THREE.BoxGeometry(W + 0.14, 0.22, 1.05),
+        new THREE.BoxGeometry(W + 0.24, 0.22, 1.25),
         isOccupied
           ? isSusan
             ? sharedSusanAwningMat
@@ -939,12 +939,37 @@
             ? sharedSusanAwningEmptyMat
             : sharedChuksanAwningEmptyMat
       );
-      awning.position.set(0, H - 0.25, D / 2 - 0.3);
-      awning.rotation.x = 0.22;
+      awning.position.set(0, H - 0.18, D / 2 - 0.22);
+      awning.rotation.x = 0.28;
       g.add(awning);
 
-      // 실제 입점 점포만 상단·전면 골드 백라이트 프레임 + 대형 고해상도 LED 상호 간판 부착
+      // 고급 부티크 경사 지붕 캡 (단순 박스 탈피)
+      const roofCap = new THREE.Mesh(
+        new THREE.BoxGeometry(W + 0.28, 0.22, D + 0.24),
+        isOccupied ? (isSusan ? sharedSusanAwningMat : sharedChuksanAwningMat) : bodyMat
+      );
+      roofCap.position.set(0, H + 0.04, 0);
+      g.add(roofCap);
+
+      // 실제 입점 점포만 상단·전면 골드 백라이트 프레임 + 코너 브라스 기둥 + 내부 웜 간접 조명 + 스포트라이트 램프 2개
       if (isOccupied) {
+        // 좌·우 전면 브라스 코너 기둥
+        [-W / 2 + 0.08, W / 2 - 0.08].forEach((px) => {
+          const colMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, wallH, 8), sharedGoldGlowMat);
+          colMesh.position.set(px, 0.22 + wallH / 2, D / 2 - 0.06);
+          g.add(colMesh);
+        });
+        // 내부 천장 따뜻한 웜 골드 간접 조명 바
+        const warmBar = new THREE.Mesh(new THREE.BoxGeometry(W - 0.6, 0.08, 0.14), sharedGoldGlowMat);
+        warmBar.position.set(0, H - 0.22, D / 2 - 0.55);
+        g.add(warmBar);
+        // 간판 위 스포트라이트 램프 2개
+        [-1.6, 1.6].forEach((lx) => {
+          const spot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 6), chandLightMat);
+          spot.position.set(lx, H + 1.38, D / 2 + 0.32);
+          g.add(spot);
+        });
+
         const goldBar = new THREE.Mesh(new THREE.BoxGeometry(W + 0.34, 0.12, 0.14), sharedGoldGlowMat);
         goldBar.position.set(0, H + 1.26, D / 2 + 0.04);
         g.add(goldBar);
@@ -3091,8 +3116,14 @@
       camera.position.set(cx, cy, cz);
       camera.lookAt(currentFocus);
 
-      // 실내 고급 빛기둥 숨결 · 샴페인 골드 빛가루 · 입장 줌인
+      // 실내 고급 빛기둥 숨결 · 샴페인 골드 빛가루 · 크리스마스 트리 5색 전등 깜박임 · 입장 줌인
       const luxT = performance.now() * 0.001;
+      if (typeof xmasBulbMats !== "undefined") {
+        xmasBulbMats.forEach((m, bi) => {
+          const tw = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(luxT * 3.8 + bi * 1.35), 2);
+          m.emissiveIntensity = tw * 1.75;
+        });
+      }
       if (luxBeacons.length) {
         const pulse = 0.055 + Math.sin(luxT * 1.9) * 0.025;
         luxBeacons.forEach((bm) => { bm.material.opacity = pulse; });
