@@ -33,7 +33,8 @@
       "newCount": 1,
       "paymentProvider": "payssam",
       "paymentUrl": "",
-      "paymentStatus": "pending"
+      "paymentStatus": "pending",
+      "yoobaksaVoiceFile": "audio/ondal/shop_ondal_intro.mp3"
     },
     {
       "id": "shop_cheonghae",
@@ -1411,7 +1412,8 @@
       "minPrice": 41000,
       "maxPrice": 126000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_001.mp3"
     },
     {
       "id": "tp_ondal_002",
@@ -1467,7 +1469,8 @@
       "minPrice": 60000,
       "maxPrice": 150000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_002.mp3"
     },
     {
       "id": "tp_ondal_003",
@@ -1523,7 +1526,8 @@
       "minPrice": 45000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_003.mp3"
     },
     {
       "id": "tp_ondal_004",
@@ -1579,7 +1583,8 @@
       "minPrice": 50000,
       "maxPrice": 140000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_004.mp3"
     },
     {
       "id": "tp_ondal_005",
@@ -1635,7 +1640,8 @@
       "minPrice": 50000,
       "maxPrice": 140000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_005.mp3"
     },
     {
       "id": "tp_ondal_006",
@@ -1691,7 +1697,8 @@
       "minPrice": 45000,
       "maxPrice": 140000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_006.mp3"
     },
     {
       "id": "tp_ondal_007",
@@ -1747,7 +1754,8 @@
       "minPrice": 45000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_007.mp3"
     },
     {
       "id": "tp_ondal_008",
@@ -1803,7 +1811,8 @@
       "minPrice": 45000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_008.mp3"
     },
     {
       "id": "tp_ondal_009",
@@ -1853,7 +1862,8 @@
       "minPrice": 60000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_009.mp3"
     },
     {
       "id": "tp_ondal_010",
@@ -1897,7 +1907,8 @@
       "minPrice": 70000,
       "maxPrice": 110000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_010.mp3"
     },
     {
       "id": "tp_ondal_011",
@@ -1947,7 +1958,8 @@
       "minPrice": 80000,
       "maxPrice": 140000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_011.mp3"
     },
     {
       "id": "tp_ondal_012",
@@ -1997,7 +2009,8 @@
       "minPrice": 80000,
       "maxPrice": 150000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_012.mp3"
     },
     {
       "id": "tp_ondal_013",
@@ -2029,7 +2042,8 @@
       "minPrice": 150000,
       "maxPrice": 150000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_013.mp3"
     },
     {
       "id": "tp_ondal_014",
@@ -2085,7 +2099,8 @@
       "minPrice": 40000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_014.mp3"
     },
     {
       "id": "tp_ondal_015",
@@ -2141,7 +2156,8 @@
       "minPrice": 45000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_015.mp3"
     },
     {
       "id": "tp_ondal_016",
@@ -2191,7 +2207,8 @@
       "minPrice": 60000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_016.mp3"
     },
     {
       "id": "tp_ondal_017",
@@ -2247,7 +2264,8 @@
       "minPrice": 45000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_017.mp3"
     },
     {
       "id": "tp_ondal_018",
@@ -2303,7 +2321,8 @@
       "minPrice": 50000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_018.mp3"
     },
     {
       "id": "tp_ondal_019",
@@ -2353,7 +2372,8 @@
       "minPrice": 70000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_019.mp3"
     },
     {
       "id": "tp_ondal_020",
@@ -2409,7 +2429,8 @@
       "minPrice": 50000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_020.mp3"
     },
     {
       "id": "tp_ondal_021",
@@ -2465,7 +2486,8 @@
       "minPrice": 40000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_021.mp3"
     },
     {
       "id": "tp_ondal_022",
@@ -2515,7 +2537,8 @@
       "minPrice": 60000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_022.mp3"
     },
     {
       "id": "tp_ondal_023",
@@ -2571,7 +2594,8 @@
       "minPrice": 40000,
       "maxPrice": 120000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_023.mp3"
     },
     {
       "id": "tp_ondal_024",
@@ -2627,7 +2651,8 @@
       "minPrice": 40000,
       "maxPrice": 115000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_024.mp3"
     },
     {
       "id": "tp_ondal_025",
@@ -2677,7 +2702,8 @@
       "minPrice": 35000,
       "maxPrice": 90000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_025.mp3"
     },
     {
       "id": "tp_ondal_026",
@@ -2709,7 +2735,8 @@
       "minPrice": 38000,
       "maxPrice": 38000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_026.mp3"
     },
     {
       "id": "tp_ondal_027",
@@ -2741,7 +2768,8 @@
       "minPrice": 0,
       "maxPrice": 0,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_027.mp3"
     },
     {
       "id": "tp_ondal_028",
@@ -2785,7 +2813,8 @@
       "minPrice": 80000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_028.mp3"
     },
     {
       "id": "tp_ondal_029",
@@ -2835,7 +2864,8 @@
       "minPrice": 45000,
       "maxPrice": 110000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_029.mp3"
     },
     {
       "id": "tp_ondal_030",
@@ -2891,7 +2921,8 @@
       "minPrice": 50000,
       "maxPrice": 130000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_030.mp3"
     },
     {
       "id": "tp_ondal_031",
@@ -2941,7 +2972,8 @@
       "minPrice": 30000,
       "maxPrice": 85000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_031.mp3"
     },
     {
       "id": "tp_ondal_032",
@@ -2997,7 +3029,8 @@
       "minPrice": 35000,
       "maxPrice": 110000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_032.mp3"
     },
     {
       "id": "tp_ondal_033",
@@ -3029,7 +3062,8 @@
       "minPrice": 40000,
       "maxPrice": 40000,
       "stockRaw": "넉넉",
-      "stockNote": "당일 신선 준비"
+      "stockNote": "당일 신선 준비",
+      "voiceFile": "audio/ondal/tp_ondal_033.mp3"
     },
     {
       "id": "tp_cheonghae_001",

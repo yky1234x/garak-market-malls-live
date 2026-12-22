@@ -293,10 +293,22 @@
           `<div style="font-size:13px;font-weight:800;color:#fde68a;">${matched.icon || "🏪"} ${matched.name}</div>` +
           `<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;margin-top:2px;">${matched.desc || ""}</div>` +
           `</div></div>` +
-          `<div style="display:flex;gap:6px;padding:0 12px 10px;">` +
-          `<button type="button" id="btnShopCardVoice" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">🎙️ 유박사 매장 홍보</button>` +
+          `<div style="display:flex;gap:6px;padding:0 12px 10px;flex-wrap:wrap;">` +
+          `<button type="button" id="btnShopCardVoice" style="flex:1;min-width:118px;padding:6px 8px;border-radius:8px;border:1px solid rgba(245,185,91,0.65);background:rgba(245,185,91,0.16);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;word-break:keep-all;">🎙️ 유박사 매장 홍보</button>` +
           `<button type="button" id="btnShopCardVoiceStop" title="음성 정지" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:rgba(15,23,42,0.7);color:#f8fafc;font-size:11.5px;font-weight:800;cursor:pointer;">⏹️</button>` +
-          `<button type="button" id="btnShopCardReviews" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(251,191,36,0.5);background:rgba(251,191,36,0.14);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">⭐ 상점 리뷰 (${shopRevs.length})</button>` +
+          `<button type="button" id="btnShopCardReviews" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(251,191,36,0.5);background:rgba(251,191,36,0.14);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;word-break:keep-all;">⭐ 상점 리뷰 (${shopRevs.length})</button>` +
+          (matched.contactEnabled !== false
+            ? (() => {
+                const rawPhone = String(matched.phone || "").trim();
+                const shopLabel = (matched.shortName || matched.name || "매장").replace(/\s*\([^)]*\)\s*/g, "").trim();
+                const contactHref = rawPhone
+                  ? `tel:${rawPhone.replace(/[^0-9+]/g, "")}`
+                  : `https://map.naver.com/p/search/${encodeURIComponent("가락몰 " + shopLabel)}`;
+                const targetAttr = rawPhone ? "" : ' target="_blank" rel="noopener"';
+                const btnLabel = rawPhone ? `📞 ${shopLabel} 전화하기` : `📞 ${shopLabel} 연락처·위치`;
+                return `<a id="btnShopCardContact" href="${contactHref}"${targetAttr} style="flex:1 1 100%;display:block;text-align:center;text-decoration:none;padding:7px 10px;border-radius:8px;border:1px solid rgba(52,211,153,0.65);background:rgba(16,185,129,0.22);color:#a7f3d0;font-size:12px;font-weight:800;word-break:keep-all;">${btnLabel}</a>`;
+              })()
+            : "") +
           `</div>` +
           `<div id="shopCardRevList" style="display:none;padding:0 12px 10px;">` +
           (shopRevs.length
@@ -534,6 +546,11 @@
             const enterBtn = document.getElementById("btnEnterMarket") || ent.querySelector("button");
             if (enterBtn) enterBtn.click();
           }
+          // QR 직행 시 모바일 안내 팝업(.map-guide) 자동 닫기
+          document.querySelectorAll(".map-guide, #mapGuide").forEach((g) => {
+            g.style.display = "none";
+            g.classList.add("hidden");
+          });
           if (reqShop) {
             const targetKey = normDeep(reqShop);
             const found = zones.find(
@@ -546,6 +563,12 @@
               const dockBtn = document.querySelector(`#zoneDock [data-zone="${found.id}"]`);
               if (dockBtn) {
                 dockBtn.click();
+                setTimeout(() => {
+                  const drawer = document.getElementById("boothDrawer");
+                  if (drawer && !drawer.classList.contains("open")) {
+                    dockBtn.click();
+                  }
+                }, 420);
                 return;
               }
               if (w3d && w3d.focusZone) {
@@ -567,12 +590,13 @@
 
     // 6. PG 심사 필수: 사업자 정보 푸터 & 이용약관·개인정보처리방침·환불규정 접근 바 (화면 방해 최소화)
     if (!document.getElementById("garakLegalFooterBtn")) {
+      const isMobileView = window.innerWidth <= 640;
       const lBtn = document.createElement("button");
       lBtn.id = "garakLegalFooterBtn";
       lBtn.type = "button";
       lBtn.textContent = "📋 사업자정보 · 약관";
       lBtn.style.cssText =
-        "position:fixed;left:12px;bottom:14px;z-index:44;padding:6px 10px;border-radius:999px;" +
+        `position:fixed;left:${isMobileView ? "10px" : "12px"};bottom:${isMobileView ? "68px" : "14px"};z-index:44;padding:6px 10px;border-radius:999px;` +
         "border:1px solid rgba(148,163,184,0.38);background:rgba(15,23,42,0.86);color:#cbd5e1;" +
         "font-size:11px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);";
       document.body.appendChild(lBtn);
@@ -580,7 +604,7 @@
       const lPop = document.createElement("div");
       lPop.id = "garakLegalFooterPop";
       lPop.style.cssText =
-        "display:none;position:fixed;left:12px;bottom:50px;z-index:48;width:min(360px,calc(100vw - 24px));" +
+        `display:none;position:fixed;left:${isMobileView ? "10px" : "12px"};bottom:${isMobileView ? "104px" : "50px"};z-index:48;width:min(360px,calc(100vw - 24px));` +
         "padding:14px 15px;border-radius:14px;background:rgba(15,23,42,0.96);color:#e2e8f0;" +
         "border:1px solid rgba(245,185,91,0.55);box-shadow:0 16px 40px rgba(0,0,0,0.55);font-size:11.5px;line-height:1.65;";
       lPop.innerHTML =

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>안전무(총괄 PM) 전략 보고서 · 2026-12-17</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, sans-serif;
+    background: #070d19;
+    color: #e2e8f0;
+    line-height: 1.6;
+    padding: 20px 14px 60px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .toolbar {
+    display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .toolbar button {
+    padding: 8px 14px; border-radius: 10px; border: 1px solid #f5b95b;
+    background: #1e293b; color: #fde68a; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .toolbar button.gold { background: #f5b95b; color: #191600; }
+
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #451a03 100%);
+    border: 1.5px solid rgba(245, 185, 91, 0.7);
+    border-radius: 18px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+  }
+  .badge {
+    display: inline-block; padding: 4px 11px; border-radius: 999px;
+    background: rgba(245, 185, 91, 0.22); border: 1px solid #f5b95b;
+    color: #fde68a; font-size: 11.5px; font-weight: 900; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 24px; font-weight: 900; color: #ffffff; margin-bottom: 6px; word-break: keep-all; }
+  .hero p { font-size: 13.5px; color: #cbd5e1; word-break: keep-all; }
+  .team-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px;
+  }
+  .team-chip {
+    font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148,163,184,0.35); color: #e2e8f0;
+  }
+  .team-chip strong { color: #fde68a; }
+
+  .sec {
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid rgba(245, 185, 91, 0.28);
+    padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .sec-head h2 { font-size: 18px; font-weight: 900; color: #fde68a; }
+  .owner-tag {
+    font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56,189,248,0.45); color: #bae6fd;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .box {
+    background: #0b1120;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 12px;
+    padding: 14px 15px;
+  }
+  .box.good { border-color: rgba(52, 211, 153, 0.55); background: rgba(6, 78, 59, 0.2); }
+  .box.warn { border-color: rgba(248, 113, 113, 0.55); background: rgba(127, 29, 29, 0.2); }
+  .box.gold { border-color: rgba(245, 185, 91, 0.6); background: rgba(120, 53, 15, 0.2); }
+  .box h3 { font-size: 14.5px; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
+  .box p, .box li { font-size: 12.8px; color: #cbd5e1; word-break: keep-all; }
+  .box ul { padding-left: 18px; margin-top: 6px; }
+  .box li { margin-bottom: 4px; }
+
+  .flow {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0;
+  }
+  @media (max-width: 720px) { .flow { grid-template-columns: 1fr 1fr; } }
+  .flow-step {
+    background: #0b1120; border: 1px solid rgba(245,185,91,0.45); border-radius: 12px;
+    padding: 12px; text-align: left;
+  }
+  .flow-step .num {
+    display: inline-block; background: #f5b95b; color: #191600; font-size: 11px;
+    font-weight: 900; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px;
+  }
+  .flow-step strong { display: block; font-size: 13px; color: #fde68a; margin-bottom: 4px; }
+  .flow-step span { font-size: 12px; color: #cbd5e1; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  th, td {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    padding: 9px 10px; text-align: left; vertical-align: top; word-break: keep-all;
+  }
+  th { background: rgba(30, 41, 59, 0.9); color: #fde68a; font-weight: 900; }
+  td strong { color: #ffffff; }
+
+  .cta-list { list-style: none; padding: 0; }
+  .cta-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #0b1120; border: 1px solid rgba(245,185,91,0.38);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 9px;
+  }
+  .cta-num {
+    background: #f5b95b; color: #191600; font-weight: 900; font-size: 12px;
+    padding: 2px 9px; border-radius: 999px; flex-shrink: 0; margin-top: 2px;
+  }
+
+  .footer {
+    text-align: center; font-size: 12px; color: #94a3b8; margin-top: 18px;
+  }
+  @media print {
+    body { background: #fff; color: #0f172a; padding: 0; }
+    .toolbar { display: none; }
+    .sec, .box, .flow-step, .cta-list li { background: #fff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+    .sec-head h2, .box h3, th, td strong { color: #0f172a !important; }
+    .box p, .box li, .flow-step span { color: #334155 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <button type="button" class="gold" onclick="window.print()">🖨️ PDF 저장 / 인쇄</button>
+  </div>
+
+  <header class="hero">
+    <span class="badge">멋쟁이들 본부 합동 전략 보고서 · 2026년 12월 17일(목) 오전 09:00 결재용</span>
+    <h1>📊 가락몰 1F 상점별 쇼츠 자동화 · 제휴 수익화 · 안전무 전략 제안서</h1>
+    <p>전날(12/16) 하루 만에 완성한 가락몰 1F 수산·축산 3D 통합몰(v8.2)을 바탕으로, <strong>「상점별 자동 쇼츠 홍보 엔진」</strong>과 <strong>「합법 파트너스·SNS 수익화 파이프라인」</strong>, 그리고 오늘(12/17) 즉시 착수할 우선 전략을 팀장단과 협의하여 보고드립니다.</p>
+    <div class="team-strip">
+      <span class="team-chip"><strong>안전무</strong> (총괄 PM)</span>
+      <span class="team-chip"><strong>2팀장</strong> (코딩·백엔드)</span>
+      <span class="team-chip"><strong>3팀장</strong> (디자인·모바일 QA)</span>
+      <span class="team-chip"><strong>4팀장</strong> (리서치·법무·마케팅)</span>
+      <span class="team-chip"><strong>5팀장</strong> (미디어 제작)</span>
+    </div>
+  </header>
+
+  <!-- PART 1 -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>1. 상점별 쇼츠(Shorts · Reels) 자동화 영상 생성 방법 &amp; 효과</h2>
+      <span class="owner-tag">협의: 5팀장(미디어 제작) · 2팀장(코딩·백엔드) · 4팀장(마케팅)</span>
+    </div>
+    <p style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">
+      가락몰 1F 입점 상점(현재 16곳 → 목표 50~100곳)마다 사람이 일일이 촬영·편집하면 불가능합니다.
+      이미 구축한 <strong><code>apply.html</code>(사장님 사진 제출) + <code>market_data.json</code>(메뉴·가격)</strong>을 그대로 입력값으로 쓰는 <strong>「원클릭 30초 세로 쇼츠 자동 공장」</strong>으로 해결합니다.
+    </p>
+
+    <div class="flow">
+      <div class="flow-step">
+        <span class="num">STEP 1</span>
+        <strong>데이터 자동 수집</strong>
+        <span>사장님이 <code>apply.html</code>에 올린 매장·상품 사진 3~5장 + 대표메뉴·가격 자동 추출</span>
+      </div>
+      <div class="flow-step">
+        <span class="num">STEP 2</span>
+        <strong>AI 대본 + 음성 생성</strong>
+        <span>20초 후킹 대본 자동 작성 → 유박사(또는 사장님) AI 음성(ElevenLabs) 합성</span>
+      </div>
+      <div class="flow-step">
+        <span class="num">STEP 3</span>
+        <strong>세로 영상 자동 합성</strong>
+        <span>9:16(1080×1920) 줌/패닝 + 3D 접시 회전 + 큼직한 가격 자막 + Suno BGM + 점포 QR</span>
+      </div>
+      <div class="flow-step">
+        <span class="num">STEP 4</span>
+        <strong>멀티채널 발행 + 직행 링크</strong>
+        <span>유튜브 쇼츠·인스타 릴스·틱톡·네이버 클립 업로드 + <code>?shop=점포ID&amp;ref=코드</code> 고정댓글</span>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="box good">
+        <h3>⚡ 트랙 1 · 무료/기본 자동 쇼츠 (FFmpeg 템플릿 공장)</h3>
+        <ul>
+          <li><strong>제작 방식:</strong> Python + FFmpeg로 매장·상품 사진에 부드러운 줌인·전환 효과 + 큰 노란 자막 + 유박사 음성 + Suno BGM 자동 합성</li>
+          <li><strong>제작 시간 &amp; 원가:</strong> 상점 1곳당 <strong>약 1~2분 / 원가 거의 0원</strong> (하루 20개 상점 일괄 생성 가능)</li>
+          <li><strong>영업 효과:</strong> 무료 입점 사장님께 <em>"사장님 가게 15초 홍보 쇼츠가 벌써 만들어졌습니다!"</em> 하며 카톡으로 보내드리면 <strong>신뢰도·충성도 폭발</strong></li>
+        </ul>
+      </div>
+      <div class="box gold">
+        <h3>🎬 트랙 2 · 프리미엄 AI 실사 쇼츠 (Higgsfield 유료 상품)</h3>
+        <ul>
+          <li><strong>제작 방식:</strong> 5팀장(Higgsfield)으로 정지 사진을 <strong>회 써는 장면 · 김 모락모락 대게찜 · 불판 위 한우 지글거림</strong> 실사 영상으로 변환</li>
+          <li><strong>수익 모델:</strong> 프리미엄 입점(월 10만 원) 시 <strong>2편 무료 포함</strong>, 추가 제작 시 <strong>편당 4만 원</strong> 고마진 추가 수익!</li>
+          <li><strong>전환 효과:</strong> 일반 사진 쇼츠 대비 조회수·체류시간 2~3배 상승 → 3D 매장 직행 유입 및 3층 차림식당·배달 주문 직결</li>
+        </ul>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">기대 효과 구분</th>
+          <th style="width:39%;">상점 사장님 체감 효과</th>
+          <th style="width:39%;">유박사 본부 수익·확장 효과</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>① 신규 입점 영업</strong></td>
+          <td>"내 가게 홍보 영상까지 공짜로 만들어주네!" → 입점 거절률 급감</td>
+          <td>발품 영업 없이 카톡 링크(<code>apply.html</code>)만으로 50~100개 점포 빠른 확보</td>
+        </tr>
+        <tr>
+          <td><strong>② 유료 업그레이드</strong></td>
+          <td>기본 쇼츠 조회수 확인 후 "우리도 회 뜨는 실사 영상 + 1열 자리 해주세요"</td>
+          <td>프리미엄(월 10만 원) + VIP 1열 월간 경매 + 추가 영상(편당 4만 원) 자연 전환</td>
+        </tr>
+        <tr>
+          <td><strong>③ 고객 유입·매출</strong></td>
+          <td>쇼츠 보고 바로 <code>?shop=점포ID</code> 클릭 → 3D 매장 구경 후 즉시 주문/예약</td>
+          <td>판매 수수료(5%) 자동 누적 + 유튜브·인스타 채널 자체 광고/구독 자산 축적</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>2. 쿠팡파트너스 × 가락몰 자체 제휴코드 SNS 수익화 전략</h2>
+      <span class="owner-tag">협의: 4팀장(리서치·법무·마케팅) · 2팀장(코딩·백엔드)</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="box warn">
+        <h3>🚫 피해야 할 함정 (4팀장 법무 경고)</h3>
+        <ul>
+          <li><strong>다중 핸드폰 원격 조작(폰 팜) + 다계정 도배:</strong> 플랫폼 AI가 기기/IP/패턴을 감지해 <strong>계정 일괄 정지 + 쿠팡파트너스 수익 몰수</strong></li>
+          <li><strong>안 써본 제품 AI 가짜 리뷰 · 체험단 되팔이:</strong> 표시광고법 위반 및 약관 위반으로 장기 사업에 치명적</li>
+        </ul>
+      </div>
+      <div class="box good">
+        <h3>✅ 안전하고 3배 더 버는 정공법 (투트랙)</h3>
+        <ul>
+          <li><strong>트랙 A (쿠팡파트너스 + 공식 SNS):</strong> 1개 신뢰 브랜드 채널에서 수산·축산 연관 상품(회칼·보냉백·그릴·시니어 살림템) 추천 + <strong>공정위 대가성 문구 자동 표기</strong></li>
+          <li><strong>트랙 B (가락몰 자체 파트너스 <code>?ref=코드</code>):</strong> 쿠팡(3%)보다 높은 <strong>가락몰 고단가(8~25만 원) × 수수료 5~10%</strong>를 유박사가 직접 설계!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box gold" style="margin-top:12px;">
+      <h3>🔥 핵심 확장 모델: 「가락몰 큐레이터(파트너스) 100인 군단」</h3>
+      <p>
+        핸드폰 10대를 혼자 몰래 돌리는 대신, 유박사님 <strong>시니어 AI 교육 수강생 · 주부 · 지역 블로거</strong>에게 각자 전용 제휴 링크(<code>...?shop=점포ID&amp;ref=수강생ID</code>)와 위에서 자동 생성한 <strong>상점별 쇼츠·카드뉴스</strong>를 제공합니다.
+        수강생이 본인 SNS에 올려 주문이 성사되면 <strong>수강생 3% + 유박사 본부 2~3%</strong>가 자동 기록·정산됩니다.
+        <strong>→ 계정 정지 위험 0% · 합법 · 교육생 수익 창출과 가락몰 매출이 동시에 폭발하는 구조!</strong>
+      </p>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>수익원 (월 순수익 500만 원 도전 포트폴리오)</th>
+          <th>단가 / 기준</th>
+          <th>보수적 목표 (월)</th>
+          <th>월 예상 수익</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>① 프리미엄 홍보 패키지</strong> (AI 음성·영상2편·LED)</td>
+          <td>월 10만 원 / 점포</td>
+          <td>20개 점포</td>
+          <td><strong>200만 원</strong></td>
+        </tr>
+        <tr>
+          <td><strong>② VIP 1열 정문 고정석 월간 경매</strong> (수산5·축산5)</td>
+          <td>평균 15~25만 원 / 석</td>
+          <td>10석 낙찰</td>
+          <td><strong>180만 원</strong></td>
+        </tr>
+        <tr>
+          <td><strong>③ 판매 수수료 (직거래 + 쇼츠/큐레이터 유입)</strong></td>
+          <td>거래액의 3~5% (순수익 기준)</td>
+          <td>월 거래액 3,000만 원</td>
+          <td><strong>120만 원</strong></td>
+        </tr>
+        <tr>
+          <td><strong>④ 쿠팡파트너스 + 추가 쇼츠 제작 (편당 4만 원)</strong></td>
+          <td>연관 상품 제휴 + 추가 영상</td>
+          <td>보너스 수익</td>
+          <td><strong>+50~100만 원</strong></td>
+        </tr>
+        <tr>
+          <td colspan="3" style="text-align:right;font-weight:900;color:#fde68a;">합계 (목표 월 순수익 500만 원 달성선)</td>
+          <td style="font-weight:900;color:#6ee7b7;font-size:14px;">월 550~600만 원+</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>3. 안전무(총괄 PM) 전략 제안 — 오늘(12/17) 바로 실행할 TOP 3</h2>
+      <span class="owner-tag">전 팀장 합동 제안 · 유박사님 결재 대기</span>
+    </div>
+    <ul class="cta-list">
+      <li>
+        <span class="cta-num">제안 1</span>
+        <div>
+          <strong style="color:#fde68a;font-size:14px;">「상점별 15초 자동 쇼츠 생성기」 1호 프로토타입 제작 &amp; 샘플 2편 완성</strong>
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:3px;">
+            <code>2팀장(코딩)</code> + <code>5팀장(미디어)</code> 합동으로 실제 입점 수산 점포 1곳(예: 영흥수산 또는 다해수산) + 축산 점포 1곳의 <strong>9:16 세로 쇼츠 샘플 2편</strong>을 자동 생성해 유박사님 텔레그램으로 바로 보내드립니다. 사장님 설득용 실물 무기가 오늘 바로 생깁니다!
+          </p>
+        </div>
+      </li>
+      <li>
+        <span class="cta-num">제안 2</span>
+        <div>
+          <strong style="color:#fde68a;font-size:14px;">「가락몰 자체 파트너스 코드(<code>?ref=코드</code>)」 추적 엔진 즉시 탑재</strong>
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:3px;">
+            <code>2팀장(코딩)</code>이 URL의 <code>?ref=</code> 추천인 코드를 브라우저에 자동 저장 → 주문서·결제·텔레그램 접수 알림에 <strong>"추천인: [코드]"</strong>가 자동 찍히도록 30분 만에 구현합니다. (쿠팡파트너스 링크 생성기 템플릿도 함께 준비)
+          </p>
+        </div>
+      </li>
+      <li>
+        <span class="cta-num">제안 3</span>
+        <div>
+          <strong style="color:#fde68a;font-size:14px;">실전 오픈 마무리 2건 (배달 업체명 반영 + Supabase 로그인 → 24시간 무인 접수)</strong>
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:3px;">
+            오늘 유박사님이 확인해 주실 <strong>당일 배달 업체명</strong>을 3D 몰에 즉시 반영하고, 시간 되실 때 Supabase 로그인만 1회 완료해 주시면 11개 DB 테이블 + <code>apply.html</code> 24시간 클라우드 무인 접수가 완성됩니다.
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>4. 전날(12/16) 완료 성과 요약 (증거 기록)</h2>
+      <span class="owner-tag">v8.2 라이브 배포 완료</span>
+    </div>
+    <div class="grid-3">
+      <div class="box">
+        <h3>🏪 3D 몰 v8.2 완성</h3>
+        <p>갑각류·세트 전체보기 사각 골드 트레이 · 3단 합본 소/중/대 분리 · 모바일 상점 서랍 스크롤 복구 · Suno 재즈 4곡 BGM 연동 · 3팀 맞춤 추천(역경매) 시범 · 상품별/상점별 별점 리뷰</p>
+      </div>
+      <div class="box">
+        <h3>🤖 무인 입점·정산 1단계</h3>
+        <p><code>apply.html</code> 손가락 전자계약·사진 업로드 · 사장님 컨펌 모드 · <code>onboarding_server.py</code> 텔레그램 5단계 E2E 검증 완료 · Supabase 11개 테이블 설계 완료</p>
+      </div>
+      <div class="box">
+        <h3>🌐 AEO/GEO &amp; 본부 체계</h3>
+        <p>구글 서치 콘솔 소유권 인증 &amp; <code>sitemap.xml</code> 제출 완료 · 전역 규칙(안전무·2~5팀장 직제 &amp; 반복 실수 금지 체크리스트) 영구 고정 · 매일 09:00 정기 보고 스케줄 가동</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    작성: 멋쟁이들 본부 총괄 PM 안전무 (2·3·4·5팀장 협의 완료) · 2026-12-17 09:00 결재 보고서
+  </div>
+</div>
+</body>
+</html>

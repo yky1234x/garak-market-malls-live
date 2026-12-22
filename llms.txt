@@ -14,7 +14,7 @@
 - [AI 에이전트용 전체 카탈로그 JSON API](https://yky1234x.github.io/garak-market-malls-live/api/catalog.json)
 - [상점 무료 입점 · VIP 월간 경매 안내서](https://yky1234x.github.io/garak-market-malls-live/proposal.html)
 
-## 입점 점포 및 대표 메뉴 (2026-12-19 기준)
+## 입점 점포 및 대표 메뉴 (2026-12-22 기준)
 - **온달수산 (A15·A23호)** (33종 · 30,000원~): 가락몰 1층 수산동 A15·A23호 · 대방어·설숭어·모둠회·능성어 · 평점 5.0(2,649) | 대표메뉴: 돼지 방광연회, 돼지 방어회, 돼지 방어모둠회, 돼지 방광회 | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=shop_ondal
 - **청해수산 (B12호)** (33종 · 20,000원~): 가락몰 1층 수산동 B12호 · 청해스페셜·돼지방어·순살중량제 · 평점 4.9(2,001) | 대표메뉴: 청해스페셜[최고의 조합], 특대방광참회, 청해 명품 방어 프리미엄회[최고의 조합], 돼지방어회 | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=shop_cheonghae
 - **형제수산 (A28호)** (19종 · 50,000원~): 가락몰 1층 수산동 A28호 · 가락시장 모둠회 원조·특대방어·오마카세 · 평점 4.9(68) | 대표메뉴: 특대방어회, 특대방어모둠회, 형제 스페셜 모둠회, 형제 오마카세 (하이엔드) | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=shop_hyeongje
