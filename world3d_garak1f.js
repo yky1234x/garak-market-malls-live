@@ -1104,7 +1104,9 @@
         { groups: chuksanShopGroups, slots: chuksanSlots, zones: chuksanZones },
       ].forEach(({ groups, slots, zones }) => {
         if (!groups.length || !zones.length) return;
-        const activeRows = Math.max(2, Math.ceil(zones.length / COLS_PER_ROW));
+        const activeRows = Math.ceil(zones.length / COLS_PER_ROW);
+        // 입점 상점이 1열(5곳) 이하인 동은 빈 부스가 1열로 올라오지 않도록 맨 앞 1열에 고정 배치
+        if (activeRows <= 1) return;
         const shiftRows = ((step % activeRows) + activeRows) % activeRows;
         const activeCount = Math.min(slots.length, activeRows * COLS_PER_ROW);
         for (let i = 0; i < activeCount; i++) {
