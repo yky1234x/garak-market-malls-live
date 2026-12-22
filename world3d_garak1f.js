@@ -314,6 +314,63 @@
     buildCenterPopupBooth(0, -11.5, "susan", "🐟 수산 팝업 2호", "킹크랩 · 활어회 오늘의 한정 팝업");
     buildCenterPopupBooth(0, -23.0, "chuksan", "🥩 축산 팝업 2호", "명절 · 회식 한우 선물세트 팝업");
 
+    // ===== 3-B. 실내 백화점 푸드홀 고급 연출: 바닥 스포트라이트 반사광 · VIP 빛기둥 · 샴페인 골드 빛가루 · 입장 줌인 =====
+    const luxPoolCanvas = document.createElement("canvas"); luxPoolCanvas.width = luxPoolCanvas.height = 128;
+    const lpg = luxPoolCanvas.getContext("2d"), lpgrd = lpg.createRadialGradient(64, 64, 6, 64, 64, 64);
+    lpgrd.addColorStop(0, "rgba(255, 224, 145, 0.42)");
+    lpgrd.addColorStop(0.5, "rgba(245, 185, 91, 0.16)");
+    lpgrd.addColorStop(1, "rgba(245, 185, 91, 0)");
+    lpg.fillStyle = lpgrd; lpg.fillRect(0, 0, 128, 128);
+    const luxPoolTex = new THREE.CanvasTexture(luxPoolCanvas);
+    const luxPoolMat = new THREE.MeshBasicMaterial({ map: luxPoolTex, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+    const luxBeacons = [];
+    [23.0, 11.5, -11.5, -23.0].forEach((bz, bi) => {
+      const pm = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 9.6), luxPoolMat);
+      pm.rotation.x = -Math.PI / 2; pm.position.set(0, 0.06, bz);
+      scene.add(pm);
+      const bGeo = new THREE.CylinderGeometry(1.15, 2.1, 8.2, 16, 1, true);
+      const bMat = new THREE.MeshBasicMaterial({
+        color: bi % 2 === 0 ? 0x7dd3fc : 0xfde68a,
+        transparent: true,
+        opacity: 0.075,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const bm = new THREE.Mesh(bGeo, bMat);
+      bm.position.set(0, 4.3, bz);
+      scene.add(bm);
+      luxBeacons.push(bm);
+    });
+    // 중앙 트리 주변 웜 골드 바닥 후광
+    const treePool = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 14.5), luxPoolMat);
+    treePool.rotation.x = -Math.PI / 2; treePool.position.set(0, 0.06, 0);
+    scene.add(treePool);
+
+    // 실내 샴페인 골드 미세 빛가루 (고급 아트리움 공간감)
+    const DUST_N = 180;
+    const dustPos = new Float32Array(DUST_N * 3);
+    for (let i = 0; i < DUST_N; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 90;
+      dustPos[i * 3 + 1] = 1.2 + Math.random() * 11.5;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 86;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.22, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+    const luxDust = new THREE.Points(dustGeo, dustMat);
+    scene.add(luxDust);
+
+    // 입장 시 1.6초 시네마틱 줌인 연출
+    const luxIntroZoom = { active: false, t0: 0, dur: 1600 };
+    const mallEnterBtn = document.getElementById("btnEnterMarket") || document.getElementById("entranceOverlay");
+    if (mallEnterBtn) {
+      mallEnterBtn.addEventListener("click", () => {
+        luxIntroZoom.active = true;
+        luxIntroZoom.t0 = performance.now();
+      }, { once: true });
+    }
+
     // 프리미엄 건축 벽면 텍스처 (수산동: 딥 네이비·아쿠아 / 축산동: 딥 버건디·월넛 골드)
     function makeArchitecturalWallTex(topC, midC, botC, accentRgba) {
       const c = document.createElement("canvas");
@@ -3010,6 +3067,19 @@
       camera.position.set(cx, cy, cz);
       camera.lookAt(currentFocus);
 
+      // 실내 고급 빛기둥 숨결 · 샴페인 골드 빛가루 · 입장 줌인
+      if (luxBeacons.length) {
+        const pulse = 0.055 + Math.sin(elapsed * 1.9) * 0.025;
+        luxBeacons.forEach((bm) => { bm.material.opacity = pulse; });
+      }
+      if (luxDust) luxDust.rotation.y = elapsed * 0.015;
+      if (luxIntroZoom.active) {
+        const p = Math.min(1, (performance.now() - luxIntroZoom.t0) / luxIntroZoom.dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        camera.position.y += (1 - ease) * 10.5;
+        camera.position.z += (1 - ease) * 12.0;
+        if (p >= 1) luxIntroZoom.active = false;
+      }
       renderer.render(scene, camera);
       if (!firstFrameFired) {
         firstFrameFired = true;
