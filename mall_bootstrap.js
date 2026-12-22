@@ -379,18 +379,41 @@
     if (cfg.enableFulfillmentSelector && cartModalBody && !document.getElementById("fulfillmentBox")) {
       const modes = [
         { id: "same_day_parcel", label: "🚚 당일 택배", desc: "수도권 당일 저녁 도착 (오늘의픽업 · 팀프레시 콜드체인 빙장/보냉 포장)" },
-        { id: "quick_delivery", label: "🛵 당일 배달·퀵", desc: "가락몰 인근 당일 퀵·배달 (송파·강남·서초·분당·위례·하남 — 제휴 업체 연동 예정)" },
+        { id: "quick_delivery", label: "🛵 올피스 퀵·배달", desc: "올피스(ALLPIS) 가락시장 출발 오토바이 퀵 · 송파 7,000~11,000원 / 강남·강동·광진 동별 정찰제" },
         { id: "pickup", label: "🛍️ 1층 방문 픽업", desc: "주문 후 1층 해당 호수 점포에서 대기 없이 바로 수령" },
         { id: "charim", label: "🍽️ 3층 차림식당", desc: "1층 수령 후 3층 차림식당(양념집)에서 바로 식사" },
       ];
+      const ALLPIS_RATES = {
+        "송파구 (거리별 7,000~11,000원)": [
+          ["가락동 (초근거리)", 7000], ["문정동 (초근거리)", 7000],
+          ["송파동", 8000], ["석촌동", 8000], ["오금동", 8000], ["방이동", 8000], ["장지동", 8000],
+          ["삼전동", 9000], ["잠실동", 9000], ["신천동", 9000], ["거여동", 9000], ["마천동", 9000],
+          ["오륜동", 10000], ["풍납동", 10000], ["위례동", 10000], ["송파 외곽(최대)", 11000],
+        ],
+        "강남·서초구": [
+          ["수서동", 10000], ["자곡동", 10000], ["율현동", 10000], ["세곡동", 11000], ["일원동", 11000],
+          ["개포동", 14000], ["삼성동", 14000], ["신원동", 14000], ["대치동", 15000], ["역삼동", 15000],
+          ["도곡동", 16000], ["청담동", 16000], ["논현동", 16000], ["양재동", 17000],
+          ["압구정동", 18000], ["신사동", 18000], ["내곡동", 18000], ["서초동", 20000],
+          ["방배동", 21000], ["반포동", 21000], ["잠원동", 21000],
+        ],
+        "강동·광진·성동구": [
+          ["성내동", 13000], ["둔촌동", 13000], ["길동", 14000], ["천호동", 14000],
+          ["암사동", 15000], ["명일동", 15000], ["고덕동", 17000], ["구의동", 17000],
+          ["상일동", 18000], ["자양동", 18000], ["광장동", 18000], ["중곡동", 18000], ["화양동", 18000],
+          ["강일동", 19000], ["성수동", 19000], ["능동", 19000],
+          ["군자동", "싯가"], ["용답동", "싯가"], ["금호동", "싯가"], ["옥수동", "싯가"], ["용두동", "싯가"],
+        ],
+      };
       window.GARAK_FULFILLMENT_MODE = "same_day_parcel";
+      window.GARAK_QUICK_COMPANY = "올피스";
 
       const fBox = document.createElement("div");
       fBox.id = "fulfillmentBox";
       fBox.style.cssText =
         "margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(245,185,91,0.35);";
       fBox.innerHTML =
-        `<div style="font-size:12.5px;font-weight:800;color:#fde68a;margin-bottom:8px;">📍 수령 · 배송 방식 선택 (당일 택배 · 배달 · 픽업 · 3층 차림)</div>` +
+        `<div style="font-size:12.5px;font-weight:800;color:#fde68a;margin-bottom:8px;">📍 수령 · 배송 방식 선택 (당일 택배 · 올피스 퀵 · 픽업 · 3층 차림)</div>` +
         `<div id="fulfillmentBtns" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">` +
         modes
           .map(
@@ -403,9 +426,45 @@
           )
           .join("") +
         `</div>` +
-        `<div id="fulfillmentDesc" style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">${modes[0].desc}</div>`;
+        `<div id="fulfillmentDesc" style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">${modes[0].desc}</div>` +
+        `<div id="allpisRateBox" style="display:none;margin-top:8px;padding:9px 10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.45);">` +
+        `<div style="font-size:11.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🛵 올피스(ALLPIS) 오토바이 퀵 동별 단가 조회</div>` +
+        `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">` +
+        `<select id="allpisGuSel" style="padding:6px 8px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,0.4);font-size:11.5px;font-weight:700;">` +
+        Object.keys(ALLPIS_RATES).map((g) => `<option value="${g}">${g}</option>`).join("") +
+        `</select>` +
+        `<select id="allpisDongSel" style="padding:6px 8px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,0.4);font-size:11.5px;font-weight:700;"></select>` +
+        `</div>` +
+        `<div id="allpisFeeOut" style="margin-top:6px;font-size:12px;font-weight:900;color:#fde68a;"></div>` +
+        `</div>`;
 
       cartModalBody.insertAdjacentElement("beforebegin", fBox);
+      const guSel = fBox.querySelector("#allpisGuSel");
+      const dongSel = fBox.querySelector("#allpisDongSel");
+      const feeOut = fBox.querySelector("#allpisFeeOut");
+      const rateBox = fBox.querySelector("#allpisRateBox");
+      const syncAllpisDong = () => {
+        const list = ALLPIS_RATES[guSel.value] || [];
+        dongSel.innerHTML = list.map(([d, f], i) => `<option value="${i}">${d} (${typeof f === "number" ? f.toLocaleString("ko-KR") + "원" : f})</option>`).join("");
+        syncAllpisFee();
+      };
+      const syncAllpisFee = () => {
+        const list = ALLPIS_RATES[guSel.value] || [];
+        const item = list[Number(dongSel.value || 0)] || list[0];
+        if (!item) return;
+        const [dong, fee] = item;
+        window.GARAK_QUICK_AREA = `${guSel.value} ${dong}`;
+        window.GARAK_QUICK_FEE = fee;
+        feeOut.textContent =
+          typeof fee === "number"
+            ? `✅ 올피스 오토바이 퀵 예상 배송비: ${fee.toLocaleString("ko-KR")}원 (${dong} 기준)`
+            : `📞 ${dong} 지역은 거리·시간대별 싯가 적용 (주문 시 올피스 배차 확인)`;
+      };
+      if (guSel && dongSel) {
+        guSel.addEventListener("change", syncAllpisDong);
+        dongSel.addEventListener("change", syncAllpisFee);
+        syncAllpisDong();
+      }
       fBox.querySelectorAll("[data-fmode]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const picked = modes.find((x) => x.id === btn.dataset.fmode) || modes[0];
@@ -418,6 +477,7 @@
           });
           const descEl = document.getElementById("fulfillmentDesc");
           if (descEl) descEl.textContent = picked.desc;
+          if (rateBox) rateBox.style.display = picked.id === "quick_delivery" ? "block" : "none";
         });
       });
 
