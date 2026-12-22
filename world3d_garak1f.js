@@ -226,105 +226,93 @@
       m.position.set(x, 0.09, z);
       scene.add(m);
     }
-    addFloorSign(0, 35.5, 9.2, 2.0, "rgba(15,23,42,0.88)", "#fde68a", "← 🐟 수산  |  🍽️ 3층  |  🥩 축산 →");
-    addFloorSign(-38.0, 42.5, 16.0, 2.6, "rgba(8,47,73,0.9)", "#bae6fd", "🐟 수산동 아케이드 · A~E라인 (37칸)");
-    addFloorSign(38.0, 42.5, 16.0, 2.6, "rgba(69,10,10,0.9)", "#fecdd3", "🥩 축산동 아케이드 · A~E라인 (37칸)");
+    // 바닥 간판(addFloorSign) 제거 완료 — 깨끗한 대리석/웜스톤 통로 유지
 
-    // 중앙 아케이드 라운지 카페 키오스크 + 카페 테이블 세트 4곳 (양옆 산책 통로 x=±2.6~±4.8 확보, 동선 방해 0%)
-    const cafeWoodMat = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.5 });
-    const cafeDarkMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.4 });
-    const cafeCreamMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45 });
-    const cafeGoldMat = new THREE.MeshStandardMaterial({ color: 0xf5b95b, emissive: 0xd97706, emissiveIntensity: 0.35, roughness: 0.25 });
-    const cafeGreenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+    // 중앙 아케이드 팝업 존 (크리스마스 트리 x=0,z=0 보존 · 기존 카페/의자/테이블 철거 → 수산 2개 · 축산 2개 팝업 부스 4동 배치)
+    const popupDeckMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.15 });
+    const popupGoldMat = new THREE.MeshStandardMaterial({ color: 0xf5b95b, emissive: 0xd97706, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.5 });
+    const popupGlassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.2 });
 
-    // 1) 중앙 카페 키오스크 바 (x=0, z=16.5)
-    function buildCafeKiosk(x, z) {
-      const kg = new THREE.Group();
-      kg.position.set(x, 0, z);
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 5.2), cafeWoodMat);
+    function buildCenterPopupBooth(x, z, kind, title, subTitle) {
+      const isSusan = kind === "susan";
+      const bodyColor = isSusan ? 0x0c4a6e : 0x7f1d1d;
+      const roofColor = isSusan ? 0x082f49 : 0x450a0a;
+      const accentHex = isSusan ? "#38bdf8" : "#fda4af";
+      const bg1 = isSusan ? "#082f49" : "#450a0a";
+      const bg2 = isSusan ? "#0369a1" : "#991b1b";
+
+      const pg = new THREE.Group();
+      pg.position.set(x, 0, z);
+
+      // 바닥 프리미엄 데크
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.14, 5.4), popupDeckMat);
       deck.position.y = 0.08;
-      kg.add(deck);
-      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 4.2), cafeDarkMat);
-      counter.position.y = 0.65;
-      kg.add(counter);
-      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 4.4), cafeWoodMat);
+      pg.add(deck);
+
+      // 부스 카운터 본체
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.38, metalness: 0.18 });
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 4.2), bodyMat);
+      counter.position.y = 0.66;
+      pg.add(counter);
+
+      // 상판 골드 프레임
+      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 4.4), popupGoldMat);
       topBoard.position.y = 1.22;
-      kg.add(topBoard);
-      // 에스프레소 머신 & 디저트 쇼케이스
-      const espresso = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.62, 0.9), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.3 }));
-      espresso.position.set(0, 1.58, -0.7);
-      kg.add(espresso);
-      const pastryCase = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.52, 1.1), new THREE.MeshStandardMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.55, roughness: 0.15 }));
-      pastryCase.position.set(0, 1.54, 0.8);
-      kg.add(pastryCase);
-      // 기둥 4개 + 카페 캐노피 지붕 + 간판
-      [[-1.3, -2.0], [1.3, -2.0], [-1.3, 2.0], [1.3, 2.0]].forEach(([px, pz]) => {
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.0, 8), cafeDarkMat);
-        p.position.set(px, 1.65, pz);
-        kg.add(p);
+      pg.add(topBoard);
+
+      // 유리 쇼케이스 (수산: 아쿠아 수조/얼음 매대, 축산: 정육 쇼케이스)
+      const showcase = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.62, 3.2), popupGlassMat);
+      showcase.position.set(0, 1.58, 0);
+      pg.add(showcase);
+      const innerDisplayMat = new THREE.MeshStandardMaterial({
+        color: isSusan ? 0x38bdf8 : 0xf43f5e,
+        emissive: isSusan ? 0x0284c7 : 0xbe123c,
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
       });
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 4.8), cafeWoodMat);
-      roof.position.y = 3.2;
-      kg.add(roof);
-      const signTex = makeBannerTexture(512, 120, "#291810", "#451a03", "#f5b95b", "☕ GARAK LOUNGE CAFE", "아메리카노 · 에이드 · 휴게 라운지", "");
-      [2.42, -2.42].forEach((sz, si) => {
-        const sb = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.72), new THREE.MeshBasicMaterial({ map: signTex }));
-        sb.position.set(0, 3.62, sz);
+      const innerDisplay = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.24, 2.7), innerDisplayMat);
+      innerDisplay.position.set(0, 1.42, 0);
+      pg.add(innerDisplay);
+
+      // 기둥 4개 + 캐노피 지붕
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 });
+      [[-1.35, -2.05], [1.35, -2.05], [-1.35, 2.05], [1.35, 2.05]].forEach(([px, pz]) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.1, 8), pillarMat);
+        p.position.set(px, 1.7, pz);
+        pg.add(p);
+      });
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.24, 5.0), new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.4 }));
+      roof.position.y = 3.3;
+      pg.add(roof);
+      const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(3.48, 0.08, 5.08), popupGoldMat);
+      roofTrim.position.y = 3.16;
+      pg.add(roofTrim);
+
+      // 4면(앞·뒤 + 좌·우) 팝업 간판
+      const signTex = makeBannerTexture(512, 128, bg1, bg2, accentHex, title, subTitle, "POP-UP BOOTH");
+      const signMat = new THREE.MeshBasicMaterial({ map: signTex });
+      [2.52, -2.52].forEach((sz, si) => {
+        const sb = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.78), signMat);
+        sb.position.set(0, 3.82, sz);
         if (si === 1) sb.rotation.y = Math.PI;
-        kg.add(sb);
+        pg.add(sb);
       });
-      scene.add(kg);
-      obstacleBoxes.push({ minX: x - 1.9, maxX: x + 1.9, minZ: z - 2.9, maxZ: z + 2.9 });
-    }
-    buildCafeKiosk(0, 16.5);
+      [1.72, -1.72].forEach((sx, si) => {
+        const sb = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.78), signMat);
+        sb.position.set(sx, 3.82, 0);
+        sb.rotation.y = si === 0 ? Math.PI / 2 : -Math.PI / 2;
+        pg.add(sb);
+      });
 
-    // 2) 카페 원형 테이블 + 의자 + 스탠드 램프 + 플랜터 라운지 세트 4곳
-    const tableTopGeo = new THREE.CylinderGeometry(0.78, 0.78, 0.08, 14);
-    const tableLegGeo = new THREE.CylinderGeometry(0.09, 0.14, 0.76, 8);
-    const chairSeatGeo = new THREE.CylinderGeometry(0.28, 0.25, 0.08, 10);
-    const chairLegGeo = new THREE.CylinderGeometry(0.05, 0.06, 0.44, 6);
-    const cupGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.12, 7);
-
-    function buildCafeTableSet(x, z) {
-      const tg = new THREE.Group();
-      tg.position.set(x, 0, z);
-      // 원형 우드 테이블
-      const leg = new THREE.Mesh(tableLegGeo, cafeDarkMat);
-      leg.position.y = 0.40;
-      tg.add(leg);
-      const top = new THREE.Mesh(tableTopGeo, cafeWoodMat);
-      top.position.y = 0.80;
-      tg.add(top);
-      // 테이블 위 커피잔 2개 + 중앙 웜 골드 미니 램프
-      [[-0.28, 0.18], [0.28, -0.18]].forEach(([cx, cz]) => {
-        const cup = new THREE.Mesh(cupGeo, cafeCreamMat);
-        cup.position.set(cx, 0.90, cz);
-        tg.add(cup);
-      });
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), cafeGoldMat);
-      lamp.position.y = 0.95;
-      tg.add(lamp);
-      // 의자 4개
-      [[0, 1.1], [0, -1.1], [1.1, 0], [-1.1, 0]].forEach(([cx, cz]) => {
-        const cLeg = new THREE.Mesh(chairLegGeo, cafeDarkMat);
-        cLeg.position.set(cx, 0.24, cz);
-        tg.add(cLeg);
-        const cSeat = new THREE.Mesh(chairSeatGeo, cafeCreamMat);
-        cSeat.position.set(cx, 0.48, cz);
-        tg.add(cSeat);
-      });
-      // 옆 미니 플랜터 화분
-      const pot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.7), cafeDarkMat);
-      pot.position.set(0, 0.24, 2.0);
-      tg.add(pot);
-      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 6), cafeGreenMat);
-      bush.position.set(0, 0.65, 2.0);
-      tg.add(bush);
-      scene.add(tg);
-      obstacleBoxes.push({ minX: x - 1.55, maxX: x + 1.55, minZ: z - 1.55, maxZ: z + 2.45 });
+      scene.add(pg);
+      obstacleBoxes.push({ minX: x - 2.0, maxX: x + 2.0, minZ: z - 2.9, maxZ: z + 2.9 });
     }
 
-    [26.5, 9.5, -10.5, -24.5].forEach((cz) => buildCafeTableSet(0, cz));
+    // 수산 2개 · 축산 2개 팝업 부스 4동 배치 (중앙 크리스마스 트리 z=0 기준 앞·뒤 대칭)
+    buildCenterPopupBooth(0, 23.0, "susan", "🐟 수산 팝업 1호", "겨울 제철 특대방어 · 대게 시식 특가");
+    buildCenterPopupBooth(0, 11.5, "chuksan", "🥩 축산 팝업 1호", "1++ 한우 · 암돼지 구이 시식 팝업");
+    buildCenterPopupBooth(0, -11.5, "susan", "🐟 수산 팝업 2호", "킹크랩 · 활어회 오늘의 한정 팝업");
+    buildCenterPopupBooth(0, -23.0, "chuksan", "🥩 축산 팝업 2호", "명절 · 회식 한우 선물세트 팝업");
 
     // 프리미엄 건축 벽면 텍스처 (수산동: 딥 네이비·아쿠아 / 축산동: 딥 버건디·월넛 골드)
     function makeArchitecturalWallTex(topC, midC, botC, accentRgba) {
