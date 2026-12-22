@@ -421,7 +421,7 @@
     }
     const dustGeo = new THREE.BufferGeometry();
     dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-    const dustMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.22, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+    const dustMat = new THREE.PointsMaterial({ map: luxPoolTex, color: 0xfde68a, size: 0.28, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
     const luxDust = new THREE.Points(dustGeo, dustMat);
     scene.add(luxDust);
 
