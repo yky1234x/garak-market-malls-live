@@ -314,65 +314,25 @@
     buildCenterPopupBooth(0, -11.5, "susan", "🐟 수산 팝업 2호", "킹크랩 · 활어회 오늘의 한정 팝업");
     buildCenterPopupBooth(0, -23.0, "chuksan", "🥩 축산 팝업 2호", "명절 · 회식 한우 선물세트 팝업");
 
-    // ===== 3-B. 실내 백화점 푸드홀 고급 연출: 2~3층 유리 발코니·창문 불빛 · 샴페인 골드 샹들리에 3기 · 바닥 반사광 · VIP 빛기둥 · 입장 줌인 =====
-    // 1) 2~3층 복층 유리 발코니 & 3층 차림식당 따뜻한 창문 파사드 (좌·우·후방 상부 벽면)
-    const upperWinCanvas = document.createElement("canvas"); upperWinCanvas.width = 512; upperWinCanvas.height = 128;
-    const uctx = upperWinCanvas.getContext("2d");
-    uctx.fillStyle = "#0f172a"; uctx.fillRect(0, 0, 512, 128);
-    uctx.fillStyle = "#f5b95b"; uctx.fillRect(0, 0, 512, 4); uctx.fillRect(0, 122, 512, 6);
-    for (let i = 0; i < 8; i++) {
-      const wx = 12 + i * 62;
-      const g = uctx.createLinearGradient(wx, 18, wx, 108);
-      g.addColorStop(0, "rgba(255, 226, 148, 0.85)");
-      g.addColorStop(1, "rgba(217, 119, 6, 0.35)");
-      uctx.fillStyle = g;
-      uctx.fillRect(wx, 18, 46, 90);
-      uctx.strokeStyle = "#fde68a"; uctx.lineWidth = 2; uctx.strokeRect(wx, 18, 46, 90);
-    }
-    const upperWinTex = new THREE.CanvasTexture(upperWinCanvas);
-    upperWinTex.wrapS = THREE.RepeatWrapping; upperWinTex.repeat.set(3, 1);
-    const upperWinMat = new THREE.MeshBasicMaterial({ map: upperWinTex });
-    const glassRailMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.35 });
+    // ===== 3-B. 실내 백화점 푸드홀 고급 연출: 샴페인 골드 샹들리에 3기(전광판 시야 100% 확보) · 바닥 반사광 · VIP 빛기둥 · 입장 줌인 =====
     const brassMat = new THREE.MeshStandardMaterial({ color: 0xf5b95b, emissive: 0xd97706, emissiveIntensity: 0.38, roughness: 0.22, metalness: 0.72 });
 
-    // 후방 3층 차림식당 파노라마 창문 & 유리 난간
-    const backUpper = new THREE.Mesh(new THREE.PlaneGeometry(118, 5.2), upperWinMat);
-    backUpper.position.set(0, 10.6, -53.2);
-    scene.add(backUpper);
-    const backRail = new THREE.Mesh(new THREE.BoxGeometry(118, 1.1, 0.14), glassRailMat);
-    backRail.position.set(0, 7.6, -52.2);
-    scene.add(backRail);
-    const backBrass = new THREE.Mesh(new THREE.BoxGeometry(118, 0.12, 0.22), brassMat);
-    backBrass.position.set(0, 8.2, -52.2);
-    scene.add(backBrass);
-
-    // 좌·우측 2~3층 복층 유리 발코니 창문
-    [-64.2, 64.2].forEach((sx, si) => {
-      const sideUpper = new THREE.Mesh(new THREE.PlaneGeometry(96, 4.8), upperWinMat);
-      sideUpper.position.set(sx, 10.4, 0);
-      sideUpper.rotation.y = si === 0 ? Math.PI / 2 : -Math.PI / 2;
-      scene.add(sideUpper);
-      const sideBrass = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 96), brassMat);
-      sideBrass.position.set(si === 0 ? sx + 0.9 : sx - 0.9, 8.0, 0);
-      scene.add(sideBrass);
-    });
-
-    // 2) 중앙 아트리움 3단 샴페인 골드 샹들리에 3기 (z = 17, 0, -17)
+    // 중앙 아트리움 3단 샴페인 골드 샹들리에 3기 (천장 높이 y=15.2로 올려 3면 파노라마 LED 전광판 시야 0% 가림)
     const chandLightMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
     [17.0, 0.0, -17.0].forEach((cz) => {
       const cg = new THREE.Group();
-      cg.position.set(0, 12.8, cz);
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 8), brassMat);
-      rod.position.y = 1.6;
+      cg.position.set(0, 15.2, cz);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 8), brassMat);
+      rod.position.y = 1.2;
       cg.add(rod);
-      [[2.8, 0], [1.9, -0.75], [1.0, -1.4]].forEach(([rad, ry]) => {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.07, 8, 24), brassMat);
+      [[2.6, 0], [1.75, -0.65], [0.95, -1.25]].forEach(([rad, ry]) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.065, 8, 24), brassMat);
         ring.rotation.x = Math.PI / 2; ring.position.y = ry;
         cg.add(ring);
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * Math.PI * 2;
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 6), chandLightMat);
-          bulb.position.set(Math.cos(a) * rad, ry - 0.14, Math.sin(a) * rad);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), chandLightMat);
+          bulb.position.set(Math.cos(a) * rad, ry - 0.12, Math.sin(a) * rad);
           cg.add(bulb);
         }
       });
