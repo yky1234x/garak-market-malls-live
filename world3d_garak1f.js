@@ -3068,11 +3068,12 @@
       camera.lookAt(currentFocus);
 
       // 실내 고급 빛기둥 숨결 · 샴페인 골드 빛가루 · 입장 줌인
+      const luxT = performance.now() * 0.001;
       if (luxBeacons.length) {
-        const pulse = 0.055 + Math.sin(elapsed * 1.9) * 0.025;
+        const pulse = 0.055 + Math.sin(luxT * 1.9) * 0.025;
         luxBeacons.forEach((bm) => { bm.material.opacity = pulse; });
       }
-      if (luxDust) luxDust.rotation.y = elapsed * 0.015;
+      if (luxDust) luxDust.rotation.y = luxT * 0.015;
       if (luxIntroZoom.active) {
         const p = Math.min(1, (performance.now() - luxIntroZoom.t0) / luxIntroZoom.dur);
         const ease = 1 - Math.pow(1 - p, 3);
