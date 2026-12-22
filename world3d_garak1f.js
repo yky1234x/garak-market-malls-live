@@ -288,18 +288,18 @@
       roofTrim.position.y = 3.16;
       pg.add(roofTrim);
 
-      // 4면(앞·뒤 + 좌·우) 팝업 간판
-      const signTex = makeBannerTexture(512, 128, bg1, bg2, accentHex, title, subTitle, "POP-UP BOOTH");
-      const signMat = new THREE.MeshBasicMaterial({ map: signTex });
-      [2.52, -2.52].forEach((sz, si) => {
-        const sb = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.78), signMat);
-        sb.position.set(0, 3.82, sz);
+      // 4면(앞·뒤·좌·우) 고선명 팝업 간판 — 어느 방향에서 보든 4면 전부 선명하게 노출
+      const signTex = makeBannerTexture(512, 144, bg1, bg2, accentHex, title, subTitle, "POP-UP BOOTH");
+      const signMat = new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide });
+      [2.56, -2.56].forEach((sz, si) => {
+        const sb = new THREE.Mesh(new THREE.PlaneGeometry(3.45, 0.95), signMat);
+        sb.position.set(0, 3.85, sz);
         if (si === 1) sb.rotation.y = Math.PI;
         pg.add(sb);
       });
-      [1.72, -1.72].forEach((sx, si) => {
-        const sb = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.78), signMat);
-        sb.position.set(sx, 3.82, 0);
+      [1.76, -1.76].forEach((sx, si) => {
+        const sb = new THREE.Mesh(new THREE.PlaneGeometry(5.05, 0.95), signMat);
+        sb.position.set(sx, 3.85, 0);
         sb.rotation.y = si === 0 ? Math.PI / 2 : -Math.PI / 2;
         pg.add(sb);
       });
