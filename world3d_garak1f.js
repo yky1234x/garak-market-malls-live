@@ -233,7 +233,8 @@
     const popupGoldMat = new THREE.MeshStandardMaterial({ color: 0xf5b95b, emissive: 0xd97706, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.5 });
     const popupGlassMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.2 });
 
-    function buildCenterPopupBooth(x, z, kind, title, subTitle) {
+    const popupBoothZones = [];
+    function buildCenterPopupBooth(x, z, kind, title, subTitle, zoneId) {
       const isSusan = kind === "susan";
       const bodyColor = isSusan ? 0x0c4a6e : 0x7f1d1d;
       const roofColor = isSusan ? 0x082f49 : 0x450a0a;
@@ -304,12 +305,19 @@
         pg.add(sb);
       });
 
+      if (zoneId) {
+        pg.userData = { zoneId };
+        pg.traverse((o) => {
+          o.userData = { zoneId };
+        });
+        popupBoothZones.push({ g: pg, zoneId, x, z });
+      }
       scene.add(pg);
       obstacleBoxes.push({ minX: x - 2.0, maxX: x + 2.0, minZ: z - 2.9, maxZ: z + 2.9 });
     }
 
     // 수산 2개 · 축산 2개 팝업 부스 4동 배치 (중앙 크리스마스 트리 z=0 기준 앞·뒤 대칭)
-    buildCenterPopupBooth(0, 23.0, "susan", "🐟 수산 팝업 1호", "겨울 제철 특대방어 · 대게 시식 특가");
+    buildCenterPopupBooth(0, 23.0, "susan", "🐟 수산 팝업 1호", "겨울 제철 특대방어 · 대게 시식 특가", "popup_bangeo");
     buildCenterPopupBooth(0, 11.5, "chuksan", "🥩 축산 팝업 1호", "1++ 한우 · 암돼지 구이 시식 팝업");
     buildCenterPopupBooth(0, -11.5, "susan", "🐟 수산 팝업 2호", "킹크랩 · 활어회 오늘의 한정 팝업");
     buildCenterPopupBooth(0, -23.0, "chuksan", "🥩 축산 팝업 2호", "명절 · 회식 한우 선물세트 팝업");
@@ -617,6 +625,10 @@
     const clickableZones = [];
     const zoneRingMap = {};
     const zonePosMap = {};
+    popupBoothZones.forEach((b) => {
+      clickableZones.push(b.g);
+      zonePosMap[b.zoneId] = { x: b.x, z: b.z };
+    });
     const waterMeshes = [];
     const tankFishes = [];
     const xmasLights = [];

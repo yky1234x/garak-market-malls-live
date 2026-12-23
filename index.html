@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yky1234x.github.io/garak-live-market/images/og/og_share.jpg?v=2" />
   <meta name="theme-color" content="#16241d" />
-  <link rel="stylesheet" href="style.css?v=10.2" />
+  <link rel="stylesheet" href="style.css?v=10.3" />
   <link rel="alternate" type="text/plain" title="AI Agent Guide (llms.txt)" href="llms.txt" />
   <link rel="alternate" type="application/json" title="AI Catalog API" href="api/catalog.json" />
   <link rel="alternate" type="text/html" title="전체 점포·메뉴 시세표" href="directory.html" />
@@ -867,7 +867,7 @@
       </div>
       <p style="font-size:12.5px;color:#cbd5e1;line-height:1.55;margin:0 0 12px;">
         칼질·설거지 없이 가락시장 전문가가 <b>등살·뱃살·배꼽살·가마살</b>을 골고루 썰어 포장해 드립니다.<br/>
-        <span style="color:#86efac;font-weight:700;">✔ 시세 비교: 가락 48,750원 vs 노량진 59,500원 vs 강서 65,000원</span>
+        <span style="color:#86efac;font-weight:700;">✔ 연말 성수기라 수량이 한정돼요 · 선착순 5팀만 받습니다</span>
       </p>
 
       <!-- 4대 마케팅 필살기 -->
@@ -877,8 +877,8 @@
           <div style="color:#cbd5e1;">당일 아침 저울 인증→해체→5등분 소분 영상 단골방 공유</div>
         </div>
         <div style="background:#1e293b;border:1px solid rgba(110,231,183,.32);border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.45;">
-          <div style="color:#86efac;font-weight:800;margin-bottom:2px;">🎁 5팀 중 1팀(20%) 당첨!</div>
-          <div style="color:#cbd5e1;">마감 즉시 추첨 → <b>유박사 실측 과일 1박스</b> 무료 증정</div>
+          <div style="color:#86efac;font-weight:800;margin-bottom:2px;">🔔 5팀 마감 알림</div>
+          <div style="color:#cbd5e1;">5팀이 차면 <b>단골방으로 바로 안내</b>해 드려요</div>
         </div>
         <div style="background:#1e293b;border:1px solid rgba(147,197,253,.32);border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.45;">
           <div style="color:#93c5fd;font-weight:800;margin-bottom:2px;">👑 아파트 반장(총대) 혜택</div>
@@ -924,10 +924,10 @@
           <span>👑 <b>우리 아파트 반장(총대) 지원</b> — 이웃 4팀 모아 5팀 완성 시 <b>배송비 무료 + 2만 원 할인(또는 과일 1박스)</b></span>
         </label>
       </div>
-      <button id="bangeoCopyBtn" type="button" style="width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;font-size:14.5px;font-weight:900;cursor:pointer;">📋 대방어 공구 예약서 복사하기 (과일 1박스 추첨 자동 응모!)</button>
+      <button id="bangeoCopyBtn" type="button" style="width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;font-size:14.5px;font-weight:900;cursor:pointer;">📋 대방어 공구 예약서 복사하기</button>
       <pre id="bangeoPreview" style="display:none;margin-top:10px;padding:10px;background:#020617;border:1px solid #334155;border-radius:10px;font-size:12px;color:#e2e8f0;white-space:pre-wrap;"></pre>
       <p style="font-size:11px;color:#94a3b8;margin:10px 0 0;line-height:1.5;">
-        ※ 당일 저울 인증·해체 15초 영상은 단골방에 공유되며, 5팀 마감 시 1팀 추첨(유박사 과일 1박스)을 진행합니다.<br/>
+        ※ 당일 저울 인증·해체 15초 영상은 단골방에 공유되며, 5팀 마감 시 단골방으로 안내드립니다.<br/>※ 대방어 가격은 연말 수요에 따라 달라질 수 있어, 예약 후 확정 금액을 안내드립니다.<br/>
         ※ 주류(막걸리) 선택은 현장 픽업·3층 차림식당 성인 확인 시에 한해 제공되며, 퀵·묶음배송은 음료로 대체됩니다.<br/>
         ※ 자연산 어류 특성상 인체에 무해한 사상충이 간혹 발견될 수 있으며, 수율(45~60%)에 따라 개체별 약간의 중량 차이가 있을 수 있습니다.
       </p>
@@ -977,7 +977,7 @@
         "• 수령 방법: " + document.getElementById("bangeoDelivery").value,
         "• 매운탕·소스: " + (document.getElementById("bangeoInviteBonus").checked ? "신청 (단골방 친구 초대 무료 혜택 희망)" : "미신청"),
         "• 아파트 반장(총대): " + (isLeader ? "지원 (이웃 4팀 모집 · 배송비 무료+2만원 할인 또는 과일 1박스)" : "일반 팀 참여"),
-        "• 자동 응모: 5팀 마감 시 1팀(20%) 유박사 당도 실측 과일 1박스 추첨",
+        "• 마감 안내: 5팀 마감 시 단골방으로 안내",
         "• 투명 인증: 당일 아침 10kg 저울·해체·5등분 15초 영상 단골방 공유",
         "• 문의/접수: 010-3557-9682 (유박사 단골방)"
       ].join("\n");
@@ -994,14 +994,14 @@
   <audio id="bgmAudio" src="audio/playlist/suno_01_sakura_teacup_jazz.mp3" preload="none"></audio>
 
   <script src="vendor/three.min.js?v=2.1"></script>
-  <script src="data/market_data.js?v=10.2"></script>
-  <script src="data/real_media_map.js?v=10.2"></script>
+  <script src="data/market_data.js?v=10.3"></script>
+  <script src="data/real_media_map.js?v=10.3"></script>
   <script src="data/slide_types.js?v=2.5o"></script>
   <script src="product_content.js?v=2.6l"></script>
   <script src="apartments.js?v=2.1"></script>
-  <script src="world3d_garak1f.js?v=10.2"></script>
-  <script src="mall_config.js?v=10.2"></script>
-  <script src="mall_bootstrap.js?v=10.2"></script>
-  <script src="app.js?v=10.2"></script>
+  <script src="world3d_garak1f.js?v=10.3"></script>
+  <script src="mall_config.js?v=10.3"></script>
+  <script src="mall_bootstrap.js?v=10.3"></script>
+  <script src="app.js?v=10.3"></script>
 </body>
 </html>
