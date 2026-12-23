@@ -761,6 +761,94 @@
     </div>
   </div>
 
+  <!-- v10.0 겨울 대방어 10kg 5팀 소분 공구 이벤트 배너 & 전용 모달 -->
+  <div id="bangeoEventBanner" style="position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:38;max-width:calc(100vw - 24px);background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(30,41,59,.94));border:1px solid rgba(251,191,36,.65);border-radius:999px;padding:7px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px);word-break:keep-all;">
+    <button id="bangeoOpenBtn" type="button" style="background:none;border:none;color:#fde68a;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;text-align:left;">
+      <span>🐟 겨울 대방어 10kg 함께 나눠 먹기</span>
+      <span style="background:#f59e0b;color:#111827;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:900;">4인 95,000원</span>
+    </button>
+    <button id="bangeoBannerClose" type="button" aria-label="배너 닫기" style="background:none;border:none;color:#94a3b8;font-size:15px;cursor:pointer;padding:0 2px;line-height:1;">×</button>
+  </div>
+
+  <div id="bangeoModal" style="display:none;position:fixed;inset:0;z-index:95;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#0f172a;border:1px solid rgba(251,191,36,.5);border-radius:16px;max-width:520px;width:100%;max-height:86vh;overflow-y:auto;padding:22px;color:#e2e8f0;word-break:keep-all;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+        <div>
+          <span style="display:inline-block;background:rgba(245,158,11,.18);color:#fde68a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;margin-bottom:6px;">선착순 5팀 · 가락몰 겨울 대방어 축제</span>
+          <h3 style="margin:0;font-size:19px;color:#fff;">🐟 10kg 특대방어 함께 나눠 먹기</h3>
+        </div>
+        <button id="bangeoModalClose" type="button" style="background:#1e293b;border:1px solid #334155;color:#cbd5e1;width:32px;height:32px;border-radius:8px;font-size:18px;cursor:pointer;">×</button>
+      </div>
+      <p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 12px;">
+        칼질·설거지 없이 가락시장 전문가가 <b>등살·뱃살·배꼽살·가마살</b>을 골고루 썰어 포장해 드립니다!<br/>
+        <span style="color:#86efac;font-weight:700;">✔ 오늘 시세 비교: 가락 48,750원 vs 노량진 59,500원 vs 강서 65,000원</span>
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <label style="font-size:12px;color:#fde68a;font-weight:700;">1. 인원·구성 선택</label>
+        <select id="bangeoPlan" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13.5px;">
+          <option value="4인 가족 (순살 900g 보장 · 선착순 5팀) — 95,000원">⭐ 4인 가족 (순살 900g 보장) — 95,000원 (1인 23,750원)</option>
+          <option value="2인 커플 (순살 450g 보장) — 49,000원">2인 커플 (순살 450g 보장) — 49,000원</option>
+          <option value="10kg 통째로 1마리 (10인 모임 추천) — 400,000원">👑 10kg 통째로 1마리 (10인 모임) — 400,000원</option>
+        </select>
+
+        <label style="font-size:12px;color:#fde68a;font-weight:700;margin-top:4px;">2. 수령일 지정 예약</label>
+        <select id="bangeoDate" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13.5px;">
+          <option value="12/26(토)">12/26(토) 수령</option>
+          <option value="12/27(일)">12/27(일) 수령</option>
+          <option value="12/30(수)">12/30(수) 수령</option>
+          <option value="12/31(목)">12/31(목) 연말 수령</option>
+        </select>
+
+        <label style="font-size:12px;color:#fde68a;font-weight:700;margin-top:4px;">3. 수령 · 배송비 절약 모드</label>
+        <select id="bangeoDelivery" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13.5px;">
+          <option value="가락시장 직접 픽업 (무료)">가락시장 직접 픽업 (무료)</option>
+          <option value="송파·위례·하남 아파트 5팀 묶음배송 (배송비 절약)">🏢 송파·위례·하남 아파트 5팀 묶음배송 (배송비 절약)</option>
+          <option value="수도권 올피스 당일 퀵 (실비)">🏍️ 수도권 올피스 당일 퀵 (실비)</option>
+        </select>
+
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#fde68a;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:10px;margin-top:4px;">
+          <input id="bangeoInviteBonus" type="checkbox" checked style="margin-top:3px;" />
+          <span>🎁 <b>매운탕거리(방어머리·서더리) &amp; 소스</b> 신청 — 기본 최소 실비 <b>(단골방 친구 2~3명 초대 시 무료 증정!)</b></span>
+        </label>
+      </div>
+      <button id="bangeoCopyBtn" type="button" style="width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;font-size:14.5px;font-weight:900;cursor:pointer;">📋 대방어 공구 예약서 복사하기 (카톡·단골방 바로 전송)</button>
+      <pre id="bangeoPreview" style="display:none;margin-top:10px;padding:10px;background:#020617;border:1px solid #334155;border-radius:10px;font-size:12px;color:#e2e8f0;white-space:pre-wrap;"></pre>
+      <p style="font-size:11px;color:#94a3b8;margin:10px 0 0;line-height:1.5;">
+        ※ 자연산 어류 특성상 인체에 무해한 사상충이 간혹 발견될 수 있으며, 수율(45~60%)에 따라 개체별 약간의 중량 차이가 있을 수 있습니다.
+      </p>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var modal = document.getElementById("bangeoModal");
+    var banner = document.getElementById("bangeoEventBanner");
+    var openBtn = document.getElementById("bangeoOpenBtn");
+    var closeBtn = document.getElementById("bangeoModalClose");
+    var bannerClose = document.getElementById("bangeoBannerClose");
+    var copyBtn = document.getElementById("bangeoCopyBtn");
+    var preview = document.getElementById("bangeoPreview");
+    if (!modal || !openBtn) return;
+    openBtn.addEventListener("click", function(){ modal.style.display = "flex"; });
+    closeBtn.addEventListener("click", function(){ modal.style.display = "none"; });
+    modal.addEventListener("click", function(e){ if (e.target === modal) modal.style.display = "none"; });
+    bannerClose.addEventListener("click", function(){ banner.style.display = "none"; });
+    copyBtn.addEventListener("click", function(){
+      var txt = [
+        "[가락몰 3D 겨울 대방어 10kg 소분 공구 예약]",
+        "• 선택 구성: " + document.getElementById("bangeoPlan").value,
+        "• 희망 수령일: " + document.getElementById("bangeoDate").value,
+        "• 수령 방법: " + document.getElementById("bangeoDelivery").value,
+        "• 매운탕·소스: " + (document.getElementById("bangeoInviteBonus").checked ? "신청 (단골방 친구 초대 무료 혜택 희망)" : "미신청"),
+        "• 문의/접수: 010-3557-9682 (유박사 단골방)"
+      ].join("\n");
+      preview.textContent = txt;
+      preview.style.display = "block";
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){});
+      copyBtn.textContent = "✅ 예약서가 복사되었습니다! 카톡·단골방에 붙여넣기 하세요";
+    });
+  })();
+  </script>
+
   <div class="toast hidden" id="toast"></div>
   <div id="shopperHoverTip" class="shopper-hover-tip hidden" aria-hidden="true"></div>
   <audio id="bgmAudio" src="audio/playlist/suno_01_sakura_teacup_jazz.mp3" preload="none"></audio>
