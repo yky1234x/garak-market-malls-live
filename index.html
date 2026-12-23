@@ -762,10 +762,49 @@
   </div>
 
   <!-- v10.1 겨울 대방어 10kg 5팀 소분 공구 이벤트 배너 & 전용 모달 (4대 마케팅 필살기 탑재) -->
-  <div id="bangeoEventBanner" style="position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:38;max-width:calc(100vw - 24px);background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(30,41,59,.94));border:1px solid rgba(251,191,36,.65);border-radius:999px;padding:7px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px);word-break:keep-all;">
-    <button id="bangeoOpenBtn" type="button" style="background:none;border:none;color:#fde68a;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;text-align:left;flex-wrap:wrap;">
-      <span>🐟 겨울 대방어 10kg · 당일 즉석 손질</span>
-      <span style="background:#f59e0b;color:#111827;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:900;">4인 95,000원</span>
+  <style>
+    #bangeoEventBanner {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 38;
+      max-width: calc(100vw - 20px);
+      background: linear-gradient(135deg, rgba(15,23,42,.95), rgba(30,41,59,.95));
+      border: 1px solid rgba(251,191,36,.7);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.45);
+      backdrop-filter: blur(8px);
+      word-break: keep-all;
+      white-space: nowrap;
+    }
+    #bangeoOpenBtn {
+      background: none;
+      border: none;
+      color: #fde68a;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      #bangeoEventBanner { padding: 5px 10px; gap: 6px; }
+      #bangeoOpenBtn { font-size: 11.5px; gap: 5px; }
+      #bangeoOpenBtn .bangeo-pill { font-size: 10.5px; padding: 1px 6px; }
+    }
+  </style>
+  <div id="bangeoEventBanner">
+    <button id="bangeoOpenBtn" type="button">
+      <span>🐟 겨울 대방어 10kg 공구</span>
+      <span class="bangeo-pill" style="background:#f59e0b;color:#111827;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:900;">4인 95,000원</span>
     </button>
     <button id="bangeoBannerClose" type="button" aria-label="배너 닫기" style="background:none;border:none;color:#94a3b8;font-size:15px;cursor:pointer;padding:0 2px;line-height:1;">×</button>
   </div>
@@ -860,6 +899,24 @@
     var copyBtn = document.getElementById("bangeoCopyBtn");
     var preview = document.getElementById("bangeoPreview");
     if (!modal || !openBtn) return;
+    function placeBannerBelowHeader() {
+      if (!banner || banner.style.display === "none") return;
+      var maxBottom = 0;
+      [".hud-top", "#hudMobileBar"].forEach(function(sel){
+        var el = document.querySelector(sel);
+        if (!el) return;
+        var st = window.getComputedStyle(el);
+        if (st.display === "none" || st.visibility === "hidden") return;
+        var r = el.getBoundingClientRect();
+        if (r.height > 0 && r.bottom > maxBottom) maxBottom = r.bottom;
+      });
+      banner.style.top = (maxBottom > 0 ? Math.ceil(maxBottom + 10) : 96) + "px";
+    }
+    placeBannerBelowHeader();
+    window.addEventListener("resize", placeBannerBelowHeader);
+    window.addEventListener("load", placeBannerBelowHeader);
+    setTimeout(placeBannerBelowHeader, 400);
+    setTimeout(placeBannerBelowHeader, 1200);
     openBtn.addEventListener("click", function(){ modal.style.display = "flex"; });
     closeBtn.addEventListener("click", function(){ modal.style.display = "none"; });
     modal.addEventListener("click", function(e){ if (e.target === modal) modal.style.display = "none"; });
