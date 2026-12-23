@@ -588,6 +588,37 @@
     ].join("\n");
 
     let sentLive = false;
+    // 1) Supabase 24시간 클라우드 DB 자동 저장
+    try {
+      const sbUrl = "https://ibcnuhrteaoykykjjpfz.supabase.co/rest/v1/merchant_applications";
+      const sbKey = "sb_publishable_BXYmwA_nhq_nETLKfOjZcQ_zwyT22Q3";
+      const sbResp = await fetch(sbUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": sbKey,
+          "Authorization": "Bearer " + sbKey,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          app_id: payload.appId,
+          shop_name: payload.shopName,
+          wing: payload.wing,
+          booth_no: payload.boothNo,
+          owner_name: payload.ownerName,
+          phone: payload.phone,
+          pay_info: payload.payInfo || "",
+          main_menus: payload.mainMenus || "",
+          requests: payload.requests || "",
+          contract_agreed: !!payload.contractAgreed,
+          signature_url: payload.signatureDataUrl || "",
+          photo_urls: []
+        })
+      });
+      if (sbResp.ok) sentLive = true;
+    } catch (_) {}
+
+    // 2) 로컬 백엔드(켜져 있을 때) 보조 전송
     try {
       const resp = await fetch(API_BASE + "/api/apply", {
         method: "POST",
