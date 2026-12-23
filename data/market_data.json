@@ -5,9 +5,9 @@
   "syncedAt": "2026-12-16 18:30",
   "sourceFiles": {},
   "summary": {
-    "totalProducts": 418,
-    "totalOptions": 1270,
-    "newProducts": 59,
+    "totalProducts": 419,
+    "totalOptions": 1273,
+    "newProducts": 60,
     "freeShippingProducts": 4,
     "brixVerifiedProducts": 0,
     "soldOutProducts": 8
@@ -259,6 +259,19 @@
       "paymentProvider": "payssam",
       "paymentUrl": "",
       "paymentStatus": "pending"
+    },
+    {
+      "id": "popup_bangeo",
+      "name": "수산 팝업 1호 · 겨울 대방어 (중앙 아케이드)",
+      "shortName": "수산 팝업 1호",
+      "icon": "🐟",
+      "mallType": "susan",
+      "shopNo": "중앙 아케이드",
+      "desc": "가락몰 1층 중앙 아케이드 팝업 부스 · 겨울 제철 대방어 10kg 소분 공구 · 선착순 5팀 · 12/26~12/31 수령",
+      "shopPhoto": "",
+      "ownerPhoto": "",
+      "count": 1,
+      "newCount": 1
     },
     {
       "id": "charim_hall",
@@ -18839,6 +18852,50 @@
       "maxPrice": 18000,
       "stockRaw": "넉넉",
       "stockNote": "당일 신선 준비"
+    },
+    {
+      "id": "popup_bangeo_001",
+      "name": "겨울 대방어 10kg 소분 공구 (선착순 5팀)",
+      "category": "수산",
+      "itemType": "수산 팝업 1호 · 겨울 이벤트 · 예약",
+      "zone": "popup_bangeo",
+      "emoji": "🐟",
+      "origin": "겨울 제철 대방어 10kg 소분",
+      "isNew": true,
+      "status": "예약",
+      "brix": "",
+      "stock": "선착순 5팀 · 예약 마감 시 종료",
+      "memo": "🏪 수산 팝업 1호 (가락몰 1층 중앙 아케이드) · [겨울 이벤트 · 예약]\n• 구성/설명: 겨울 대방어 10kg을 5팀이 나눠 받는 소분 공구 · 당일 즉석 손질\n• 옵션/가격: 4인 가족(순살 900g 보장) 95,000원 / 2인 커플(순살 450g 보장) 49,000원 / 10kg 통째로 1마리(10인 모임) 400,000원\n• 수령일: 12/26(토) · 12/27(일) · 12/30(수) · 12/31(목)\n• 이용 안내: 상단 겨울 대방어 배너의 예약 창에서 예약서를 복사해 카톡·단골방으로 보내 주세요",
+      "courier": "점포 방문 픽업",
+      "cutoff": "20:00",
+      "shipNote": "예약 후 수령일 픽업",
+      "freeShipping": false,
+      "shippingFee": 0,
+      "shippingLabel": "가락시장 직접 픽업 무료",
+      "options": [
+        {
+          "label": "4인 가족 (순살 900g 보장)",
+          "price": 95000,
+          "shippingFee": 0,
+          "totalPrice": 95000
+        },
+        {
+          "label": "2인 커플 (순살 450g 보장)",
+          "price": 49000,
+          "shippingFee": 0,
+          "totalPrice": 49000
+        },
+        {
+          "label": "10kg 통째로 1마리 (10인 모임)",
+          "price": 400000,
+          "shippingFee": 0,
+          "totalPrice": 400000
+        }
+      ],
+      "minPrice": 49000,
+      "maxPrice": 400000,
+      "stockRaw": "선착순",
+      "stockNote": "선착순 5팀"
     }
   ]
 }

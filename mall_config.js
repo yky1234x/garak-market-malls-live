@@ -226,6 +226,19 @@ window.MALL_CONFIG = {
       "newCount": 0
     },
     {
+      "id": "popup_bangeo",
+      "name": "수산 팝업 1호 · 겨울 대방어 (중앙 아케이드)",
+      "shortName": "수산 팝업 1호",
+      "icon": "🐟",
+      "mallType": "susan",
+      "shopNo": "중앙 아케이드",
+      "desc": "가락몰 1층 중앙 아케이드 팝업 부스 · 겨울 제철 대방어 10kg 소분 공구 · 선착순 5팀 · 12/26~12/31 수령",
+      "shopPhoto": "",
+      "ownerPhoto": "",
+      "count": 1,
+      "newCount": 1
+    },
+    {
       "id": "charim_hall",
       "name": "3층 차림식당가",
       "shortName": "3층 차림식당",

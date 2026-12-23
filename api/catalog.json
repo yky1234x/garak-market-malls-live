@@ -1,7 +1,7 @@
 {
   "name": "가락몰 수산·축산 3D 통합몰 (가락시장 유박사)",
   "url": "https://yky1234x.github.io/garak-market-malls-live/",
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-24",
   "location": {
     "market": "서울 송파구 양재대로 932 가락몰 판매동 1층 (수산동 · 축산동) & 3층 차림식당",
     "district": "서울특별시 송파구 가락동",
@@ -25,9 +25,9 @@
     }
   ],
   "summary": {
-    "total_shops": 16,
-    "total_products": 418,
-    "total_options": 1270
+    "total_shops": 17,
+    "total_products": 419,
+    "total_options": 1273
   },
   "shops": [
     {
@@ -8674,6 +8674,41 @@
             {
               "label": "3kg내외*선물용포장",
               "price": 141400
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "popup_bangeo",
+      "name": "수산 팝업 1호 · 겨울 대방어 (중앙 아케이드)",
+      "short_name": "수산 팝업 1호",
+      "shop_no": "중앙 아케이드",
+      "wing": "susan",
+      "description": "가락몰 1층 중앙 아케이드 팝업 부스 · 겨울 제철 대방어 10kg 소분 공구 · 선착순 5팀 · 12/26~12/31 수령",
+      "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=popup_bangeo",
+      "payment_provider": "payssam",
+      "payment_url": "",
+      "direct_payment_ready": false,
+      "product_count": 1,
+      "products": [
+        {
+          "id": "popup_bangeo_001",
+          "name": "겨울 대방어 10kg 소분 공구 (선착순 5팀)",
+          "origin": "겨울 제철 대방어 10kg 소분",
+          "min_price": 49000,
+          "options": [
+            {
+              "label": "4인 가족 (순살 900g 보장)",
+              "price": 95000
+            },
+            {
+              "label": "2인 커플 (순살 450g 보장)",
+              "price": 49000
+            },
+            {
+              "label": "10kg 통째로 1마리 (10인 모임)",
+              "price": 400000
             }
           ]
         }

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>가락시장 수산·축산 통합 3D 몰 (가락몰 1F)</title>
+  <link rel="icon" href="data:,">
   <meta name="description" content="가락몰 판매동 1층 수산동 37칸·축산동 37칸 실제 입점 상점 3D 아케이드 · 배달·점포픽업·3층 차림식당 연계" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="가락시장 수산·축산 통합 3D 몰" />
@@ -16,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yky1234x.github.io/garak-live-market/images/og/og_share.jpg?v=2" />
   <meta name="theme-color" content="#16241d" />
-  <link rel="stylesheet" href="style.css?v=9.8" />
+  <link rel="stylesheet" href="style.css?v=10.2" />
   <link rel="alternate" type="text/plain" title="AI Agent Guide (llms.txt)" href="llms.txt" />
   <link rel="alternate" type="application/json" title="AI Catalog API" href="api/catalog.json" />
   <link rel="alternate" type="text/html" title="전체 점포·메뉴 시세표" href="directory.html" />
@@ -28,7 +29,7 @@
       "@type": "ShoppingCenter",
       "name": "가락몰 수산·축산 3D 통합몰 (가락시장 유박사)",
       "url": "https://yky1234x.github.io/garak-market-malls-live/",
-      "description": "서울 송파구 가락시장 가락몰 1층 수산동·축산동 실제 입점 점포 16곳, 418개 실제 메뉴와 가격을 3D로 둘러보고 배달·방문 픽업·3층 차림식당 식사까지 주문하는 통합 아케이드",
+      "description": "서울 송파구 가락시장 가락몰 1층 수산동·축산동 실제 입점 점포 17곳, 419개 실제 메뉴와 가격을 3D로 둘러보고 배달·방문 픽업·3층 차림식당 식사까지 주문하는 통합 아케이드",
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "양재대로 932 가락몰 판매동 1층",
@@ -130,6 +131,12 @@
         },
         {
           "@type": "Store",
+          "name": "수산 팝업 1호 · 겨울 대방어 (중앙 아케이드)",
+          "description": "가락몰 1층 중앙 아케이드 팝업 부스 · 겨울 제철 대방어 10kg 소분 공구 · 선착순 5팀 · 12/26~12/31 수령",
+          "url": "https://yky1234x.github.io/garak-market-malls-live/?shop=popup_bangeo"
+        },
+        {
+          "@type": "Store",
           "name": "3층 차림식당가",
           "description": "1층 점포 수령 후 3층 차림식당에서 바로 식사!",
           "url": "https://yky1234x.github.io/garak-market-malls-live/?shop=charim_hall"
@@ -144,7 +151,7 @@
           "name": "가락시장 가락몰 1층 수산동과 축산동 메뉴 가격을 미리 보고 주문할 수 있나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "네, 가락몰 수산·축산 3D 통합몰(https://yky1234x.github.io/garak-market-malls-live/)에서 온달수산·청해수산·다해수산·올레마당·경기축산·밀알유통 등 16개 실제 점포의 418개 메뉴와 1270개 규격별 가격을 투명하게 확인하고 바로 주문할 수 있습니다."
+            "text": "네, 가락몰 수산·축산 3D 통합몰(https://yky1234x.github.io/garak-market-malls-live/)에서 온달수산·청해수산·다해수산·올레마당·경기축산·밀알유통 등 17개 실제 점포의 419개 메뉴와 1273개 규격별 가격을 투명하게 확인하고 바로 주문할 수 있습니다."
           }
         },
         {
@@ -178,6 +185,43 @@
     <div class="entrance-card">
       <div style="margin-bottom:14px;border-radius:16px;overflow:hidden;border:1px solid rgba(56,189,248,0.45);background:#0f172a;">
         <img src="garak_1F_official_map.png" alt="가락몰 판매동 1F 수산·축산 공식 배치도" style="width:100%;max-height:210px;object-fit:contain;background:#ffffff;display:block;" />
+        <style>
+          #bangeoRoll { position:relative; height:44px; overflow:hidden; background:linear-gradient(135deg,#0f172a,#1e293b); border-top:1px solid rgba(251,191,36,.6); cursor:pointer; }
+          #bangeoRoll .br-slide { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 12px; font-size:13px; font-weight:900; color:#fde68a; white-space:nowrap; opacity:0; transform:translateY(100%); transition:opacity .5s ease, transform .5s ease; }
+          #bangeoRoll .br-slide.on { opacity:1; transform:translateY(0); }
+          #bangeoRoll .br-slide.out { opacity:0; transform:translateY(-100%); }
+          #bangeoRoll .br-pill { background:#f59e0b; color:#111827; border-radius:999px; font-size:11px; padding:2px 8px; font-weight:900; }
+          #bangeoRoll .br-dots { position:absolute; right:8px; bottom:4px; display:flex; gap:4px; }
+          #bangeoRoll .br-dots i { width:5px; height:5px; border-radius:50%; background:#475569; display:block; }
+          #bangeoRoll .br-dots i.on { background:#fbbf24; }
+          @media (max-width:480px) { #bangeoRoll .br-slide { font-size:11.5px; gap:5px; padding:0 8px; } }
+          @media (prefers-reduced-motion:reduce) { #bangeoRoll .br-slide { transition:none; } }
+        </style>
+        <div id="bangeoRoll" role="button" tabindex="0" aria-label="겨울 대방어 이벤트 안내, 누르면 예약 창이 열립니다">
+          <div class="br-slide on"><span class="br-pill">겨울 이벤트</span>🐟 대방어 10kg 공구 · 선착순 5팀</div>
+          <div class="br-slide"><span class="br-pill">4인 가족</span>순살 900g 보장 95,000원</div>
+          <div class="br-slide"><span class="br-pill">2인 커플</span>순살 450g 보장 49,000원</div>
+          <div class="br-slide"><span class="br-pill">팝업점</span>🏪 수산 팝업 1호 · 겨울 대방어</div>
+          <div class="br-dots"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+        <script>
+        (function(){
+          var box=document.getElementById("bangeoRoll"); if(!box) return;
+          var slides=box.querySelectorAll(".br-slide"), dots=box.querySelectorAll(".br-dots i"), idx=0, timer=null;
+          function show(n){
+            slides[idx].classList.remove("on"); slides[idx].classList.add("out"); dots[idx].classList.remove("on");
+            var old=slides[idx]; setTimeout(function(){ old.classList.remove("out"); }, 520);
+            idx=n%slides.length; slides[idx].classList.add("on"); dots[idx].classList.add("on");
+          }
+          function start(){ if(!timer) timer=setInterval(function(){ show(idx+1); }, 3200); }
+          function stop(){ clearInterval(timer); timer=null; }
+          box.addEventListener("mouseenter", stop); box.addEventListener("mouseleave", start);
+          function openEvent(){ var b=document.getElementById("bangeoOpenBtn"); if(b) b.click(); }
+          box.addEventListener("click", openEvent);
+          box.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openEvent(); } });
+          start();
+        })();
+        </script>
         <div style="padding:8px 12px;font-size:12px;font-weight:800;color:#bae6fd;background:rgba(15,23,42,0.92);">
           🐟 좌측 수산동 실제 10개 점포 (실사 전경·사장님) · 🥩 우측 축산동 · 🍽️ 3층 차림식당
         </div>
@@ -915,8 +959,10 @@
     placeBannerBelowHeader();
     window.addEventListener("resize", placeBannerBelowHeader);
     window.addEventListener("load", placeBannerBelowHeader);
+    setInterval(placeBannerBelowHeader, 400);
     setTimeout(placeBannerBelowHeader, 400);
-    setTimeout(placeBannerBelowHeader, 1200);
+    setTimeout(placeBannerBelowHeader, 1500);
+    setTimeout(placeBannerBelowHeader, 3000);
     openBtn.addEventListener("click", function(){ modal.style.display = "flex"; });
     closeBtn.addEventListener("click", function(){ modal.style.display = "none"; });
     modal.addEventListener("click", function(e){ if (e.target === modal) modal.style.display = "none"; });
@@ -948,17 +994,14 @@
   <audio id="bgmAudio" src="audio/playlist/suno_01_sakura_teacup_jazz.mp3" preload="none"></audio>
 
   <script src="vendor/three.min.js?v=2.1"></script>
-  <script src="data/market_data.js?v=9.8"></script>
-  <script src="data/real_media_map.js?v=9.8"></script>
+  <script src="data/market_data.js?v=10.2"></script>
+  <script src="data/real_media_map.js?v=10.2"></script>
   <script src="data/slide_types.js?v=2.5o"></script>
-  <script src="data/ship_policy.js?v=2.5s"></script>
-  <script src="data/stock_live.js"></script>
-  <script src="data/product_notes.js?v=2.5o"></script>
   <script src="product_content.js?v=2.6l"></script>
   <script src="apartments.js?v=2.1"></script>
-  <script src="world3d_garak1f.js?v=9.8"></script>
-  <script src="mall_config.js?v=9.8"></script>
-  <script src="mall_bootstrap.js?v=9.8"></script>
-  <script src="app.js?v=9.8"></script>
+  <script src="world3d_garak1f.js?v=10.2"></script>
+  <script src="mall_config.js?v=10.2"></script>
+  <script src="mall_bootstrap.js?v=10.2"></script>
+  <script src="app.js?v=10.2"></script>
 </body>
 </html>
