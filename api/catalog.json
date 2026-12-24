@@ -8685,7 +8685,7 @@
       "short_name": "수산 팝업 1호",
       "shop_no": "중앙 아케이드",
       "wing": "susan",
-      "description": "가락몰 1층 중앙 아케이드 팝업 부스 · 겨울 제철 대방어 10kg 소분 공구 · 선착순 5팀 · 12/26~12/31 수령",
+      "description": "가락몰 1층 중앙 아케이드 팝업 부스 · 대방어 10kg 소분 공구 · 수령 당일 가공 · 선착순 5팀 · 12/26~12/31 수령",
       "deep_link": "https://yky1234x.github.io/garak-market-malls-live/?shop=popup_bangeo",
       "payment_provider": "payssam",
       "payment_url": "",
@@ -8696,15 +8696,15 @@
           "id": "popup_bangeo_001",
           "name": "겨울 대방어 10kg 소분 공구 (선착순 5팀)",
           "origin": "겨울 제철 대방어 10kg 소분",
-          "min_price": 49000,
+          "min_price": 42000,
           "options": [
             {
-              "label": "4인 가족 (순살 900g 보장)",
-              "price": 95000
+              "label": "4인 가족 (순살 약 800g · 700g 이상 보장)",
+              "price": 80000
             },
             {
-              "label": "2인 커플 (순살 450g 보장)",
-              "price": 49000
+              "label": "2인 커플 (순살 약 400g · 350g 이상 보장)",
+              "price": 42000
             },
             {
               "label": "10kg 통째로 1마리 (10인 모임)",

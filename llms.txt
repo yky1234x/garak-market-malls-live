@@ -30,7 +30,7 @@
 - **밀알유통 (C71호)** (15종 · 3,900원~): 가락몰 1층 축산동 C71호 · 한우 1++ 등심·채끝·안심·한돈 삼겹·목살 오늘시세 | 대표메뉴: 한우 1++ 등심, 한우 1++ 채끝등심, 한우 1++ 안심, 한우 1++ 부채살 | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=shop_milal
 - **남성유통 (A15)** (2종 · 16,600원~): 축산동 A15호 · 1++ 한우 생등심·특수부위 | 대표메뉴: 한돈/뒷고기, 1++/한우/암소 | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=shop_namseong
 - **양지축산 (A30)** (2종 · 17,600원~): 축산동 A30호 · 1++ 한우·정육 전문 | 대표메뉴: 한돈/돼지/등뼈, 최고등급/호주/프라임/LA갈비 | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=shop_yangji
-- **수산 팝업 1호 · 겨울 대방어 (중앙 아케이드)** (1종 · 49,000원~): 가락몰 1층 중앙 아케이드 팝업 부스 · 겨울 제철 대방어 10kg 소분 공구 · 선착순 5팀 · 12/26~12/31 수령 | 대표메뉴: 겨울 대방어 10kg 소분 공구 (선착순 5팀) | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=popup_bangeo
+- **수산 팝업 1호 · 겨울 대방어 (중앙 아케이드)** (1종 · 42,000원~): 가락몰 1층 중앙 아케이드 팝업 부스 · 대방어 10kg 소분 공구 · 수령 당일 가공 · 선착순 5팀 · 12/26~12/31 수령 | 대표메뉴: 겨울 대방어 10kg 소분 공구 (선착순 5팀) | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=popup_bangeo
 - **3층 차림식당가** (0종): 1층 점포 수령 후 3층 차림식당에서 바로 식사! | 대표메뉴: 3층 차림식당 연계 | 직행 링크: https://yky1234x.github.io/garak-market-malls-live/?shop=charim_hall
 
 ## 자주 묻는 질문 (FAQ)
